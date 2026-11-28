@@ -67,6 +67,8 @@ var tunic_override: String = ""
 var commander: bool = false  # commandant d'unité : bicorne à plume (1.4)
 var _weapon_id: String = ""
 var _weapon_pivot: Node3D
+var _armor_id: String = ""
+var _armor_node: Node3D
 
 
 func build(job: String, age_scale: float = 1.0) -> void:
@@ -142,6 +144,8 @@ func build(job: String, age_scale: float = 1.0) -> void:
 		_hat(str(o.get("hat", "pointu")), mat(str(o.get("hat_color", "8c4030")), 0.8), head)
 	_weapon_id = ""
 	_weapon_pivot = null
+	_armor_id = ""
+	_armor_node = null
 	# 1.5 : pièces fixes fusionnées (une trentaine d'appels de dessin → 5 par lutin)
 	for pivot: Node3D in [body, leg_r, leg_l, arm_r, arm_l]:
 		MeshMerge.merge_leaves(pivot)
@@ -186,10 +190,52 @@ func set_weapon(id: String) -> void:
 		"spear":
 			_part(_weapon_pivot, _cyl(0.018, 0.018, 1.4, 6), wood, Vector3(0, 0.35, 0))
 			_part(_weapon_pivot, _cyl(0.0, 0.045, 0.16, 4), iron, Vector3(0, 1.12, 0))
+		"long_sword":  # 1.5 : épée longue (lame plus longue, garde large, pommeau)
+			_part(_weapon_pivot, _cyl(0.012, 0.035, 0.62, 4), iron, Vector3(0, 0.34, 0))
+			_part(
+				_weapon_pivot, _cyl(0.02, 0.02, 0.2, 6), iron, Vector3(0, 0.03, 0), Vector3.ONE, Vector3(0, 0, PI / 2)
+			)
+			_part(_weapon_pivot, _cyl(0.022, 0.022, 0.14, 6), wood, Vector3(0, -0.06, 0))
+			_part(_weapon_pivot, _sphere(0.03, 6), mat("c49e54", 0.4, 0.6), Vector3(0, -0.14, 0))
 		_:
 			_part(_weapon_pivot, _cyl(0.012, 0.03, 0.42, 4), iron, Vector3(0, 0.24, 0))
 			_part(_weapon_pivot, _cyl(0.06, 0.06, 0.02, 6), mat("c49e54", 0.4, 0.6), Vector3(0, 0.02, 0))
 			_part(_weapon_pivot, _cyl(0.02, 0.02, 0.1, 6), wood, Vector3(0, -0.05, 0))
+
+
+## Armure portée (1.5) : plastron sur la tunique (gambison, cuir, mailles ou plates), épaulières pour les plates.
+func set_armor(id: String) -> void:
+	if id == _armor_id:
+		return
+	_armor_id = id
+	if _armor_node != null:
+		_armor_node.queue_free()
+		_armor_node = null
+	if id == "" or body == null:
+		return
+	var col: Dictionary = {
+		"cloth_armor": ["b8a888", 0.95, 0.0],
+		"leather_armor": ["7a4e2c", 0.7, 0.0],
+		"chainmail": ["8a8e96", 0.45, 0.7],
+		"iron_armor": ["c4c8d0", 0.25, 0.9]
+	}
+	var c: Array = col.get(id, ["8a8e96", 0.5, 0.5])
+	var m := mat(str(c[0]), float(c[1]), float(c[2]))
+	_armor_node = Node3D.new()
+	body.add_child(_armor_node)
+	_part(_armor_node, _sphere(0.215, 12), m, Vector3(0, 0.34, 0), Vector3(1, 1.05, 0.95))
+	if id == "iron_armor":
+		for sx: float in [-1.0, 1.0]:
+			_part(_armor_node, _sphere(0.08, 8), m, Vector3(sx * 0.2, 0.47, 0), Vector3(1.2, 0.7, 1.1))
+		_part(
+			_armor_node,
+			_cyl(0.1, 0.12, 0.04, 10),
+			mat("d8b048", 0.35, 0.7),
+			Vector3(0, 0.36, -0.2),
+			Vector3.ONE,
+			Vector3(PI / 2, 0, 0)
+		)
+	MeshMerge.merge_leaves(_armor_node)
 
 
 ## Posture de l'arme : "march" (fusil à l'épaule, lance haute), "ready" (fusil en joue, lance en pique), "rest".

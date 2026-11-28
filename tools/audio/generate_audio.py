@@ -209,7 +209,26 @@ def sfx():
     save("sfx/naissance.ogg", np.concatenate([pluck(note_freq(s + 24), 0.3, 0.7) for s in (7, 4, 12)]))
 
 
+def sfx_v15():
+    """1.5 : canon (grosse détonation grave qui roule), vagues (houle douce en boucle pour la mer)."""
+    r2 = np.random.default_rng(15)
+    n = int(1.8 * SR)
+    tt = np.arange(n) / SR
+    boom = lowpass(r2.uniform(-1, 1, n), 0.08) * np.exp(-tt * 3.0) * 1.4
+    boom += np.sin(2 * np.pi * 48 * tt * (1 - 0.25 * tt)) * np.exp(-tt * 2.2)
+    boom[: int(0.03 * SR)] += r2.uniform(-1, 1, int(0.03 * SR)) * 0.9
+    save("sfx/canon.ogg", boom)
+    n = int(6.0 * SR)
+    tt = np.arange(n) / SR
+    surf = lowpass(r2.uniform(-1, 1, n), 0.03) * (0.55 + 0.45 * np.sin(2 * np.pi * tt / 3.0) ** 2)
+    save("sfx/vagues.ogg", loop_fade(surf), peak=0.5)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 2 and sys.argv[2] == "v15":
+        sfx_v15()
+        print("audio 1.5 OK")
+        sys.exit(0)
     # Les musiques du jeu sont désormais des morceaux CC BY (voir assets/CREDITS.md) ; music() reste pour essais.
     ambiences()
     sfx()

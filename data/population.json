@@ -75,7 +75,9 @@
     "engage_radius": 16,
     "weapon_priority": [
       "flintlock",
-      "spear"
+      "long_sword",
+      "spear",
+      "short_sword"
     ],
     "self_potion_below": 0.5,
     "death_removes": true,

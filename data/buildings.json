@@ -1820,6 +1820,48 @@
       "_note": "touchez-la : charger (2 pierres), tirer, tourner, déplacer (2 lutins)"
     },
     {
+      "id": "cannon",
+      "name": "Canon",
+      "size": [
+        2,
+        1,
+        2
+      ],
+      "cost": {
+        "iron_ingot": 8,
+        "beam": 4,
+        "plank": 2
+      },
+      "build_time": 50,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "siege"
+      ],
+      "_note": "1.5 : touchez-le : charger (1 boulet + 1 poudre), tirer (6 à 80 blocs), tourner, déplacer (3 lutins)"
+    },
+    {
+      "id": "wagon",
+      "name": "Chariot",
+      "size": [
+        1,
+        1,
+        2
+      ],
+      "cost": {
+        "plank": 8,
+        "beam": 4,
+        "iron_ingot": 1
+      },
+      "build_time": 30,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "transport"
+      ],
+      "_note": "1.5 : touchez-le : charger depuis la réserve, déplacer (2 lutins ou un cavalier), décharger (camp, bateau, réserve) ; 120 objets"
+    },
+    {
       "id": "tent_double",
       "name": "Tente en peau (couple)",
       "size": [

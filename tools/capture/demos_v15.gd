@@ -32,3 +32,20 @@ static func run(game: Node, action: String) -> void:
 			FieldCamp.finish_now(units, u)
 			game.camera.distance = 26.0
 			game.camera.focus(Vector3(u["fcamp"]["center"]))
+		"v15_armes":
+			var st: Structures = game.sim.structures
+			st.add("cannon", Pathfinder.snap(game.world, c + Vector3i(2, 0, -4)), true, {"yaw": 0.6})
+			st.add("catapult", Pathfinder.snap(game.world, c + Vector3i(-3, 0, -4)), true, {"yaw": 0.0})
+			var wid := st.add("wagon", Pathfinder.snap(game.world, c + Vector3i(5, 0, -1)), true)
+			Wagons.load_from_stock(col.stock, st.items[wid], "wood")
+			col.stock.add("long_sword", 3)
+			col.stock.add("chainmail", 3)
+			var ids := []
+			for l: Lutin in col.lutins:
+				ids.append(l.id)
+			var units: Units = game.sim.units
+			var uid := units.create("Chevaliers", ids[0], ids.slice(1, 4))
+			UnitSetup.set_type(units, units.units[uid], "long_swords")
+			units.command(uid, "attack", c + Vector3i(0, 0, 3))
+			game.camera.distance = 7.0
+			game.camera.focus(Vector3(Pathfinder.snap(game.world, c + Vector3i(2, 0, -2))))

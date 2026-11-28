@@ -234,8 +234,10 @@ func show_structure(s: Dictionary) -> void:
 	_label("Construit" if s["built"] else "En plan (en attente des bâtisseurs)", 19, UiStyle.TXT_D)
 	if s["built"] and int(d.get("sleeps", 0)) > 0:
 		_bed(s, d)
-	if s["built"] and s["kind"] == "catapult":
+	if s["built"] and Catapults.is_siege(s["kind"]):
 		_catapult(s)
+	if s["built"] and s["kind"] == "wagon":
+		WagonDialog.fill(self, s)
 	if s["built"] and d.has("station"):
 		CraftTab.fill(self, s)
 	if s["kind"] == "weapon_rack":
@@ -334,18 +336,22 @@ func _remove_gate(g: Dictionary) -> void:
 ## Catapulte : charger, tirer (toucher la cible), tourner, déplacer (2 lutins).
 func _catapult(s: Dictionary) -> void:
 	var cat: Catapults = game.sim.catapults
-	var cc: Dictionary = DataRegistry.get_table("military")["catapult"]
+	var cc: Dictionary = Catapults.cfg_of(s["kind"])
 	var rng: Array = cc.get("range", [8, 45])
+	var ammo := PackedStringArray()
+	for k: String in cc.get("ammo", {}):
+		ammo.append("%d %s" % [int(cc["ammo"][k]), str(Stockpile._resource(k).get("name", k)).to_lower()])
 	_label(
 		(
-			"PV %d / %d · Dégâts %d (rayon %.1f) · Portée %d à %d blocs · 2 pierres par tir"
+			"PV %d / %d · Dégâts %d (rayon %.1f) · Portée %d à %d blocs · %s par tir"
 			% [
 				int(s.get("hp", cc.get("hp", 200))),
 				int(cc.get("hp", 200)),
 				int(cc.get("damage", 45)),
 				float(cc.get("damage_radius", 2.5)),
 				int(rng[0]),
-				int(rng[1])
+				int(rng[1]),
+				", ".join(ammo)
 			]
 		),
 		20,
@@ -354,10 +360,7 @@ func _catapult(s: Dictionary) -> void:
 	_label(
 		(
 			"État : %s · tir à %d° de chaque côté de l'avant"
-			% [
-				"chargée" if s.get("loaded", false) else "vide",
-				int(DataRegistry.get_table("military")["catapult"].get("arc_deg", 40))
-			]
+			% ["chargé(e)" if s.get("loaded", false) else "vide", int(cc.get("arc_deg", 40))]
 		),
 		19
 	)

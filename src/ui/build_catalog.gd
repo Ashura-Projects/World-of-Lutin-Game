@@ -59,6 +59,8 @@ const DEFENSE := [
 	"portcullis",
 	"drawbridge",
 	"catapult",
+	"cannon",
+	"wagon",
 	"watchtower",
 	"claim_post",
 	"village_post",

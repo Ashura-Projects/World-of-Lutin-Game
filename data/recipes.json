@@ -1391,6 +1391,114 @@
         "cloth": 1
       },
       "work": 20
+    },
+    {
+      "id": "forge_short_sword",
+      "name": "Épée courte",
+      "station": "anvil",
+      "job": "smith",
+      "in": {
+        "iron_ingot": 2,
+        "leather": 1
+      },
+      "out": {
+        "short_sword": 1
+      },
+      "work": 35
+    },
+    {
+      "id": "forge_long_sword",
+      "name": "Épée longue",
+      "station": "anvil",
+      "job": "smith",
+      "in": {
+        "iron_ingot": 3,
+        "leather": 1
+      },
+      "out": {
+        "long_sword": 1
+      },
+      "work": 50
+    },
+    {
+      "id": "forge_chainmail",
+      "name": "Cotte de mailles",
+      "station": "anvil",
+      "job": "smith",
+      "in": {
+        "iron_ingot": 4
+      },
+      "out": {
+        "chainmail": 1
+      },
+      "work": 50
+    },
+    {
+      "id": "forge_iron_armor",
+      "name": "Armure de plates",
+      "station": "anvil",
+      "job": "smith",
+      "in": {
+        "iron_ingot": 5,
+        "leather": 1
+      },
+      "out": {
+        "iron_armor": 1
+      },
+      "work": 60
+    },
+    {
+      "id": "sew_cloth_armor",
+      "name": "Gambison",
+      "station": "tailor",
+      "job": "weaver",
+      "in": {
+        "cloth": 4,
+        "linen": 2
+      },
+      "out": {
+        "cloth_armor": 1
+      },
+      "work": 30
+    },
+    {
+      "id": "make_leather_armor",
+      "name": "Armure de cuir",
+      "station": "leatherworks",
+      "job": "tanner",
+      "in": {
+        "leather": 4
+      },
+      "out": {
+        "leather_armor": 1
+      },
+      "work": 35
+    },
+    {
+      "id": "cast_cannonball",
+      "name": "Boulets de canon",
+      "station": "anvil",
+      "job": "smith",
+      "in": {
+        "iron_ingot": 1
+      },
+      "out": {
+        "cannonball": 3
+      },
+      "work": 20
+    },
+    {
+      "id": "mix_gunpowder",
+      "name": "Poudre noire",
+      "station": "anvil",
+      "job": "smith",
+      "in": {
+        "coal": 2
+      },
+      "out": {
+        "gunpowder": 4
+      },
+      "work": 15
     }
   ]
 }

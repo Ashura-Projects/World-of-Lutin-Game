@@ -11,9 +11,17 @@ const TYPES := {
 	"fusiliers": {"name": "Fusiliers", "weapon": "flintlock", "mount": "foot", "catapult": false},
 	"lancers": {"name": "Lanciers", "weapon": "spear", "mount": "foot", "catapult": false},
 	"swords": {"name": "Épéistes", "weapon": "short_sword", "mount": "foot", "catapult": false},
-	"catapult": {"name": "Catapulte", "weapon": "", "mount": "foot", "catapult": true}
+	"long_swords": {"name": "Chevaliers à l'épée longue", "weapon": "long_sword", "mount": "foot", "catapult": false},
+	"catapult": {"name": "Catapulte", "weapon": "", "mount": "foot", "catapult": true},
+	"cannon": {"name": "Artillerie (canon)", "weapon": "", "mount": "foot", "catapult": true}
 }
-const WEAPONS := [["", "Au choix"], ["flintlock", "Fusil"], ["spear", "Lance"], ["short_sword", "Épée"]]
+const WEAPONS := [
+	["", "Au choix"],
+	["flintlock", "Fusil"],
+	["spear", "Lance"],
+	["short_sword", "Épée courte"],
+	["long_sword", "Épée longue"]
+]
 
 
 ## Valeurs par défaut des champs 1.4 (anciennes sauvegardes, nouvelles unités).
@@ -45,14 +53,18 @@ static func set_type(units: Units, u: Dictionary, t: String) -> void:
 	u["type"] = t
 	u["weapon"] = d["weapon"]
 	u["mount"] = d["mount"]
-	if d["catapult"] and int(u["catapult_id"]) < 0:
-		u["catapult_id"] = _free_catapult(units, u)
+	if d["catapult"]:
+		var want := "cannon" if t == "cannon" else "catapult"
+		var cur: Dictionary = units.colony.structures.items.get(int(u["catapult_id"]), {})
+		if cur.is_empty() or cur["kind"] != want:
+			u["catapult_id"] = -1
+			u["catapult_id"] = _free_catapult(units, u, want)
 	elif not d["catapult"]:
 		u["catapult_id"] = -1
 	apply(units, u)
 
 
-static func _free_catapult(units: Units, u: Dictionary) -> int:
+static func _free_catapult(units: Units, u: Dictionary, kind: String = "catapult") -> int:
 	var st: Structures = units.colony.structures
 	if st == null:
 		return -1
@@ -63,7 +75,7 @@ static func _free_catapult(units: Units, u: Dictionary) -> int:
 	var best := -1
 	var bd := INF
 	for s: Dictionary in st.items.values():
-		if s["kind"] == "catapult" and s["built"] and not used.has(int(s["id"])):
+		if s["kind"] == kind and s["built"] and not used.has(int(s["id"])):
 			var d := Vector3(s["cell"]).distance_to(Vector3(cap.cell if cap != null else u["cell"]))
 			if d < bd:
 				bd = d

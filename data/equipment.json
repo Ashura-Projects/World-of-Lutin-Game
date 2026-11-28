@@ -40,6 +40,23 @@
       }
     },
     {
+      "id": "long_sword",
+      "name": "Épée longue",
+      "attack": 15,
+      "reach": 1.3,
+      "speed": 1.0,
+      "every_s": 1.4,
+      "recipe": {
+        "station": "anvil",
+        "job": "smith",
+        "in": {
+          "iron_ingot": 3,
+          "leather": 1
+        },
+        "work": 50
+      }
+    },
+    {
       "id": "flintlock",
       "name": "Fusil à silex",
       "attack": 18,
@@ -104,8 +121,22 @@
       }
     },
     {
+      "id": "chainmail",
+      "name": "Cotte de mailles",
+      "defense": 7,
+      "speed_mult": 0.92,
+      "recipe": {
+        "station": "anvil",
+        "job": "smith",
+        "in": {
+          "iron_ingot": 4
+        },
+        "work": 50
+      }
+    },
+    {
       "id": "iron_armor",
-      "name": "Armure de fer",
+      "name": "Armure de plates",
       "defense": 9,
       "speed_mult": 0.85,
       "recipe": {

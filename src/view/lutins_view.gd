@@ -101,6 +101,7 @@ func _process(delta: float) -> void:
 		m.animate(_time + l.id, walking, l.state == Lutin.State.SLEEP, working)
 		var armed := l.weapon != "" and soldier and l.state != Lutin.State.SLEEP
 		m.set_weapon(l.weapon if armed else "")
+		m.set_armor(l.armor if soldier else "")  # 1.5 : armure visible
 		if armed:
 			m.pose_weapon("march" if walking else "ready", delta)  # marche : à l'épaule ; arrêt : en joue / pique
 		_sleep_label(l, m)

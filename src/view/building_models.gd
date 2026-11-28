@@ -105,6 +105,10 @@ static func build(kind: String) -> Node3D:
 			_b(r, Vector3(0.12, 0.12, 2.2), "7a5836", c + Vector3(0, 1.1, -0.1), Vector3(0.55, 0, 0))
 			_b(r, Vector3(0.4, 0.2, 0.4), "5a3e28", c + Vector3(0, 1.85, -0.75))
 			_b(r, Vector3(0.6, 0.6, 0.6), "6a6a6a", c + Vector3(0, 0.75, 0.75))
+		"cannon":  # 1.5 : canon sur affût à deux roues, le fût pointe vers l'avant (-Z)
+			_cannon(r, Vector3(0.5, 0, 0.5))
+		"wagon":  # 1.5 : chariot à ridelles sur quatre roues, timon vers l'avant (-Z)
+			_wagon(r, Vector3(0.5, 0, 0.5))
 		"village_post":  # poteau à lanterne et panneau du village
 			_b(r, Vector3(0.35, 0.3, 0.35), "8a8278", Vector3(0, 0.15, 0))
 			_b(r, Vector3(0.12, 2.4, 0.12), "5a3e28", Vector3(0, 1.2, 0))
@@ -119,3 +123,54 @@ static func build(kind: String) -> Node3D:
 		_:
 			return null
 	return r
+
+
+## Canon (1.5) : affût en bois, deux grandes roues cerclées de fer, fût de bronze sombre et sa bouche.
+static func _cannon(r: Node3D, c: Vector3) -> void:
+	for sx: float in [-0.32, 0.32]:
+		_b(r, Vector3(0.1, 0.36, 1.5), "6a4a2e", c + Vector3(sx, 0.42, 0.25), Vector3(-0.12, 0, 0))
+		_cyl(r, 0.42, 0.08, "4a3420", c + Vector3(sx * 1.45, 0.42, 0.05), Vector3(0, 0, PI / 2.0))
+		_cyl(r, 0.44, 0.05, "3a3a40", c + Vector3(sx * 1.6, 0.42, 0.05), Vector3(0, 0, PI / 2.0))
+	_b(r, Vector3(0.8, 0.1, 0.1), "5a3e28", c + Vector3(0, 0.42, 0.05))
+	_b(r, Vector3(0.5, 0.12, 0.6), "5a3e28", c + Vector3(0, 0.12, 0.95))
+	_cyl(r, 0.2, 1.5, "3c3a36", c + Vector3(0, 0.75, -0.25), Vector3(PI / 2.0 - 0.08, 0, 0), 0.24)
+	_cyl(r, 0.2, 0.12, "2a2826", c + Vector3(0, 0.81, -1.0), Vector3(PI / 2.0 - 0.08, 0, 0))
+	_cyl(r, 0.11, 0.14, "0e0e0e", c + Vector3(0, 0.81, -1.05), Vector3(PI / 2.0 - 0.08, 0, 0))
+	_b(r, Vector3(0.16, 0.16, 0.16), "3c3a36", c + Vector3(0, 0.72, 0.55))
+	for i in 3:  # pile de boulets
+		_cyl(r, 0.1, 0.18, "1e1e22", c + Vector3(0.25 - i * 0.12, 0.09, 1.0), Vector3.ZERO)
+
+
+static func _cyl(
+	r: Node3D, radius: float, h: float, color: String, pos: Vector3, rot: Vector3, bottom: float = -1.0
+) -> void:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = radius
+	cm.bottom_radius = radius if bottom < 0.0 else bottom
+	cm.height = h
+	cm.radial_segments = 12
+	cm.rings = 1
+	mi.mesh = cm
+	mi.material_override = LutinModel.mat(color, 0.6, 0.3 if color in ["3c3a36", "3a3a40", "2a2826"] else 0.0)
+	mi.position = pos
+	mi.rotation = rot
+	r.add_child(mi)
+
+
+## Chariot (1.5) : plateau de planches, ridelles, quatre roues à rayons, timon ; quelques sacs dedans.
+static func _wagon(r: Node3D, c: Vector3) -> void:
+	_b(r, Vector3(1.0, 0.1, 1.9), "8a6440", c + Vector3(0, 0.55, 0.5))
+	for sx: float in [-0.48, 0.48]:
+		_b(r, Vector3(0.06, 0.32, 1.9), "7a5836", c + Vector3(sx, 0.76, 0.5))
+		for sz: float in [-0.25, 1.25]:
+			_cyl(r, 0.3, 0.08, "4a3420", c + Vector3(sx * 1.18, 0.3, sz), Vector3(0, 0, PI / 2.0))
+			_cyl(r, 0.08, 0.1, "3a3a40", c + Vector3(sx * 1.25, 0.3, sz), Vector3(0, 0, PI / 2.0))
+	for sz: float in [-0.43, 1.43]:
+		_b(r, Vector3(1.0, 0.32, 0.06), "7a5836", c + Vector3(0, 0.76, sz))
+	for sz: float in [-0.25, 1.25]:
+		_b(r, Vector3(1.2, 0.08, 0.08), "5a3e28", c + Vector3(0, 0.3, sz))
+	_b(r, Vector3(0.08, 0.08, 1.2), "5a3e28", c + Vector3(0, 0.35, -0.95), Vector3(-0.15, 0, 0))
+	_b(r, Vector3(0.6, 0.06, 0.06), "5a3e28", c + Vector3(0, 0.27, -1.5))
+	_b(r, Vector3(0.36, 0.3, 0.3), "c8b080", c + Vector3(-0.2, 0.75, 0.3))
+	_b(r, Vector3(0.32, 0.26, 0.3), "b8a070", c + Vector3(0.18, 0.73, 0.75))

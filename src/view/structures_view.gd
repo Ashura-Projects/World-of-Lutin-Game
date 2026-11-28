@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 		_apply_cut()
 	for id: int in _nodes:
 		var s: Dictionary = _st.items.get(id, {})
-		if s.is_empty() or s["kind"] != "catapult":
+		if s.is_empty() or not (Catapults.is_siege(s["kind"]) or s["kind"] == "wagon"):
 			continue
 		var n: Node3D = _nodes[id][0]
 		n.position = n.position.lerp(Vector3(s["cell"]) + Vector3(0.5, 0, 0.5), minf(1.0, delta * 5.0))
@@ -101,7 +101,7 @@ static func place(s: Dictionary) -> Node3D:
 		m.position = Vector3(s["cell"]) + Vector3(0.5, 0, 0.5)
 		m.rotation.y = 0.0 if int(s.get("rot", 0)) % 2 == 0 else -PI / 2.0  # dans l'axe de la porte animée
 		return m
-	if s["kind"] == "catapult":
+	if Catapults.is_siege(s["kind"]) or s["kind"] == "wagon":
 		m.position = Vector3(s["cell"]) + Vector3(0.5, 0, 0.5)
 		m.rotation.y = float(s.get("yaw", 0.0))
 		return m
@@ -324,8 +324,28 @@ static func model(kind: String) -> Node3D:
 					Vector3(o, 0.77, -0.44), Vector3(o, 0.77, 0.44), Vector3(-0.44, 0.77, o), Vector3(0.44, 0.77, o)
 				]:
 					_box(r, Vector3(0.05 if iron else 0.08, 1.45, 0.05 if iron else 0.08), col, p)
-		"banner_wall", "banner_pole":
+		"chancellery_desk":  # 1.5 : bureau de chancellerie (parchemins, encrier, plume, sceau)
+			_box(r, Vector3(1.0, 0.08, 0.62), "6e4e30", Vector3(0, 0.72, 0))
+			_box(r, Vector3(0.98, 0.6, 0.06), "5a3e28", Vector3(0, 0.38, 0.27))
+			for sx: float in [-0.44, 0.44]:
+				_box(r, Vector3(0.08, 0.7, 0.56), "5a3e28", Vector3(sx, 0.35, 0))
+			_box(r, Vector3(0.36, 0.01, 0.26), "e8dcc0", Vector3(-0.15, 0.77, -0.04), Vector3(0, 0.2, 0))
+			_box(r, Vector3(0.3, 0.012, 0.22), "f0e6cc", Vector3(-0.1, 0.78, 0.02), Vector3(0, -0.15, 0))
+			_box(r, Vector3(0.07, 0.07, 0.07), "1a1a22", Vector3(0.28, 0.8, -0.1))
+			_box(r, Vector3(0.015, 0.22, 0.015), "f4f0e8", Vector3(0.3, 0.9, -0.1), Vector3(0, 0, 0.4))
+			_box(r, Vector3(0.08, 0.04, 0.08), "a02a2a", Vector3(0.12, 0.78, 0.16))
+			_box(r, Vector3(0.5, 0.03, 0.12), "8c2420", Vector3(0, 0.765, -0.28))
+		"stockpile":  # 1.5 : palette de réserve avec caisses et sacs
+			_box(r, Vector3(0.95, 0.08, 0.95), "8a6440", Vector3(0, 0.04, 0))
+			_box(r, Vector3(0.4, 0.36, 0.4), "9a7a50", Vector3(-0.2, 0.26, -0.2))
+			_box(r, Vector3(0.36, 0.3, 0.36), "c8b080", Vector3(0.22, 0.23, 0.15))
+			_box(r, Vector3(0.3, 0.26, 0.3), "8a6440", Vector3(-0.2, 0.57, -0.2))
+		"banner_wall", "banner_pole", "tapestry_faction":
 			var pole := kind == "banner_pole"
+			if kind == "tapestry_faction":  # 1.5 : grande tapisserie aux armes, tringle et franges dorées
+				_box(r, Vector3(1.0, 0.05, 0.05), "c49e54", Vector3(0, 1.55, 0.44))
+				_box(r, Vector3(0.9, 1.3, 0.03), "6e1c1a", Vector3(0, 0.88, 0.45))
+				_box(r, Vector3(0.9, 0.05, 0.035), "d8b048", Vector3(0, 0.22, 0.44))
 			if pole:
 				_box(r, Vector3(0.08, 2.6, 0.08), "5a3e28", Vector3(0, 1.3, 0))
 				_box(r, Vector3(0.9, 0.06, 0.06), "5a3e28", Vector3(0.0, 2.5, 0))
@@ -339,6 +359,9 @@ static func model(kind: String) -> Node3D:
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			q.material_override = m
 			q.position = Vector3(0, 1.95, -0.06) if pole else Vector3(0, 0.55, 0.42)
+			if kind == "tapestry_faction":
+				qm.size = Vector2(0.75, 0.95)
+				q.position = Vector3(0, 0.9, 0.42)
 			q.rotation.y = PI
 			r.add_child(q)
 		_:

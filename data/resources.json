@@ -759,6 +759,54 @@
       "category": "food",
       "stack": 20,
       "nutrition": 30
+    },
+    {
+      "id": "short_sword",
+      "name": "Épée courte",
+      "category": "weapon",
+      "stack": 5
+    },
+    {
+      "id": "long_sword",
+      "name": "Épée longue",
+      "category": "weapon",
+      "stack": 5
+    },
+    {
+      "id": "cloth_armor",
+      "name": "Gambison",
+      "category": "armor",
+      "stack": 5
+    },
+    {
+      "id": "leather_armor",
+      "name": "Armure de cuir",
+      "category": "armor",
+      "stack": 5
+    },
+    {
+      "id": "chainmail",
+      "name": "Cotte de mailles",
+      "category": "armor",
+      "stack": 5
+    },
+    {
+      "id": "iron_armor",
+      "name": "Armure de plates",
+      "category": "armor",
+      "stack": 5
+    },
+    {
+      "id": "cannonball",
+      "name": "Boulet de canon",
+      "category": "weapon",
+      "stack": 20
+    },
+    {
+      "id": "gunpowder",
+      "name": "Poudre noire",
+      "category": "processed",
+      "stack": 20
     }
   ],
   "piles": {

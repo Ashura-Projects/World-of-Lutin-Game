@@ -3,6 +3,7 @@
   "armor_defense_to_protection": 0.05,
   "armor_priority": [
     "iron_armor",
+    "chainmail",
     "leather_armor",
     "cloth_armor"
   ],
@@ -150,7 +151,10 @@
       "bread": 200,
       "healing_potion": 20,
       "stone": 100,
-      "gold": 200
+      "gold": 200,
+      "long_sword": 20,
+      "cannonball": 30,
+      "gunpowder": 30
     },
     "armor": "",
     "enemies": [
@@ -203,5 +207,66 @@
     "doctor_heal_per_level": 0.12,
     "doctor_xp_per_hp": 0.5,
     "doctor_range": 2
+  },
+  "cannon": {
+    "_doc": "1.5 — canon de siège : plus puissant et plus long que la catapulte ; boulet + poudre ; 3 servants pour le pousser.",
+    "ammo": {
+      "cannonball": 1,
+      "gunpowder": 1
+    },
+    "range": [
+      6,
+      80
+    ],
+    "arc_deg": 30,
+    "break_radius": 2,
+    "damage": 90,
+    "damage_radius": 3.0,
+    "speed": 40.0,
+    "rotate_step_deg": 15,
+    "pushers": 3,
+    "push_speed_mult": 0.5,
+    "hp": 260,
+    "muzzle_y": 1.0
+  },
+  "wagon": {
+    "_doc": "1.5 — chariot : capacité (objets), lutins pour le pousser (un cavalier suffit), rayon de déchargement (camp, bateau). groups : ressources rangées dans un groupe en plus de leur catégorie.",
+    "capacity": 120,
+    "pushers": 2,
+    "unload_radius": 6,
+    "groups": {
+      "wood": [
+        "log",
+        "plank",
+        "beam"
+      ],
+      "stone": [
+        "stone",
+        "cut_stone",
+        "brick",
+        "clay",
+        "sand"
+      ],
+      "metal": [
+        "iron_ore",
+        "iron_ingot",
+        "iron_bar",
+        "coal",
+        "gold_ore"
+      ],
+      "weapons": [
+        "spear",
+        "flintlock",
+        "short_sword",
+        "long_sword",
+        "shot",
+        "cannonball",
+        "gunpowder",
+        "cloth_armor",
+        "leather_armor",
+        "chainmail",
+        "iron_armor"
+      ]
+    }
   }
 }
