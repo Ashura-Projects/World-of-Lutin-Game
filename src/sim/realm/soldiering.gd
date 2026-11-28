@@ -11,7 +11,8 @@ const SKILL_NAMES := {
 	"diplomacy": "Diplomatie",
 	"hunting": "Chasse",
 	"cooking": "Cuisine",
-	"medicine": "Médecine"
+	"medicine": "Médecine",
+	"gunnery": "Artillerie"
 }
 
 

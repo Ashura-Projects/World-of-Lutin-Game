@@ -807,6 +807,12 @@
       "name": "Poudre noire",
       "category": "processed",
       "stack": 20
+    },
+    {
+      "id": "sail_canvas",
+      "name": "Toile à voile",
+      "category": "processed",
+      "stack": 20
     }
   ],
   "piles": {

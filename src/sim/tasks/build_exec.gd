@@ -114,6 +114,8 @@ func complete(l: Lutin, t: Dictionary) -> void:
 			board.fields.set_state(t["cell"], "sown")
 	elif t["kind"] == "craft":
 		var r := Production.recipe(t["recipe"])
+		if r.get("ship_work", false) and Ships.active != null:
+			Ships.active.work_done(int(t["struct_id"]), float(t["work"]), l)  # 1.5 : chantier naval
 		for k: String in r.get("out", {}):
 			board.colony.stock.add(k, int(r["out"][k]))
 		if t.has("order"):

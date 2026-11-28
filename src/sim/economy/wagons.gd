@@ -78,6 +78,11 @@ static func unload(sim: GameSim, s: Dictionary) -> String:
 				fc["chest"][k] = int(fc["chest"].get(k, 0)) + int(cargo[k])
 			s["cargo"] = {}
 			return "%d objets déposés dans le coffre du camp de %s." % [n, u["name"]]
+	if sim.ships != null:
+		var ship := sim.ships.nearest(s["cell"], r + 4.0)
+		if not ship.is_empty():
+			s["cargo"] = sim.ships.add_cargo(ship, cargo)
+			return "%d objets chargés dans la cale de %s." % [n - load_of(s), ship["name"]]
 	for k: String in cargo:
 		sim.colony.stock.add(k, int(cargo[k]))
 	s["cargo"] = {}

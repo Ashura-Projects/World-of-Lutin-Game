@@ -1,0 +1,256 @@
+{
+  "_doc": "1.5 — Bateaux : limites du concepteur, préréglages (guerre / commerce), coût de chaque élément, vitesses, canons de navire, équipage, pirates et ports. Longueur 5 à 30 blocs, hauteur d'armature 1 à 4.",
+  "limits": {
+    "length": [
+      5,
+      30
+    ],
+    "height": [
+      1,
+      4
+    ],
+    "masts_per_length": 9,
+    "cannons_per_side_per_deck_per_length": 0.5,
+    "hatch_per_length": 5,
+    "rooms_per_length": 6,
+    "hammocks_per_volume": 0.5,
+    "chests_per_volume": 0.35,
+    "chest_capacity": 50
+  },
+  "presets": [
+    {
+      "id": "sloop",
+      "name": "Chaloupe armée",
+      "role": "war",
+      "length": 9,
+      "height": 1,
+      "masts": 1,
+      "sails": "triangle",
+      "cannons": 2,
+      "hatches": 1,
+      "rooms": 0,
+      "hammocks": 4,
+      "chests": 1,
+      "bowsprit": true,
+      "nets": true,
+      "crows_nest": false
+    },
+    {
+      "id": "frigate",
+      "name": "Frégate",
+      "role": "war",
+      "length": 18,
+      "height": 2,
+      "masts": 3,
+      "sails": "square",
+      "cannons": 12,
+      "hatches": 2,
+      "rooms": 1,
+      "hammocks": 12,
+      "chests": 2,
+      "bowsprit": true,
+      "nets": true,
+      "crows_nest": true
+    },
+    {
+      "id": "galleon",
+      "name": "Galion",
+      "role": "war",
+      "length": 24,
+      "height": 3,
+      "masts": 3,
+      "sails": "square",
+      "cannons": 20,
+      "hatches": 3,
+      "rooms": 2,
+      "hammocks": 18,
+      "chests": 6,
+      "bowsprit": true,
+      "nets": true,
+      "crows_nest": true
+    },
+    {
+      "id": "man_o_war",
+      "name": "Vaisseau de ligne (Man'O'War)",
+      "role": "war",
+      "length": 30,
+      "height": 4,
+      "masts": 3,
+      "sails": "square",
+      "cannons": 36,
+      "hatches": 4,
+      "rooms": 3,
+      "hammocks": 28,
+      "chests": 4,
+      "bowsprit": true,
+      "nets": true,
+      "crows_nest": true
+    },
+    {
+      "id": "merchant",
+      "name": "Navire marchand",
+      "role": "trade",
+      "length": 20,
+      "height": 3,
+      "masts": 2,
+      "sails": "square",
+      "cannons": 4,
+      "hatches": 3,
+      "rooms": 2,
+      "hammocks": 8,
+      "chests": 12,
+      "bowsprit": true,
+      "nets": true,
+      "crows_nest": true
+    },
+    {
+      "id": "cog",
+      "name": "Caboteur",
+      "role": "trade",
+      "length": 12,
+      "height": 2,
+      "masts": 1,
+      "sails": "triangle",
+      "cannons": 0,
+      "hatches": 1,
+      "rooms": 1,
+      "hammocks": 4,
+      "chests": 6,
+      "bowsprit": true,
+      "nets": false,
+      "crows_nest": false
+    }
+  ],
+  "costs": {
+    "rib": {
+      "beam": 1
+    },
+    "keel_per_block": {
+      "beam": 0.5
+    },
+    "hull_plank_per_unit": {
+      "plank": 1
+    },
+    "deck_plank_per_unit": {
+      "plank": 1
+    },
+    "mast": {
+      "beam": 4,
+      "log": 2,
+      "rope": 3
+    },
+    "sail_square": {
+      "sail_canvas": 4,
+      "rope": 1
+    },
+    "sail_triangle": {
+      "sail_canvas": 3,
+      "rope": 1
+    },
+    "bowsprit": {
+      "beam": 2,
+      "rope": 1
+    },
+    "nets": {
+      "rope": 6
+    },
+    "crows_nest": {
+      "plank": 4,
+      "rope": 1
+    },
+    "cannon": {
+      "iron_ingot": 6,
+      "beam": 1
+    },
+    "hatch": {
+      "iron_ingot": 2
+    },
+    "room": {
+      "plank": 6,
+      "beam": 2
+    },
+    "hammock": {
+      "cloth": 2,
+      "rope": 1
+    },
+    "chest": {
+      "plank": 4,
+      "iron_ingot": 1
+    },
+    "cabin": {
+      "plank": 16,
+      "beam": 4,
+      "glass": 2
+    },
+    "captain_bed": {
+      "plank": 4,
+      "cloth": 3
+    },
+    "chart_table": {
+      "plank": 4,
+      "cloth": 1
+    },
+    "rudder": {
+      "beam": 2,
+      "iron_ingot": 1
+    }
+  },
+  "work_per_resource": 1.5,
+  "crew": {
+    "posts": {
+      "captain": "Capitaine",
+      "helmsman": "Timonier",
+      "lookout": "Vigie",
+      "gunner": "Canonnier",
+      "sailor": "Matelot",
+      "cook": "Cuisinier de bord"
+    },
+    "sailors_per_mast": 2,
+    "cannons_per_gunner": 2
+  },
+  "sailing": {
+    "base_speed": 1.6,
+    "per_mast": 0.35,
+    "size_drag": 0.02,
+    "turn_rate": 0.9,
+    "min_crew_speed_mult": 0.35,
+    "dock_radius": 4,
+    "board_radius": 3,
+    "water_depth_min": 1
+  },
+  "combat": {
+    "hp_per_volume": 6,
+    "cannon_range": 28,
+    "reload_s": 8,
+    "damage": 14,
+    "hit_chance": 0.65,
+    "skill_per_level": 0.02,
+    "loot_gold": [
+      20,
+      60
+    ],
+    "coast_damage_radius": 2
+  },
+  "pirates": {
+    "first_day": 6,
+    "every_days": 5,
+    "max": 3,
+    "design": "sloop",
+    "big_design": "frigate",
+    "big_after_day": 20,
+    "crew": 6,
+    "spawn_margin": 6,
+    "aggro_radius": 45,
+    "bombard_radius": 24
+  },
+  "ports": {
+    "merchant_every_days": 3,
+    "merchant_stay_s": 240,
+    "npc_ports": 3,
+    "harbor_radius": 10,
+    "price_bonus_sell": 1.1
+  },
+  "blocks": {
+    "pontoon": "pontoon"
+  }
+}

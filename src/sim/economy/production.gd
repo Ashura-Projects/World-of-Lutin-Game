@@ -23,7 +23,7 @@ static func recipe(id: String) -> Dictionary:
 static func recipes_for(station: String) -> Array:
 	var out := []
 	for r: Dictionary in DataRegistry.get_table("recipes").get("recipes", []):
-		if r["station"] == station:
+		if r["station"] == station and not r.get("hidden", false):
 			out.append(r)
 	return out
 

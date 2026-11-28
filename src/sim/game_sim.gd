@@ -28,7 +28,9 @@ const SAVE_KEYS := [
 	"missions",
 	"settlements",
 	"bandits",
-	"streamer"
+	"streamer",
+	"ships",
+	"ports"
 ]
 
 var world: VoxelWorld
@@ -61,6 +63,8 @@ var water: WaterFlow
 var settlements: Settlements
 var bandits: Bandits
 var streamer: WorldStreamer
+var ships: Ships  # 1.5 : navires (joueur, pirates, marchands)
+var ports: Ports  # 1.5 : ports marchands et port du joueur
 
 
 func _init(w: VoxelWorld) -> void:
@@ -100,6 +104,8 @@ func _init(w: VoxelWorld) -> void:
 	settlements = Settlements.new(colony, structures, w)
 	bandits = Bandits.new(self)
 	streamer = WorldStreamer.new(w, flora)
+	ships = Ships.new(self)
+	ports = Ports.new(self)
 	structures.changed.connect(settlements.sync)
 	structures.changed.connect(gates.sync_with_structures)
 
@@ -117,6 +123,8 @@ func new_game(gen: WorldGenerator, start: Vector3i, lutins: int) -> void:
 		fauna.populate(["wolf", "bear"], start, 40.0)
 	orcs.setup_new(start)
 	bandits.setup_new(start)
+	if rules.mode != "battle":
+		ports.setup_new(start)
 	rivals.setup_new(start, rules.ai_factions)
 	if rules.mode == "campaign":
 		missions.campaign = true
@@ -134,6 +142,7 @@ func tick() -> void:
 	Horses.tick(self)
 	Hauling.tick(self)
 	catapults.tick()
+	ships.tick()
 	water.tick()
 	combat.tick()
 	orcs.tick()
@@ -151,6 +160,8 @@ func tick() -> void:
 		UnitCamp.tick_second(units)
 		FieldCamp.tick_second(units)
 		bandits.tick_second()
+		ships.tick_second()
+		ports.tick_second()
 		colony.heating_ok = not production.fire_out
 	if GameClock.tick_index % (tps * 5) == 0:
 		village.check()
@@ -182,6 +193,8 @@ func daily() -> void:
 	settlements.daily()
 	bandits.daily()
 	Leisure.daily(colony)
+	Pirates.daily(ships, GameClock.day())
+	ports.daily(GameClock.day())
 
 
 func register_saves() -> void:
@@ -211,7 +224,9 @@ func register_saves() -> void:
 		missions,
 		settlements,
 		bandits,
-		streamer
+		streamer,
+		ships,
+		ports
 	]
 	for i in SAVE_KEYS.size():
 		SaveManager.register(SAVE_KEYS[i], objs[i])

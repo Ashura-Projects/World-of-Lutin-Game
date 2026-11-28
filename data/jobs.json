@@ -237,6 +237,20 @@
       "tool": null,
       "requires_training": "diplomat",
       "tasks": []
+    },
+    {
+      "id": "shipwright",
+      "name": "Charpentier de marine",
+      "tool": "hammer",
+      "tasks": [
+        "craft:shipbuilding"
+      ]
+    },
+    {
+      "id": "sailor",
+      "name": "Marin",
+      "tool": null,
+      "tasks": []
     }
   ],
   "work": {

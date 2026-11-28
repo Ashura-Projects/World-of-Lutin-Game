@@ -86,7 +86,19 @@ func target_cell(screen: Vector2) -> Dictionary:
 		mode in [Mode.ERASE, Mode.ROAD] or (mode != Mode.OBJECT and shape_code / 4 >= ShapeMesh.Shape.WINDOW_OPEN)
 	)
 	last_normal = r["normal"]
-	return {"ok": true, "cell": p if into else p + r["normal"], "normal": r["normal"]}  # fenêtre : dans le mur touché
+	var cell: Vector3i = p if into else p + r["normal"]  # fenêtre : dans le mur touché
+	if mode != Mode.ERASE and DataRegistry.block(material_id).get("floats", false):
+		cell = surface_of_water(world, cell)  # 1.5 : ponton posé à la surface de l'eau
+	return {"ok": true, "cell": cell, "normal": r["normal"]}
+
+
+## Case d'eau du dessus (surface) au-dessus ou à la place de `c` ; `c` si ce n'est pas de l'eau.
+static func surface_of_water(w: VoxelWorld, c: Vector3i) -> Vector3i:
+	if w.types.liquid[w.get_block(c)] == 0:
+		return c
+	while w.types.liquid[w.get_block(c + Vector3i.UP)] == 1:
+		c += Vector3i.UP
+	return c
 
 
 ## Case sous le doigt dans le plan horizontal du début du tracé (lignes, rectangles, murs).

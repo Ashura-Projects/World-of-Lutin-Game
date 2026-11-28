@@ -1499,6 +1499,57 @@
         "gunpowder": 4
       },
       "work": 15
+    },
+    {
+      "id": "sew_sail_canvas",
+      "name": "Toile à voile",
+      "station": "sail_loft",
+      "job": "weaver",
+      "in": {
+        "cloth": 2,
+        "rope": 1
+      },
+      "out": {
+        "sail_canvas": 2
+      },
+      "work": 18
+    },
+    {
+      "id": "twist_rope_hemp",
+      "name": "Cordage (chanvre)",
+      "station": "ropewalk",
+      "job": "weaver",
+      "in": {
+        "hemp": 2
+      },
+      "out": {
+        "rope": 3
+      },
+      "work": 12
+    },
+    {
+      "id": "twist_rope_flax",
+      "name": "Cordage (lin)",
+      "station": "ropewalk",
+      "job": "weaver",
+      "in": {
+        "flax": 3
+      },
+      "out": {
+        "rope": 2
+      },
+      "work": 12
+    },
+    {
+      "id": "ship_work",
+      "name": "Travail sur le navire",
+      "station": "shipyard",
+      "job": "shipwright",
+      "in": {},
+      "out": {},
+      "work": 10,
+      "ship_work": true,
+      "hidden": true
     }
   ]
 }

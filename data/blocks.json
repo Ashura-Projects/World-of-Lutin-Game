@@ -535,6 +535,25 @@
       "diggable": false,
       "_note": "cases occupées par une herse fermée ou un pont-levis baissé (dessinés par un modèle animé)",
       "num": 39
+    },
+    {
+      "num": 40,
+      "id": "pontoon",
+      "name": "Ponton (demi-dalle)",
+      "solid": true,
+      "floats": true,
+      "cost": {
+        "plank": 1,
+        "beam": 1
+      },
+      "build_time": 3,
+      "tiles": {
+        "top": "plank",
+        "side": "wood_side",
+        "bottom": "wood_side"
+      },
+      "default_shape": 2,
+      "_note": "1.5 : se pose à la surface de l'eau (demi-dalle haute) ; quais, ports, chantier naval"
     }
   ]
 }

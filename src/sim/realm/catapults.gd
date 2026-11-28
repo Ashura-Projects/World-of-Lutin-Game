@@ -130,6 +130,8 @@ func impact(target: Vector3i, kind: String = "catapult") -> int:
 			and Vector3(a["cell"]).distance_to(Vector3(target)) <= float(cf.get("damage_radius", 2.5))
 		):
 			sim.fauna.damage(a["id"], dmg)
+	if Ships.active != null:  # 1.5 : un tir de la côte touche aussi les navires
+		ShipCombat.damage_near(Ships.active, target, float(cf.get("damage_radius", 2.5)), dmg)
 	EventBus.sfx.emit("pioche", Vector3(target))
 	return broken
 

@@ -89,6 +89,9 @@ func tick() -> void:
 		# 1.5 : besoins mis à jour une fois par seconde (étalé selon le lutin), même total qu'à chaque tick
 		if (GameClock.tick_index + l.id) % tps == 0:
 			_update_needs(l, tpd / tps, winter)
+		if l.ship_id >= 0 and Ships.active != null:
+			ShipCrew.crew_tick(Ships.active, l)  # 1.5 : à bord, il suit le navire
+			continue
 		# gravité : seulement si le lutin a changé de case ou si un bloc a changé
 		if l.grav_ver != world.edit_version or l.grav_cell != l.cell:
 			if LutinGravity.fall(self, l):
