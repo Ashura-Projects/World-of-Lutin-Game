@@ -10,10 +10,15 @@ const NAMES := ["Port-Salé", "Havre-Bleu", "Anse-aux-Mouettes", "Port-Ambre", "
 var sim: GameSim
 var npc: Array = []  # {"name", "cell": Vector3i (quai), "water": Vector2i}
 var merchant_next_day: int = 0
+var _port: Dictionary = {}
+var _zone: HarborZone
+var _port_tick: int = -1
 
 
 func _init(s: GameSim) -> void:
 	sim = s
+	if s.structures != null:
+		s.structures.changed.connect(invalidate)  # meuble posé / retiré : on revérifie la capitainerie
 
 
 static func cfg() -> Dictionary:
@@ -62,12 +67,40 @@ func _stamp(land: Vector3i, water: Vector2i) -> void:
 		sim.structures.add("harbor_office", land, true, {"npc_port": true})
 
 
-## Port joueur : capitainerie construite par le village (la plus proche de l'eau).
+## Port joueur : une pièce « Capitainerie » (table des cartes + bureau du capitaine, 1.5.1) dans la zone portuaire ;
+## renvoie le bureau du capitaine. Les capitaineries d'avant la 1.5.1 (bâtiment entier) comptent toujours.
+## Recalculé au plus toutes les « port_check_ticks » (détection de pièce).
 func player_port() -> Dictionary:
+	if GameClock.tick_index - _port_tick < int(cfg().get("port_check_ticks", 50)) and _port_tick >= 0:
+		if _port.is_empty() or sim.structures.items.has(int(_port.get("id", -1))):
+			return _port
+	_port_tick = GameClock.tick_index
+	_port = _find_port()
+	return _port
+
+
+func _find_port() -> Dictionary:
 	for s: Dictionary in sim.structures.built_with_tag("port"):
 		if not s.get("npc_port", false):
 			return s
+	for s: Dictionary in sim.structures.built_with_tag("captain_desk"):
+		if not zone().has_cell(s["cell"]):
+			continue  # la capitainerie doit être dans la zone portuaire
+		if RoomDetector.room_at(sim.world, sim.structures, s["cell"]).get("type", "") == "harbor_room":
+			return s
 	return {}
+
+
+## Zone portuaire du joueur (créée au premier besoin : les navires et leur carte de l'eau existent alors).
+func zone() -> HarborZone:
+	if _zone == null:
+		_zone = HarborZone.new(sim.world, sim.ships.nav)
+	return _zone
+
+
+## Le port est-il à revérifier tout de suite (meuble posé ou retiré) ?
+func invalidate() -> void:
+	_port_tick = -1
 
 
 ## Port (joueur ou marchand) près de ce navire : {"kind": "player"/"npc", "name", ...} ou {}.
@@ -186,7 +219,7 @@ func to_dict() -> Dictionary:
 		out.append(
 			{"name": p["name"], "cell": [p["cell"].x, p["cell"].y, p["cell"].z], "water": [p["water"].x, p["water"].y]}
 		)
-	return {"npc": out, "merchant_next_day": merchant_next_day}
+	return {"npc": out, "merchant_next_day": merchant_next_day, "harbor": zone().to_dict()}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -202,3 +235,5 @@ func from_dict(d: Dictionary) -> void:
 			}
 		)
 	merchant_next_day = int(d.get("merchant_next_day", 3))
+	zone().from_dict(d.get("harbor", []))
+	invalidate()

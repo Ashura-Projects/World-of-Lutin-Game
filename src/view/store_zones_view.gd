@@ -1,9 +1,10 @@
 class_name StoreZonesView
 extends MultiMeshInstance3D
-## Zones de réserve : dalles dorées translucides posées au sol (reconstruites quand les zones changent).
+## Zones de réserve : dalles dorées translucides au sol ; cimetière en vert ; zone portuaire en bleu
 
 var _colony: Colony
 var _version: int = -1
+var harbor: HarborZone  # zone portuaire (1.5.1), dessinée en bleu
 
 
 func bind(c: Colony) -> void:
@@ -25,12 +26,25 @@ func bind(c: Colony) -> void:
 
 
 func _process(_d: float) -> void:
-	if _colony == null or _colony.stores.version == _version:
+	var hv := harbor.version if harbor != null else 0
+	if _colony == null or _colony.stores.version * 100003 + hv == _version:
 		return
-	_version = _colony.stores.version
+	_version = _colony.stores.version * 100003 + hv
 	var cells := _colony.stores.cells()
 	var graves := _colony.cemetery
-	multimesh.instance_count = cells.size() + graves.size()
+	var port: Array = harbor.cols.keys() if harbor != null else []
+	multimesh.instance_count = cells.size() + graves.size() + port.size()
+	var w := _colony.world
+	for i in port.size():  # zone portuaire : dalles bleues, sur l'eau comme à terre
+		var c: Vector2i = port[i]
+		var y := w.surface_y(c.x, c.y)
+		for yy in range(w.size.y - 2, y - 1, -1):
+			if w.types.liquid[w.get_block(Vector3i(c.x, yy, c.y))] == 1:
+				y = yy + 1
+				break
+		var k := cells.size() + graves.size() + i
+		multimesh.set_instance_transform(k, Transform3D(Basis(), Vector3(c.x + 0.5, y + 0.06, c.y + 0.5)))
+		multimesh.set_instance_color(k, Color(0.3, 0.55, 0.95, 0.4))
 	for i in graves.size():
 		multimesh.set_instance_transform(
 			cells.size() + i,

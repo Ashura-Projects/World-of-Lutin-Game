@@ -67,7 +67,7 @@ const DEFENSE := [
 	"village_post",
 	"weapon_rack"
 ]
-const NAVAL := ["pontoon", "shipyard", "harbor_office", "sail_loft", "ropewalk", "bollard", "dock_crane"]
+const NAVAL := ["pontoon", "shipyard", "chart_table", "captain_desk", "sail_loft", "ropewalk", "bollard", "dock_crane"]
 const WINDOW_FRAMES := ["plank_block", "wood_block", "stone_block", "cut_stone_block", "brick_block"]
 const RELIGION := ["pew", "lectern", "small_altar", "altar", "church_bell"]
 # gdformat: on

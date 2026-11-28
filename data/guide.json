@@ -134,7 +134,7 @@
     {
       "id": "naval_build",
       "title": "Chantier naval et ports",
-      "text": "Construire › Port et chantier naval : pontons (demi-dalles posées à la surface de l'eau), chantier naval, capitainerie (port), voilerie (toile à voile), corderie (cordages), bitte d'amarrage, grue de quai. • Posez le chantier naval au bord d'une eau assez large, affectez-lui des charpentiers de marine (Gestion › Ateliers), puis touchez-le : Concevoir un navire. • Une capitainerie fait de votre quai un port : un navire marchand y accoste tous les quelques jours (commerce ouvert)."
+      "text": "Construire › Port et chantier naval : pontons (demi-dalles posées à la surface de l'eau), chantier naval, table des cartes et bureau du capitaine, voilerie (toile à voile), corderie (cordages), bitte d'amarrage, grue de quai. • Posez le chantier naval au bord d'une eau assez large, affectez-lui des charpentiers de marine (Gestion › Ateliers), puis touchez-le : Concevoir un navire. • Capitainerie = une pièce fermée (murs, toit, porte) près de l'eau avec une table des cartes et un bureau du capitaine (Construire › Pièces › Capitainerie) : elle fait de votre quai un port : un navire marchand y accoste tous les quelques jours (commerce ouvert)."
     },
     {
       "id": "ship_designer",

@@ -182,7 +182,8 @@ static func model(kind: String) -> Node3D:
 		return bm
 	if Structures.def(kind).get("tags", []).has("door"):
 		return DecorModels.door_frame(kind)  # le battant animé est dessiné par GatesView
-	for builder: Callable in [WorkshopModels.build, CraftModels.build, FarmModels.build, DecorModels.build]:
+	var builders := [WorkshopModels.build, CraftModels.build, FarmModels.build, DecorModels.build, HarborModels.build]
+	for builder: Callable in builders:
 		var m: Node3D = builder.call(kind)
 		if m != null:
 			return m

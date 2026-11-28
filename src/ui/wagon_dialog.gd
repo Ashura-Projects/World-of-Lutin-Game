@@ -40,6 +40,21 @@ static func fill(d: ObjectDialog, s: Dictionary) -> void:
 
 static func naval(d: ObjectDialog, s: Dictionary) -> void:
 	var sim: GameSim = d.game.sim
+	if s["kind"] in ["chart_table", "captain_desk"]:  # meubles de la pièce Capitainerie (1.5.1)
+		var room := RoomDetector.room_at(sim.world, sim.structures, s["cell"])
+		if room.get("type", "") != "harbor_room":
+			(
+				d
+				. _label(
+					"Capitainerie : une pièce fermée (murs, toit, porte) avec une table des cartes et un bureau du capitaine.",
+					17
+				)
+			)
+		elif sim.ports.player_port().is_empty():
+			d._label("Capitainerie reconnue, mais trop loin de l'eau : rapprochez-la du quai.", 17, UiStyle.GOLD)
+		else:
+			d._label("Capitainerie : votre port est ouvert, des navires marchands y accostent.", 18, UiStyle.GOLD)
+		return
 	if s["kind"] == "harbor_office":
 		var npc: bool = s.get("npc_port", false)
 		d._label(

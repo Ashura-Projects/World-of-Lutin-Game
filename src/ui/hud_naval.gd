@@ -64,7 +64,9 @@ func _merchant(sim: GameSim) -> void:
 	sim.ports.merchant_next_day = 0
 	sim.ports.daily(GameClock.day())
 	if sim.ports.player_port().is_empty():
-		EventBus.alert.emit("alerte", "Il faut une capitainerie (port) au bord de l'eau.")
+		EventBus.alert.emit(
+			"alerte", "Il faut une capitainerie (pièce avec table des cartes et bureau du capitaine) au bord de l'eau."
+		)
 
 
 func _frigate(sim: GameSim) -> void:

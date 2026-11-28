@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 1.5.1 — Port modélisé, zone portuaire, pièce Capitainerie (2026-11-28)
+- **Plus de blocs gris** : chantier naval (cale, coque en membrures, portique et palan), voilerie (auvent, table de
+  coupe, voile pendue, rouleaux de toile), corderie (rouet à crochets, chevalets, torons tendus, chariot lesté),
+  bitte d'amarrage (fer et aussière), grue de quai (roue de carrier, flèche, charge suspendue), capitainerie des
+  ports marchands (pierre et colombages, toit de tuiles, enseigne à l'ancre).
+- **Zone portuaire** (Zones › Port) : rectangles à tracer, extensible (chaque ajout doit toucher la zone), au moins
+  20 % sur l'eau, au plus 50 × 50 à terre ; dessinée en bleu. Chantier naval, voilerie, corderie, bitte, grue,
+  table des cartes et bureau du capitaine ne se construisent que dedans.
+- **Capitainerie = une pièce** (comme la chapelle) : pièce fermée dans la zone portuaire avec au minimum une
+  **table des cartes** (carte marine, compas, longue-vue, rouleaux) et un **bureau du capitaine** (tiroirs, livre
+  de bord, encrier, globe, sablier, fauteuil). Elle ouvre votre port. Construire › Pièces › Capitainerie.
+- Anciennes parties : une capitainerie déjà construite reste un port.
+
 ## 1.5.0 — Camp de campagne, navires, pirates, nouvelles cartes, fluidité (2026-11-28)
 - **Fluidité** : la simulation va 4 fois plus vite avec beaucoup de lutins (à 30 lutins : 6,2 → 1,7 ms par
   tick ; à 100 lutins : 6,8 → 3,8 ms avec des navires en mer, mesuré sur PC) : chemins plus rapides, chemins impossibles détectés tout de

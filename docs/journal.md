@@ -84,6 +84,18 @@ Settings, GameSetup), GUT 9.7.1 headless, export Android arm64 (`com.ashura.worl
 - Les enfants ne travaillent pas : école le jour, jeux près de la maison ; les métiers spécialisés exigent une formation.
 - Interface : Gestion → Recherche (technologies, cours de l'école, inscriptions).
 
+## v1.5.1 (demandes d'Ashura)
+- Fait : voir CHANGELOG 1.5.1.
+- Preuves : `tests/test_v151.gd` (modèles, règles de la zone, bâtiments dans la zone, pièce Capitainerie, sauvegarde) ;
+  241 tests verts ; gdlint propre ; plus aucun objet constructible en bloc gris (vérifié sur toute la liste) ;
+  captures de chaque modèle (galerie : `galerie:solo:<id>`).
+- Choix faits sans Ashura :
+  - la zone ne demande pas de minimum de terre ; seuls 20 % d'eau et 50 × 50 à terre sont imposés ;
+  - grue de quai : emprise 1 × 1 sur 3 de haut (avant : 1 × 3 sur 1 de haut) ;
+  - les pontons restent posables partout (ce sont des blocs) ;
+  - la capitainerie en bâtiment entier n'est plus proposée (gardée pour les ports marchands et les vieilles parties).
+- Non testé : sur téléphone.
+
 ## v1.0.0 (après J8, demandes d'Ashura)
 - Fabrication : 70 recettes, nouveaux ateliers (verrerie, ébéniste, couture, teinture), métiers verrier et ébéniste ; test de cohérence :
   chaque ingrédient s'obtient, chaque atelier/métier existe, chaque outil se fabrique.

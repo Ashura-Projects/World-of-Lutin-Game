@@ -3,7 +3,9 @@ extends PanelContainer
 ## Menu Zones : onglets Champs (culture par case ; « Rectangle » = deux taps), Réserves (zones de stockage
 ## avec filtre : tout, catégories ou objets) et Charrette (un lutin la déplace où l'on veut).
 
-const TABS := [["fields", "Champs"], ["stores", "Réserves"], ["cemetery", "Cimetière"], ["cart", "Charrette"]]
+const TABS := [
+	["fields", "Champs"], ["stores", "Réserves"], ["cemetery", "Cimetière"], ["port", "Port"], ["cart", "Charrette"]
+]
 
 var game: Node
 var crop_id: String = "wheat"
@@ -124,6 +126,10 @@ func show_tab(t: String) -> void:
 			_choice("grave_add", "Ajouter au cimetière")
 			_choice("grave_del", "Retirer")
 			_select("grave_add")
+		"port":
+			_choice("harbor_add", "Zone portuaire")
+			_choice("harbor_del", "Retirer")
+			_select("harbor_add")
 		"cart":
 			var b := Button.new()
 			b.text = "Déplacer la charrette…"
@@ -145,7 +151,9 @@ func _choice(id: String, label: String) -> void:
 
 
 func _select(id: String) -> void:
-	zone_mode = id if id in ["store", "edit", "unstore", "grave_add", "grave_del"] else "crop"
+	zone_mode = (
+		id if id in ["store", "edit", "unstore", "grave_add", "grave_del", "harbor_add", "harbor_del"] else "crop"
+	)
 	if zone_mode == "crop":
 		crop_id = id
 	for k: String in _choice_buttons:
@@ -159,6 +167,12 @@ func _select(id: String) -> void:
 			_info.text = "Touchez une réserve (dalles dorées) pour choisir ce qu'elle garde."
 		"unstore":
 			_info.text = "Touchez les cases de réserve à retirer (ou 2 coins en Rectangle)."
+		"harbor_add", "harbor_del":
+			_info.text = (
+				"Zone portuaire : touchez 2 coins ; ajoutez d'autres rectangles qui la touchent pour l'agrandir. Au moins "
+				+ "20 % sur l'eau, au plus 50 × 50 à terre. Le port (chantier, voilerie, corderie, grue, capitainerie…) "
+				+ "ne se construit que dedans."
+			)
 		"grave_add", "grave_del":
 			_info.text = "Cimetière : touchez le sol (ou 2 coins). Les morts y sont enterrés sous une pierre tombale."
 		_:
@@ -197,6 +211,9 @@ func on_tap(screen: Vector2) -> void:
 		else:
 			filter_panel.open(int(z["id"]))
 		return
+	if zone_mode in ["harbor_add", "harbor_del"]:
+		_harbor_tap(cell)
+		return
 	var cells: Array[Vector3i] = [cell]
 	if rect_mode:
 		if _first.y < 0:
@@ -231,6 +248,24 @@ func on_tap(screen: Vector2) -> void:
 		"Aperçu : %d case(s) de %s. Touchez « Valider » pour les planter."
 		% [preview.size(), Fields.crop(crop_id).get("name", crop_id)]
 	)
+
+
+## Zone portuaire : toujours un rectangle (2 touchers), à moitié sur l'eau.
+func _harbor_tap(cell: Vector3i) -> void:
+	if _first.y < 0:
+		_first = cell
+		_info.text = "Touchez le coin opposé de la zone portuaire."
+		return
+	var a := Vector2i(_first.x, _first.z)
+	var b := Vector2i(cell.x, cell.z)
+	_first = Vector3i(-1, -1, -1)
+	var z: HarborZone = game.sim.ports.zone()
+	if zone_mode == "harbor_del":
+		_info.text = "%d case(s) retirée(s) de la zone portuaire." % z.remove_rect(a, b)
+	else:
+		var why := z.add_rect(a, b)
+		_info.text = why if why != "" else "Zone portuaire : %d case(s). Construisez-y le port." % z.cols.size()
+	game.sim.ports.invalidate()
 
 
 func _set_preview(list: Array) -> void:

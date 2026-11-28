@@ -258,7 +258,8 @@
     "harbor_radius": 10,
     "price_bonus_sell": 1.1,
     "merchant_crew": 8,
-    "supplies_per_sailor": 6
+    "supplies_per_sailor": 6,
+    "port_check_ticks": 50
   },
   "blocks": {
     "pontoon": "pontoon"
@@ -335,5 +336,10 @@
       ]
     ],
     "skill_bonus_per_level": 0.05
+  },
+  "harbor_zone": {
+    "_doc": "1.5.1 : zone portuaire (Zones › Port), extensible : chaque rectangle ajouté doit toucher la zone ; au total au moins min_water d'eau, et la partie à terre tient dans land_max × land_max cases. Bâtiments du port (tag harbor) seulement dedans.",
+    "min_water": 0.2,
+    "land_max": 50
   }
 }

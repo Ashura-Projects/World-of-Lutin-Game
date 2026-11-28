@@ -189,6 +189,19 @@
         "seat": 2
       },
       "bonus": {}
+    },
+    {
+      "id": "harbor_room",
+      "name": "Capitainerie",
+      "priority": 75,
+      "requires": [
+        "chart_table",
+        "captain_desk"
+      ],
+      "bonus": {
+        "mood": 3
+      },
+      "_note": "1.5.1 : dans la zone portuaire (Zones › Port), elle fait de votre quai un port (navires marchands, chargement)"
     }
   ],
   "warmth_sources": [
@@ -236,7 +249,9 @@
       "stained_glass": "vitrail (fenêtre)",
       "bell": "cloche",
       "seat": "siège",
-      "school": "tableau du maître"
+      "school": "tableau du maître",
+      "chart_table": "table des cartes",
+      "captain_desk": "bureau du capitaine"
     }
   }
 }

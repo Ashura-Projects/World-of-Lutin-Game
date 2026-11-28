@@ -184,6 +184,7 @@ func _on_world_ready() -> void:
 	var stores := StoreZonesView.new()
 	add_child(stores)
 	stores.bind(colony)
+	stores.harbor = sim.ports.zone()
 	var piles := PilesView.new()  # tas de matières dans les zones de stockage
 	add_child(piles)
 	piles.bind(colony)
@@ -257,6 +258,9 @@ func _place(cells: Array, block_id: int, erase: bool) -> int:
 func _place_structure(kind: String, cell: Vector3i) -> bool:
 	var rot := build_tool.current_rot()  # face à la caméra, ou le sens choisi avec ⟳
 	var extra := {"rot": rot, "gate_w": build_tool.gate_size.x, "gate_l": build_tool.gate_size.y}
+	if not sim.ports.zone().allows(kind, cell, rot):  # 1.5.1 : bâtiments du port dans la zone portuaire
+		EventBus.alert.emit("alerte", "Dans la zone portuaire seulement (Zones › Port : moitié eau, moitié terre).")
+		return false
 	if sim.rules.free_build:
 		if not structures.footprint_free(kind, cell, rot):
 			return false
