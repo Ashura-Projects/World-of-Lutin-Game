@@ -6,18 +6,32 @@ extends RefCounted
 
 var world: VoxelWorld
 var _cache: Dictionary = {}  # Vector2i -> hauteur de l'eau (y de la case d'eau du dessus) ou -1
+var _fits: Dictionary = {}  # Vector3i(x, z, marge) -> bool
 var _ver: int = -1
 
 
 func _init(w: VoxelWorld) -> void:
 	world = w
+	w.block_changed.connect(_on_block)
+
+
+## Un bloc posé ou retiré : seule sa colonne est à revoir (les places libres autour aussi).
+func _on_block(p: Vector3i, _old: int, _new: int) -> void:
+	var c := Vector2i(p.x, p.z)
+	if not _cache.has(c):
+		return
+	var before: int = _cache[c]
+	_cache.erase(c)
+	if water_y(c) != before:
+		_fits.clear()  # l'eau a changé ici (ponton, terre comblée…) : les places libres sont à revoir
 
 
 ## Hauteur de la surface de l'eau de la colonne (case d'eau du dessus), -1 si ce n'est pas de l'eau libre.
 func water_y(c: Vector2i) -> int:
-	if _ver != world.edit_version:
+	if _ver != world.bulk_version:
 		_cache.clear()
-		_ver = world.edit_version
+		_fits.clear()
+		_ver = world.bulk_version
 	if _cache.has(c):
 		return _cache[c]
 	var out := -1
@@ -38,11 +52,19 @@ func water_y(c: Vector2i) -> int:
 
 ## Le navire tient ici : sa colonne et les colonnes autour (marge en cases) sont de l'eau libre.
 func fits(c: Vector2i, margin: int = 1) -> bool:
+	var k := Vector3i(c.x, c.y, margin)
+	if _ver == world.bulk_version and _fits.has(k):
+		return _fits[k]
+	var ok := true
 	for dx in range(-margin, margin + 1):
 		for dz in range(-margin, margin + 1):
 			if water_y(c + Vector2i(dx, dz)) < 0:
-				return false
-	return true
+				ok = false
+				break
+		if not ok:
+			break
+	_fits[k] = ok
+	return ok
 
 
 ## Colonne d'eau navigable la plus proche (spirale), Vector2i(-1, -1) si aucune.

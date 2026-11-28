@@ -19,6 +19,7 @@ func _process(_d: float) -> void:
 	Rng.set_seed(1234)
 	var w := VoxelWorld.new(GameSetup.map_dims())
 	var gen := WorldGenerator.new(w, 1234)
+	gen.layout = OS.get_environment("LAYOUT") if OS.get_environment("LAYOUT") != "" else "normal"
 	var tg := Time.get_ticks_msec()
 	gen.generate()
 	print("GEN %d ms dims=%s" % [Time.get_ticks_msec() - tg, str(GameSetup.map_dims())])
@@ -32,12 +33,15 @@ func _process(_d: float) -> void:
 	sim.colony.auto_assign_jobs()
 	sim.board.order_circle("cut", start, 20)
 	sim.board.order_circle("gather", start, 20)
+	for i in 3:
+		Pirates.spawn(sim.ships, i == 2)
 	var steps := {
 		"colony": func() -> void: sim.colony.tick(),
 		"hauling": func() -> void: Hauling.tick(sim),
 		"combat": func() -> void: sim.combat.tick(),
 		"orcs": func() -> void: sim.orcs.tick(),
 		"water": func() -> void: sim.water.tick(),
+		"ships": func() -> void: _ships(sim),
 		"horses": func() -> void: Horses.tick(sim),
 		"catapults": func() -> void: sim.catapults.tick(),
 		"npc": func() -> void: _every(2, func() -> void: NpcCombat.tick(sim.fauna, 0.5)),
@@ -86,6 +90,13 @@ func _every(per_s: float, f: Callable) -> void:
 		t = GameClock.ticks_per_second() * 5
 	if GameClock.tick_index % t == 0:
 		f.call()
+
+
+func _ships(sim: GameSim) -> void:
+	sim.ships.tick()
+	if GameClock.tick_index % GameClock.ticks_per_second() == 0:
+		sim.ships.tick_second()
+		sim.ports.tick_second()
 
 
 func _fauna(sim: GameSim) -> void:

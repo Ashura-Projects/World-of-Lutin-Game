@@ -46,7 +46,7 @@ func start_build(shipyard_id: int, design: Dictionary, instant: bool = false) ->
 	if not bad.is_empty():
 		return bad[0]
 	var yc: Vector3i = yard["cell"]
-	var spot := nav.nearest_water(Vector2i(yc.x + 1, yc.z + 1), 10, 1)
+	var spot := nav.nearest_water(Vector2i(yc.x + 1, yc.z + 1), 12, margin_of(d))
 	if spot.x < 0:
 		return "Le chantier naval doit être au bord d'une eau assez large."
 	var id := add_ship(d, spot, "player")
@@ -110,6 +110,13 @@ func remove_ship(id: int) -> void:
 	changed.emit()
 
 
+## Eau libre demandée autour du navire (en cases) : plus il est large, plus il faut de place.
+static func margin_of(d: Dictionary) -> int:
+	if d.get("boat", false):
+		return 0
+	return clampi(ShipDesign.width(d) / 2 - 1, 1, 3)
+
+
 func col_of(sh: Dictionary) -> Vector2i:
 	var p: Vector3 = sh["pos"]
 	return Vector2i(floori(p.x), floori(p.z))
@@ -165,7 +172,7 @@ func order(id: int, kind: String, col: Vector2i = Vector2i(-1, -1), target: int 
 	_searches.erase(id)
 	match kind:
 		"move", "dock":
-			var dest := nav.nearest_water(col, 12, 1)
+			var dest := nav.nearest_water(col, 12, margin_of(sh["design"]))
 			if dest.x < 0:
 				sh["order"] = {"kind": "anchor"}
 				return "Pas d'eau assez large par là."
@@ -199,8 +206,16 @@ func order(id: int, kind: String, col: Vector2i = Vector2i(-1, -1), target: int 
 
 
 func _route(sh: Dictionary, dest: Vector2i) -> void:
-	var m := 0 if Rowboats.is_boat(sh) else 1  # une barque passe partout où il y a de l'eau
+	var m := mini(margin_of(sh["design"]), _room(col_of(sh)))  # une barque passe partout où il y a de l'eau
 	_searches[sh["id"]] = WaterNav.Search.new(nav, col_of(sh), dest, m, 6000)
+
+
+## Place libre réelle autour d'une colonne (pour ne pas bloquer un navire déjà serré contre la côte).
+func _room(c: Vector2i) -> int:
+	for m in range(3, 0, -1):
+		if nav.fits(c, m):
+			return m
+	return 0
 
 
 ## Vitesse en blocs par seconde : mâts, taille, équipage à bord.
@@ -216,7 +231,7 @@ func speed_of(sh: Dictionary) -> float:
 
 ## Chaque tick : recherches de route, déplacement et cap, boulets en vol.
 func tick() -> void:
-	var budget := 300
+	var budget := int(cfg().get("sailing", {}).get("route_nodes_per_tick", 60))
 	for id: int in _searches.keys():
 		if budget <= 0:
 			break

@@ -78,3 +78,17 @@ static func run(game: Node, action: String) -> void:
 			ShipCrew.auto_fill(game.sim.ships, game.sim.ships.ships[id])
 			game.sim.ships.ships[id]["cargo"] = {"bread": 20, "log": 30}
 			game.hud.naval.fleet.open(id)
+		"v15_barques":
+			var ships: Ships = game.sim.ships
+			var water: Vector2i = ships.nav.nearest_water(Vector2i(c.x, c.z), 60, 2)
+			var id := ships.add_ship(ShipDesign.from_preset("galleon"), water, "player")
+			var sh: Dictionary = ships.ships[id]
+			ShipCrew.auto_fill(ships, sh)
+			for l: Lutin in col.lutins:
+				if sh["crew"].has(l.id):
+					l.ship_id = id
+			Rowboats.launch(ships, sh, 4)
+			ships.fish.add("herring", water + Vector2i(6, 4))
+			ships.fish.add("salmon", water + Vector2i(-5, 6))
+			game.camera.distance = 22.0
+			game.camera.focus(Vector3(water.x, 24, water.y) + Vector3(2, 0, 3))

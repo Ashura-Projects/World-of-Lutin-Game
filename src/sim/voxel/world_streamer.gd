@@ -174,6 +174,7 @@ func _merge() -> void:
 		world.chunks[k] = fresh
 		keys.append(k)
 	world.edit_version += 1
+	world.bulk_version += 1
 	world.nav_cache.clear()
 	_add_flora(_task_r, _tmp_gen.trees, _tmp_gen.bushes, _tmp_gen.herbs)
 	loaded[_task_r] = true

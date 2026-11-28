@@ -23,6 +23,8 @@ func _natural() -> Dictionary:
 		out[k] = true
 	for k: String in flora["fishing"]["drop"]:
 		out[k] = true
+	for k: String in DataRegistry.get_table("naval").get("fish", {}).get("kinds", {}):  # 1.5 : bancs de poissons
+		out[k] = true
 	for a: Dictionary in DataRegistry.get_table("animals")["animals"]:
 		for k: String in a.get("product", {}):  # élevage : lait…
 			out[k] = true

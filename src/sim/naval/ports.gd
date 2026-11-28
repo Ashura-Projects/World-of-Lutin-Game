@@ -149,7 +149,7 @@ func daily(day: int) -> void:
 		if s["owner"] == "merchant":
 			return
 	var spot := Pirates.edge_water(ships, 6)
-	var dock := ships.nav.nearest_water(Vector2i(mine["cell"].x, mine["cell"].z), 10, 1)
+	var dock := ships.nav.nearest_water(Vector2i(mine["cell"].x, mine["cell"].z), 12, 2)
 	if spot.x < 0 or dock.x < 0:
 		return
 	var d := ShipDesign.from_preset("merchant")

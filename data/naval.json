@@ -217,7 +217,8 @@
     "min_crew_speed_mult": 0.35,
     "dock_radius": 4,
     "board_radius": 3,
-    "water_depth_min": 1
+    "water_depth_min": 1,
+    "route_nodes_per_tick": 60
   },
   "combat": {
     "hp_per_volume": 6,

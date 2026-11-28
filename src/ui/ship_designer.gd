@@ -121,10 +121,9 @@ func refresh() -> void:
 	_body.add_child(grid)
 	for p: Dictionary in ShipDesign.presets():
 		var b := Button.new()
-		b.text = "%s (%s)" % [p["name"], "guerre" if p["role"] == "war" else "commerce"]
-		b.custom_minimum_size = Vector2(186, 48)
-		b.add_theme_font_size_override("font_size", 14)
-		b.clip_text = true
+		b.text = "%s\n%s" % [str(p["name"]).replace(" (Man'O'War)", ""), "guerre" if p["role"] == "war" else "commerce"]
+		b.custom_minimum_size = Vector2(186, 58)
+		b.add_theme_font_size_override("font_size", 13)
 		var pid: String = p["id"]
 		b.pressed.connect(func() -> void: _set_design(ShipDesign.from_preset(pid)))
 		if design.get("preset", "") == pid:

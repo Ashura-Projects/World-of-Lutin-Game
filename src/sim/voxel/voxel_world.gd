@@ -11,6 +11,7 @@ var shapes: Dictionary = {}  # Vector3i -> forme × 4 + sens (escalier, demi-blo
 ## Campagne Impériale : ne sauvegarder que certains chunks (zones modifiées). Vide = tout.
 var keep_chunk: Callable
 var edit_version: int = 0  # +1 à chaque bloc écrit (caches : gravité des lutins…)
+var bulk_version: int = 0  # +1 quand des chunks entiers changent (chargement, zones générées)
 var nav_cache: Dictionary = {}  # poches de marche fermées (NavPocket), vidé à chaque bloc modifié
 
 
@@ -137,6 +138,7 @@ func from_dict(d: Dictionary) -> void:
 	chunks.clear()
 	nav_cache.clear()
 	edit_version += 1
+	bulk_version += 1
 	var cs: Dictionary = d.get("chunks", {})
 	for key_str: String in cs:
 		var parts := key_str.split(",")
