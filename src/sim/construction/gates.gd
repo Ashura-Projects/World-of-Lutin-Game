@@ -42,7 +42,7 @@ func cells(g: Dictionary) -> Array[Vector3i]:
 			for j in 2:
 				out.append(c + ax[0] * i + Vector3i.UP * j)
 	else:
-		for k in range(1, int(g["l"]) + 1):
+		for k in range(0, int(g["l"]) + 1):  # 0 : sous la charnière (posée au bord de la douve ou dessus)
 			for i in int(g["w"]):
 				out.append(c + Vector3i.DOWN + ax[1] * k + ax[0] * i)
 	return out
@@ -108,8 +108,8 @@ func _apply(g: Dictionary) -> void:
 			filled = g["locked"] or not g["open"]  # portillon fermé : les bêtes restent dans l'enclos
 	for c in cells(g):
 		var cur := world.get_block(c)
-		if filled and cur == 0:
-			world.set_block(c, _block)
+		if filled and (cur == 0 or (g["kind"] == "drawbridge" and world.types.liquid[cur] == 1)):
+			world.set_block(c, _block)  # pont baissé sur une douve : le tablier remplace l'eau (elle revient s'il se lève)
 		elif not filled and cur == _block:
 			world.set_block(c, 0)
 	changed.emit(g["id"])

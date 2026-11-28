@@ -65,6 +65,14 @@ func refresh() -> void:
 		]
 	)
 	_section(
+		"Lutins coincés",
+		[
+			["Débloquer les coincés", func() -> void: _say("%d lutin(s) ramené(s)." % DebugTools.unstick_all(_sim()))],
+			["Lutin choisi : ici", _teleport_selected],
+			["Tous à la charrette", _all_to_cart],
+		]
+	)
+	_section(
 		"Triches",
 		[
 			["Mode dieu : %s" % ("OUI" if r.god_mode else "non"), _toggle_god],
@@ -125,6 +133,20 @@ func refresh() -> void:
 			EventBus.alert.emit("info", "Menu débug désactivé (5 touchers dans le coin de l'accueil pour le remettre).")
 	)
 	_body.add_child(off)
+
+
+func _all_to_cart() -> void:
+	for l: Lutin in _sim().colony.lutins:
+		DebugTools.teleport(_sim().colony, l, _sim().colony.stock.pos)
+
+
+## Téléporte le lutin choisi (fiche ouverte) à l'endroit regardé.
+func _teleport_selected() -> void:
+	var l: Lutin = game.colony.find_lutin(game.lutins_view.selected_id)
+	if l == null:
+		_say("Choisissez d'abord un lutin (touchez-le), puis revenez ici.")
+		return
+	_say("%s téléporté." % l.name if DebugTools.teleport(game.colony, l, _here()) else "Pas de sol ici.")
 
 
 func _meet_all() -> void:

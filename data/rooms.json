@@ -1,5 +1,5 @@
 {
-  "_doc": "Une pièce = volume d'air fermé (murs + toit). Type = règle satisfaite de plus haute priorité (requires = objets présents, min_counts = nombres minimums, min_beds/max_beds). Vitraux = fenêtres « vitrail » dans les murs.",
+  "_doc": "Une pièce = volume d'air fermé (murs + toit). Type = règle satisfaite de plus haute priorité (1.4.3 : plus d'objets que le minimum ne change rien ; remplir les critères d'une pièce de priorité plus haute la transforme, ex. chambre + râtelier = garnison) (requires = objets présents, min_counts = nombres minimums, min_beds/max_beds). Vitraux = fenêtres « vitrail » dans les murs.",
   "room_types": [
     {
       "id": "kitchen",
@@ -28,7 +28,6 @@
       "requires": [
         "bed"
       ],
-      "max_beds": 3,
       "bonus": {
         "mood": 8
       }
@@ -36,7 +35,7 @@
     {
       "id": "dormitory",
       "name": "Dortoir",
-      "priority": 25,
+      "priority": 36,
       "requires": [
         "bed"
       ],
@@ -108,11 +107,10 @@
         "bed",
         "storage"
       ],
-      "max_beds": 2,
       "bonus": {
         "mood": 10
       },
-      "_note": "un lit simple ou double et au moins un coffre ; attribuable à des lutins"
+      "_note": "un lit (ou plus) et au moins un rangement ; attribuable à des lutins. Plus d'objets que le minimum : reste une chambre, tant qu'une pièce plus haute (garnison, dortoir…) n'est pas remplie"
     },
     {
       "id": "chapel_room",

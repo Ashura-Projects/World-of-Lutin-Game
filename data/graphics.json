@@ -1,5 +1,5 @@
 {
-  "_doc": "Réglages graphiques : préréglages (Paramètres › Graphismes). « custom » = choix libres du joueur. Campagne Impériale : carte générée par zones en bas / moyen / haut ; entière au départ en ultra et personnalisé.",
+  "_doc": "Réglages graphiques : préréglages (Paramètres › Graphismes). « custom » = choix libres du joueur. Campagne Impériale : carte générée par zones en bas / moyen / haut ; entière au départ en ultra et personnalisé. resolutions (1.4.3) : [largeur, hauteur, nom] proposées dans Paramètres › Graphismes ; seules celles que l'écran de l'appareil atteint sont montrées (la plus grande = l'écran) ; elles règlent la finesse du rendu 3D.",
   "presets": {
     "low": {
       "shadows": "off",
@@ -70,5 +70,52 @@
     0.5,
     0.8,
     1.0
+  ],
+  "resolutions": [
+    [
+      854,
+      480,
+      "Petit téléphone"
+    ],
+    [
+      1280,
+      720,
+      "Téléphone HD"
+    ],
+    [
+      1600,
+      720,
+      "Téléphone HD+"
+    ],
+    [
+      1920,
+      1080,
+      "Full HD"
+    ],
+    [
+      2400,
+      1080,
+      "Téléphone FHD+"
+    ],
+    [
+      2712,
+      1220,
+      "Téléphone 1,5K"
+    ],
+    [
+      2560,
+      1600,
+      "Tablette"
+    ],
+    [
+      2960,
+      1848,
+      "Grande tablette"
+    ],
+    [
+      3840,
+      2160,
+      "4K"
+    ]
   ]
 }

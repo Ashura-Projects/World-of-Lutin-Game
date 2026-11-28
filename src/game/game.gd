@@ -241,7 +241,8 @@ func _place(cells: Array, block_id: int, erase: bool) -> int:
 			return 1
 	var shape: int = build_tool.shape_code if build_tool.mode != BuildTool.Mode.ROAD else 0
 	if sim.rules.free_build or (erase and sim.rules.free_dig):
-		var into_air: bool = not erase and build_tool.mode != BuildTool.Mode.ROAD
+		var window: bool = not erase and shape / 4 >= ShapeMesh.Shape.WINDOW_OPEN  # fenêtre : dans le mur
+		var into_air: bool = not erase and build_tool.mode != BuildTool.Mode.ROAD and not window
 		var n := build_tool.history.apply(cells, 0 if erase else block_id, into_air)
 		if not erase and shape > 0:
 			for c: Vector3i in cells:

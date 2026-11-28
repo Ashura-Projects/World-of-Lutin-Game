@@ -10,6 +10,7 @@ var values: Dictionary = {
 	"shadows": "low",
 	"view_distance": 128,
 	"render_scale": 0.85,
+	"resolution": 0,  # hauteur choisie (Paramètres › Graphismes), 0 = celle de l'écran
 	"aa": "fxaa",
 	"fog": true,
 	"fps_cap": 60,

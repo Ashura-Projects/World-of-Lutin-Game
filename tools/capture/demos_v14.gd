@@ -5,6 +5,14 @@ extends RefCounted
 static func run(game: Node, action: String) -> void:
 	var hud: Hud = game.hud
 	match action:
+		"v143_lutin":
+			hud.show_lutin(game.colony.lutins[0])
+			hud.speed_menu.pressed.emit()
+		"v143_fenetre":
+			hud.menu_button("Construire").button_pressed = true
+			hud.build_panel._pick_window(ShapeMesh.Shape.WINDOW_STAINED)
+		"v143_res":
+			hud.categories._choose("@resources")
 		"v142_pieces":
 			hud.menu_button("Construire").button_pressed = true
 			RoomsMenu.open_room = "throne_room"

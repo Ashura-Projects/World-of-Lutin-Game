@@ -1,5 +1,23 @@
 # Journal des versions
 
+## 1.4.3 — Fenêtres, douves, interface allégée (2026-11-28)
+- **Fenêtres** : choisir « Vitrail », « Vitre » ou « Ouverture » les rend posables tout de suite (cadre en planches
+  ou dernier cadre choisi) ; nouveau raccourci ◫ sous la bulle (ouverte → vitrée → vitrail) ; la forme suivante ◩
+  passe aussi par les fenêtres ; en construction libre (débug) les fenêtres se posent dans le mur.
+- **Pont-levis sur une douve** : baissé, son tablier couvre l'eau (et la case sous la charnière) : les lutins
+  sortent et entrent. Levé, l'eau revient. Herse levée : passage libre.
+- **Ordres** : un « Aller ici » lointain se fait par étapes (plus de « pas de chemin » au bout de la carte) ;
+  un nouvel ordre part tout de suite ; « Explorer » donné la nuit part sans camper d'abord.
+- **Pièces** : plus d'objets que le minimum ne change rien (3 lits + 2 coffres = chambre) ; remplir les critères
+  d'une pièce plus haute la transforme (+ un râtelier = garnison ; 4 lits = dortoir).
+- **Barre du haut** : vitesse en menu déroulant (affiche Pause / x1 / x2 / x4) ; ressources en dessins (épi de blé,
+  bûche, pierre, minerai, pièces d'or) ; bouton « i » retiré (Retour gardé).
+- **Gestion › Ressources** : chaque ressource avec son dessin et son nom, catégorie en menu déroulant.
+- **Ordres d'un lutin** : barre sur deux lignes, à droite de la fiche, la croix ne dépasse plus l'écran.
+- **Paramètres › Graphismes › Résolution** : du petit téléphone à la grande tablette, au plus l'écran de l'appareil.
+- **Débug › Lutins coincés** : débloquer les coincés, téléporter le lutin choisi, tous à la charrette.
+- Anciennes sauvegardes compatibles.
+
 ## 1.4.2 — Gravité, sous-sols et menu Pièces (2026-11-28)
 - **Gravité** : un lutin tombe quand on creuse ou enlève le sol sous ses pieds (jusqu'au premier sol, ou dans
   l'eau) ; s'il est emmuré par un bloc posé, il remonte dessus. Il n'est plus bloqué.

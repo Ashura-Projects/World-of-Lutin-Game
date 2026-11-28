@@ -66,7 +66,7 @@ func test_herse_et_pont_levis() -> void:
 			w.set_block(Vector3i(x, 1, z), 0)
 	sim.structures.add("drawbridge", Vector3i(40, 2, 33), true, {"rot": 0, "gate_w": 3, "gate_l": 2})
 	var b: Dictionary = sim.gates.gates.values()[1]
-	assert_eq(sim.gates.cells(b).size(), 6)
+	assert_eq(sim.gates.cells(b).size(), 9, "3 de large × (2 de long + la case sous la charnière, 1.4.3)")
 	assert_eq(w.get_block(Vector3i(41, 1, 32)), w.types.num("gate_solid"), "pont baissé : on peut passer")
 	sim.gates.toggle(b["id"])
 	assert_eq(w.get_block(Vector3i(41, 1, 32)), 0, "pont levé : passage coupé")

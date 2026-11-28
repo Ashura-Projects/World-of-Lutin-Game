@@ -220,6 +220,13 @@ func _graphics_tab() -> void:
 	_cycle("shadows", "Ombres", ["off", "low", "high"], ["aucune", "légères", "fines"])
 	var vd: Array = cfg.get("view_distances", [80, 128, 192])
 	_cycle("view_distance", "Distance de vue", vd, vd.map(func(d: int) -> String: return "%d blocs" % d))
+	var res := Graphics.resolutions()  # de la plus petite à l'écran de l'appareil (le maximum)
+	var hs := []
+	var rnames := []
+	for r: Array in res:
+		hs.append(0 if r == res[-1] else r[1])
+		rnames.append("%s (%d × %d)" % [r[2], r[0], r[1]])
+	_cycle("resolution", "Résolution", hs, rnames)
 	var rs: Array = cfg.get("render_scales", [0.7, 1.0])
 	_cycle("render_scale", "Résolution 3D", rs, rs.map(func(r: float) -> String: return "%d %%" % roundi(r * 100)))
 	_cycle("aa", "Anticrénelage", ["off", "fxaa", "msaa2"], ["aucun", "FXAA (léger)", "MSAA ×2 (net)"])

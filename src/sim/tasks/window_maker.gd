@@ -9,6 +9,7 @@ static func make(board: TaskBoard, p: Vector3i, block_id: int, shape: int) -> bo
 	var colony := board.colony
 	var cur := DataRegistry.block(world.get_block(p))
 	if not cur.has("cost") or not DataRegistry.block(block_id).has("cost"):
+		EventBus.alert.emit("alerte", "Fenêtre : seulement dans un mur construit (pas dans la roche ni la terre).")
 		return false
 	var cost: Dictionary = DataRegistry.block(block_id).get("cost", {}).duplicate()
 	if shape / 4 != 10:

@@ -17,7 +17,7 @@ const CATEGORIES := [
 
 var game: Node
 var category: String = "all"
-var _tabs: Dictionary = {}
+var _pick: OptionButton
 var _grid: GridContainer
 var _total: Label
 
@@ -29,20 +29,19 @@ func setup(g: Node) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
 	add_child(v)
-	v.add_child(UiStyle.title_label("Ressources", 30))
-	var tabs := HFlowContainer.new()
-	tabs.add_theme_constant_override("h_separation", 6)
-	v.add_child(tabs)
+	var head := HBoxContainer.new()  # titre + catégorie en menu déroulant (compact)
+	head.add_theme_constant_override("separation", 16)
+	v.add_child(head)
+	head.add_child(UiStyle.title_label("Ressources", 30))
+	_pick = OptionButton.new()
+	_pick.custom_minimum_size = Vector2(260, 50)
+	_pick.add_theme_font_size_override("font_size", 20)
 	for c: Array in CATEGORIES:
-		var b := Button.new()
-		b.text = c[1]
-		b.custom_minimum_size = Vector2(0, 48)
-		b.add_theme_font_size_override("font_size", 18)
-		b.pressed.connect(open.bind(str(c[0])))
-		tabs.add_child(b)
-		_tabs[c[0]] = b
+		_pick.add_item(str(c[1]))
+	_pick.item_selected.connect(func(i: int) -> void: open(str(CATEGORIES[i][0])))
+	head.add_child(_pick)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(980, 330)
+	scroll.custom_minimum_size = Vector2(980, 380)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
 	_grid = GridContainer.new()
@@ -58,8 +57,9 @@ func setup(g: Node) -> void:
 func open(cat: String = "") -> void:
 	if cat != "":
 		category = cat
-	for k: String in _tabs:
-		_tabs[k].add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD if k == category else UiStyle.IRON_L))
+	for i in CATEGORIES.size():
+		if CATEGORIES[i][0] == category:
+			_pick.select(i)
 	refresh()
 
 
@@ -78,12 +78,16 @@ func refresh() -> void:
 		var r := Stockpile._resource(id)
 		if st.count(id) <= 0 or (category != "all" and str(r.get("category", "")) != category):
 			continue
+		var row := HBoxContainer.new()  # dessin de la ressource + son nom + quantité
+		row.custom_minimum_size = Vector2(310, 38)
+		row.add_theme_constant_override("separation", 8)
+		row.add_child(ResIcon.make(id, 34))
 		var l := Label.new()
 		var d := int(delta.get(id, 0))
 		l.text = "%s : %d%s" % [r.get("name", id), st.count(id), "  (%+d)" % d if d != 0 else ""]
-		l.custom_minimum_size = Vector2(310, 0)
 		l.add_theme_font_size_override("font_size", 19)
-		_grid.add_child(l)
+		row.add_child(l)
+		_grid.add_child(row)
 		n += 1
 	_total.text = (
 		"%d sorte(s) d'objets · nourriture totale : %d" % [n, st.food_total()] if n > 0 else "Rien en réserve ici."

@@ -6,72 +6,6 @@ extends PanelContainer
 
 signal collapsed(label: String)
 
-const CATEGORIES := [
-	["blocks", "Blocs"],
-	["ground", "Sols et routes"],
-	["furniture", "Meubles"],
-	["rooms", "Pièces"],
-	["decor", "Décoration"],
-	["light", "Lumières"],
-	["leisure", "Loisirs"],
-	["workshops", "Ateliers"],
-	["buildings", "Bâtiments"],
-	["defense", "Défense"],
-	["stable", "Écurie"],
-	["farm", "Ferme"],
-	["windows", "Fenêtres"],
-	["religion", "Religion"],
-]
-# gdformat: off
-const FURNITURE := [
-	"bed",
-	"wood_bed",
-	"double_bed",
-	"table",
-	"chair",
-	"bench",
-	"stool",
-	"armchair",
-	"chest",
-	"wardrobe",
-	"cupboard",
-	"shelf",
-	"bookshelf",
-	"nightstand",
-	"door",
-	"iron_door",
-	"double_door",
-	"barrel",
-	"crate",
-	"throne",
-	"wood_cage",
-	"iron_cage"
-]
-const LIGHT := [
-	"torch", "wall_torch", "standing_torch", "brazier_stone", "brazier_iron", "lantern", "candelabra", "fireplace"
-]
-const LEISURE := ["dice_table", "chess_table", "card_table", "bar_counter", "brewery", "wine_press"]
-const STABLE := ["water_trough", "feeder", "straw_floor"]
-const FARM := ["fence", "fence_gate", "hay_rack", "pig_trough", "dairy", "butcher_block"]
-const GROUND := ["road_dirt", "road_stone", "dirt_block", "training_ground"]
-const DEFENSE := [
-	"crenel",
-	"rampart",
-	"rampart_plain",
-	"pillar",
-	"bridge_deck",
-	"portcullis",
-	"drawbridge",
-	"catapult",
-	"watchtower",
-	"claim_post",
-	"village_post",
-	"weapon_rack"
-]
-const WINDOW_FRAMES := ["plank_block", "wood_block", "stone_block", "cut_stone_block", "brick_block"]
-const RELIGION := ["pew", "lectern", "small_altar", "altar", "church_bell"]
-# gdformat: on
-
 var tool: BuildTool
 var board: TaskBoard
 var category: String = "blocks"
@@ -102,7 +36,7 @@ func setup(t: BuildTool, b: TaskBoard) -> void:
 	tabs.add_theme_constant_override("h_separation", 6)
 	tabs.add_theme_constant_override("v_separation", 4)
 	v.add_child(tabs)
-	for c: Array in CATEGORIES:
+	for c: Array in BuildCatalog.CATEGORIES:
 		var tb := Button.new()
 		tb.text = c[1]
 		tb.custom_minimum_size = Vector2(168, 46)
@@ -216,9 +150,14 @@ func show_category(cat: String) -> void:
 	match cat:
 		"blocks", "ground":
 			for b: Dictionary in DataRegistry.get_table("blocks").get("blocks", []):
-				if not b.has("cost") or b["id"] == "field_plot" or DEFENSE.has(b["id"]) or STABLE.has(b["id"]):
+				if (
+					not b.has("cost")
+					or b["id"] == "field_plot"
+					or BuildCatalog.DEFENSE.has(b["id"])
+					or BuildCatalog.STABLE.has(b["id"])
+				):
 					continue
-				if (cat == "ground") != (GROUND.has(b["id"]) or b.get("surface", false)):
+				if (cat == "ground") != (BuildCatalog.GROUND.has(b["id"]) or b.get("surface", false)):
 					continue
 				_add_block_choice(b)
 		"windows":
@@ -231,21 +170,17 @@ func show_category(cat: String) -> void:
 				tb.text = "Type : %s" % wt[1]
 				tb.custom_minimum_size = Vector2(230, 62)
 				var wid: int = wt[0]
-				tb.pressed.connect(
-					func() -> void:
-						window_type = wid
-						show_category("windows")
-				)
+				tb.pressed.connect(_pick_window.bind(wid))
 				if wid == window_type:
 					tb.add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD, UiStyle.GOLD))
 				_choices.add_child(tb)
 			for b: Dictionary in DataRegistry.get_table("blocks").get("blocks", []):
-				if WINDOW_FRAMES.has(b["id"]):
+				if BuildCatalog.WINDOW_FRAMES.has(b["id"]):
 					_add_block_choice(b)
 		"rooms":
 			RoomsMenu.fill(self, _choices)
 		"defense", "stable":
-			var list: Array = DEFENSE if cat == "defense" else STABLE
+			var list: Array = BuildCatalog.DEFENSE if cat == "defense" else BuildCatalog.STABLE
 			for b: Dictionary in DataRegistry.get_table("blocks").get("blocks", []):
 				if list.has(b["id"]):
 					_add_block_choice(b)
@@ -254,32 +189,10 @@ func show_category(cat: String) -> void:
 					add_object_choice(b)
 		_:
 			for b: Dictionary in DataRegistry.get_table("buildings").get("buildings", []):
-				if b.get("zone", false) or _building_category(b) != cat:
+				if b.get("zone", false) or BuildCatalog.category_of(b) != cat:
 					continue
 				add_object_choice(b)
 	_refresh_locks()
-
-
-static func _building_category(b: Dictionary) -> String:
-	if RELIGION.has(b["id"]):
-		return "religion"
-	if LIGHT.has(b["id"]):
-		return "light"
-	if LEISURE.has(b["id"]):
-		return "leisure"
-	if STABLE.has(b["id"]):
-		return "stable"
-	if FARM.has(b["id"]):
-		return "farm"
-	if DEFENSE.has(b["id"]):
-		return "defense"
-	if FURNITURE.has(b["id"]):
-		return "furniture"
-	if b.get("object", false):
-		return "decor"
-	if b.has("station"):
-		return "workshops"
-	return "buildings"
 
 
 func _add_block_choice(b: Dictionary) -> void:
@@ -314,6 +227,19 @@ func add_object_choice(b: Dictionary, parent: Container = null) -> void:
 	btn.pressed.connect(_choose_object.bind(str(b["id"]), str(b["name"])))
 	(parent if parent != null else _choices).add_child(btn)
 	_choice_buttons[btn] = b["id"]
+
+
+## Type de fenêtre choisi : posable tout de suite, cadre dans le dernier matériau de cadre (planches sinon).
+func _pick_window(wid: int) -> void:
+	window_type = wid
+	var mat := tool.material_id
+	var ok := false
+	for id: String in BuildCatalog.WINDOW_FRAMES:
+		ok = ok or tool.world.types.num(id) == mat
+	if not ok:
+		mat = tool.world.types.num("plank_block")
+	category = "windows"
+	_choose_block(mat, str(DataRegistry.block(mat).get("name", "")), false)
 
 
 ## Raccourci des pièces religieuses : Fenêtres › Vitrail.
@@ -366,7 +292,7 @@ func _select_mode(m: int) -> void:
 
 ## Forme des blocs posés (ShapeMesh) : un toucher passe à la forme suivante ; « Sens » tourne d'un quart de tour.
 func _set_shape(shape: int, rot: int) -> void:
-	shape = shape % (ShapeMesh.BUILD_SHAPES if shape < ShapeMesh.BUILD_SHAPES else ShapeMesh.NAMES.size())
+	shape = shape % ShapeMesh.NAMES.size()  # toutes les formes, fenêtres comprises (ouverte, vitrée, vitrail)
 	rot = rot % 4
 	tool.shape_code = shape * 4 + rot if shape > 0 else 0
 	_shape_btn.text = "Forme : %s" % ShapeMesh.NAMES[shape]

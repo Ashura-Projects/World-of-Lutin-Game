@@ -104,3 +104,47 @@ static func merchant_now(sim: GameSim) -> void:
 	if not sim.trade.present:
 		sim.trade.next_day = GameClock.day()
 		sim.trade.daily(GameClock.day())
+
+
+## Lutin coincé : sans sol, ou enfermé dans un petit espace d'où l'on ne rejoint pas la charrette
+## (recherche limitée : un espace plus grand que `limit` cases est considéré comme ouvert).
+static func is_stuck(c: Colony, l: Lutin, limit: int = 4000) -> bool:
+	if not Pathfinder.walkable(c.world, l.cell):
+		return true
+	var seen := {l.cell: true}
+	var todo: Array[Vector3i] = [l.cell]
+	while not todo.is_empty():
+		var p: Vector3i = todo.pop_back()
+		if Colony._near(p, c.stock.pos, 2):
+			return false
+		for q: Vector3i in Pathfinder.neighbors(c.world, p):
+			if not seen.has(q):
+				seen[q] = true
+				todo.append(q)
+		if seen.size() > limit:
+			return false
+	return true
+
+
+## Téléporte un lutin sur la case marchable la plus proche de `cell` (son ordre et son chemin sont annulés).
+static func teleport(c: Colony, l: Lutin, cell: Vector3i) -> bool:
+	var dest := Pathfinder.snap(c.world, cell, 12)
+	if dest.y < 0:
+		return false
+	c._searches.erase(l.id)
+	l.pending_path = false
+	l.order = {}
+	if c.task_board != null:
+		c.task_board.call("release", l)
+	l.place_at(dest)
+	l.state = Lutin.State.IDLE
+	return true
+
+
+## Ramène à la charrette tous les lutins coincés. Renvoie leur nombre.
+static func unstick_all(sim: GameSim) -> int:
+	var n := 0
+	for l: Lutin in sim.colony.lutins:
+		if is_stuck(sim.colony, l) and teleport(sim.colony, l, sim.colony.stock.pos):
+			n += 1
+	return n

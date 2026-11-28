@@ -22,40 +22,46 @@ func setup(h: Hud, g: Node) -> void:
 	game = g
 	_bar = PanelContainer.new()
 	_bar.add_theme_stylebox_override("panel", UiStyle.box(Color(0.08, 0.06, 0.06, 0.92), UiStyle.GOLD, 2, 24))
-	_bar.position = Vector2(300, 70)
+	_bar.position = Vector2(636, 66)  # à droite de la fiche du lutin, sans dépasser l.écran
 	_bar.visible = false
 	h.root.add_child(_bar)
 	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
 	_bar.add_child(v)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	v.add_child(row)
+	var head := HBoxContainer.new()  # 1re ligne : nom, fiche, croix (tout tient dans l'écran)
+	head.add_theme_constant_override("separation", 6)
+	v.add_child(head)
 	_name = UiStyle.title_label("", 22)
-	_name.custom_minimum_size = Vector2(210, 0)
-	row.add_child(_name)
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_name)
+	var sheet_btn := Button.new()
+	sheet_btn.text = "Fiche"
+	sheet_btn.custom_minimum_size = Vector2(100, 48)
+	sheet_btn.pressed.connect(func() -> void: hud.sheet.visible = not hud.sheet.visible)
+	head.add_child(sheet_btn)
+	head.add_child(UiStyle.close_button(func() -> void: hud.show_lutin(null)))
+	var row := HBoxContainer.new()  # 2e ligne : modes d'ordre puis ordres directs
+	row.add_theme_constant_override("separation", 5)
+	v.add_child(row)
 	for m: Array in MODES:
 		var b := Button.new()
 		b.text = m[1]
-		b.custom_minimum_size = Vector2(124, 52)
-		b.add_theme_font_size_override("font_size", 19)
+		b.custom_minimum_size = Vector2(112, 50)
+		b.add_theme_font_size_override("font_size", 18)
 		b.pressed.connect(set_mode.bind(str(m[0])))
 		row.add_child(b)
 		_btns[m[0]] = b
 	for e: Array in [["Explorer", _explore], ["Base", _go_home], ["Cheval", _horse]]:
 		var eb := Button.new()
 		eb.text = e[0]
-		eb.custom_minimum_size = Vector2(108, 52)
-		eb.add_theme_font_size_override("font_size", 19)
+		eb.custom_minimum_size = Vector2(100, 50)
+		eb.add_theme_font_size_override("font_size", 18)
 		eb.pressed.connect(e[1])
 		row.add_child(eb)
-	var sheet_btn := Button.new()
-	sheet_btn.text = "Fiche"
-	sheet_btn.custom_minimum_size = Vector2(100, 52)
-	sheet_btn.pressed.connect(func() -> void: hud.sheet.visible = not hud.sheet.visible)
-	row.add_child(sheet_btn)
-	row.add_child(UiStyle.close_button(func() -> void: hud.show_lutin(null)))
 	_hint = Label.new()
 	_hint.add_theme_font_size_override("font_size", 17)
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.custom_minimum_size = Vector2(700, 0)
 	_hint.add_theme_color_override("font_color", UiStyle.TXT_D)
 	v.add_child(_hint)
 

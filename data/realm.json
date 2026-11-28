@@ -2,7 +2,8 @@
   "_doc": "Royaume (1.1) : ordres aux lutins, charrette, titres et promotions, seigneur, prison, lois et taxes, diplomatie, garnison, entraînement, unités et formations.",
   "orders": {
     "hold_s": 40,
-    "_note": "après un « Aller ici », le lutin attend sur place ce temps avant de reprendre sa vie"
+    "leg_blocks": 32,
+    "_note": "après un « Aller ici », le lutin attend sur place ce temps avant de reprendre sa vie ; leg_blocks : un ordre lointain se fait par étapes de cette longueur"
   },
   "cart": {
     "move_speed_mult": 0.7

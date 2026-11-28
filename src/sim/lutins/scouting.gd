@@ -19,7 +19,9 @@ static func tick(colony: Colony, l: Lutin) -> bool:
 	# provisions : il mange en route (prélevées sur la réserve)
 	if l.needs["hunger"] < float(cfg.get("food_below", 35)) and colony.stock.food_total() > 0:
 		l.needs["hunger"] = minf(100.0, l.needs["hunger"] + colony.stock.take_best_food())
-	if GameClock.is_night() and bool(cfg.get("camp_at_night", true)):
+	if not GameClock.is_night():
+		o.erase("fresh")  # premier jour passé : il campera les nuits suivantes
+	if GameClock.is_night() and bool(cfg.get("camp_at_night", true)) and not o.has("fresh"):  # ordre de nuit : il part
 		if l.state == Lutin.State.WALK and (l.has_path() or l.pending_path):
 			l.path = []
 			l.path_i = 0

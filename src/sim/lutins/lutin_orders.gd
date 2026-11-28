@@ -13,12 +13,16 @@ static func give(
 	match kind:
 		"explore":
 			board.release(l)
+			_drop_path(colony, l)
 			l.order = {"kind": "explore", "cell": l.cell, "stage": 0, "until": 0, "tries": 0}
+			if GameClock.is_night():
+				l.order["fresh"] = true  # ordre donné la nuit : il part tout de suite, il campera les nuits suivantes
 			l.wait_ticks = 0
 			l.state = Lutin.State.IDLE
 			return true
 		"move", "cart", "mount", "push":
 			board.release(l)
+			_drop_path(colony, l)
 			l.order = {
 				"kind": kind, "cell": cell, "stage": 0, "until": 0, "tries": 0, "horse": int(extra.get("horse", -1))
 			}
@@ -156,14 +160,39 @@ static func walk(colony: Colony, l: Lutin, cell: Vector3i) -> bool:
 	return _walk(colony, l, cell)
 
 
+## Aller vers `cell`. Loin (plus de « leg_blocks ») : par étapes vers la cible, pour que la recherche de chemin
+## (limitée) aboutisse ; les essais repartent de zéro tant qu'il se rapproche.
 static func _walk(colony: Colony, l: Lutin, cell: Vector3i) -> bool:
-	l.order["tries"] = int(l.order["tries"]) + 1
-	if int(l.order["tries"]) > 4:
+	var o := l.order
+	var d := Vector2(cell.x - l.cell.x, cell.z - l.cell.z)
+	if d.length() < float(o.get("best", INF)) - 0.5:
+		o["best"] = d.length()
+		o["tries"] = 0
+	o["tries"] = int(o["tries"]) + 1
+	if int(o["tries"]) > 4:
 		EventBus.alert.emit("alerte", "%s ne trouve pas de chemin." % l.name)
 		l.order = {}
 		return false
-	colony.send(l, cell, true)
+	var leg := float(DataRegistry.get_table("realm").get("orders", {}).get("leg_blocks", 32))
+	var goal := cell
+	if d.length() > leg:
+		var p := Vector2(l.cell.x, l.cell.z) + d.normalized() * leg * (1.0 / float(o["tries"]))
+		var w := colony.world
+		var wp := Pathfinder.snap(w, Vector3i(int(p.x), l.cell.y, int(p.y)), 10)
+		if wp.y < 0:
+			wp = Pathfinder.snap(w, Vector3i(int(p.x), w.surface_y(int(p.x), int(p.y)), int(p.y)))
+		if wp.y >= 0 and wp != l.cell:
+			goal = wp
+	colony.send(l, goal, goal == cell)
 	return true
+
+
+## Un nouvel ordre part tout de suite : le chemin en cours (flânerie, tâche) est abandonné.
+static func _drop_path(colony: Colony, l: Lutin) -> void:
+	colony._searches.erase(l.id)
+	l.pending_path = false
+	l.path = []
+	l.path_i = 0
 
 
 static func order_to_dict(o: Dictionary) -> Dictionary:

@@ -1,7 +1,8 @@
 class_name BuildShortcuts
 extends VBoxContainer
 ## Raccourcis sous la bulle de construction (menu réduit) : outils (bloc, ligne, remplir, mur, gomme),
-## forme du bloc (cube, demi-bloc, escalier…), sens ⟳, annuler ↶ et déplacer ✋ ; pour un objet : ⟳ tourner.
+## forme du bloc (cube, demi-bloc, escalier…), fenêtres ◫ (ouverte, vitrée, vitrail), sens ⟳, annuler ↶,
+## déplacer ✋ ; pour un objet : ⟳ tourner.
 ## Petits boutons carrés de même taille, symboles seulement (le nom s'affiche au survol / appui long).
 
 const SIZE := Vector2(54, 50)
@@ -50,11 +51,11 @@ func refresh() -> void:
 		_move(1)
 		return
 	var shape := t.shape_code / 4
-	if shape < ShapeMesh.BUILD_SHAPES:
-		var f := _btn(1, "◩", "Forme suivante", func() -> void: _shape(shape + 1, t.shape_code % 4))
-		f.tooltip_text = "Forme : %s" % ShapeMesh.NAMES[shape]
-		var rb := _btn(1, "⟳", "Tourner la forme", func() -> void: _shape(shape, t.shape_code % 4 + 1))
-		rb.disabled = shape in [0, 1, 2]
+	var f := _btn(1, "◩", "Forme suivante", func() -> void: _shape(shape + 1, t.shape_code % 4))
+	f.tooltip_text = "Forme : %s" % ShapeMesh.NAMES[shape]
+	_btn(1, "◫", "Fenêtre (ouverte → vitrée → vitrail)", _next_window)
+	var rb := _btn(1, "⟳", "Tourner la forme", func() -> void: _shape(shape, t.shape_code % 4 + 1))
+	rb.disabled = shape in [0, 1, 2]
 	_btn(1, "↶", "Annuler le dernier plan", panel._undo)
 	_move(1)
 	var lab2 := Label.new()
@@ -94,6 +95,16 @@ func _mode(m: int) -> void:
 func _shape(s: int, r: int) -> void:
 	panel._set_shape(s, r)
 	refresh()
+
+
+## Fenêtres : ouverte → vitrée → vitrail → ouverte, posées dans le mur, face à la caméra.
+func _next_window() -> void:
+	var w := panel.tool.shape_code / 4
+	var nxt := (
+		ShapeMesh.Shape.WINDOW_OPEN if w < ShapeMesh.Shape.WINDOW_OPEN or w >= ShapeMesh.Shape.WINDOW_STAINED else w + 1
+	)
+	panel.window_type = nxt
+	_shape(nxt, posmod(roundi(-panel.tool.camera.yaw / (PI / 2.0)), 2))
 
 
 func _rotate_object() -> void:

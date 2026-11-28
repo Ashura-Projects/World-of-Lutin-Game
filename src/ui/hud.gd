@@ -32,7 +32,7 @@ var debug_panel: DebugPanel
 var object_dialog: ObjectDialog
 var _time_label: Label
 var _fps_label: Label
-var _speed_buttons: Array[Button] = []
+var speed_menu: SpeedMenu
 var _menu_panel: PanelContainer
 var _game: Node
 
@@ -47,7 +47,6 @@ func _ready() -> void:
 	_build_bottom()
 	_build_menu()
 	_build_corner()
-	EventBus.speed_changed.connect(func(_s: int) -> void: _refresh_speed())
 
 
 func show_lutin(l: Lutin) -> void:
@@ -227,16 +226,8 @@ func _build_top() -> void:
 	_fps_label.add_theme_color_override("font_color", Color("ffd27a"))
 	_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_fps_label)
-	var speeds: Array = DataRegistry.get_table("time").get("speeds", [0, 1, 2, 4])
-	for i in speeds.size():
-		var s := int(speeds[i])
-		var b := Button.new()
-		b.text = "II" if s == 0 else "x%d" % s
-		b.position = Vector2(400 + i * 64, 6)
-		b.custom_minimum_size = Vector2(58, 50)
-		b.pressed.connect(func() -> void: GameClock.set_speed(s))
-		bar.add_child(b)
-		_speed_buttons.append(b)
+	speed_menu = SpeedMenu.new()  # vitesse : menu déroulant qui montre le choix actuel
+	speed_menu.setup(bar, Vector2(392, 6))
 	var gear := Button.new()
 	gear.text = "⚙"
 	gear.custom_minimum_size = Vector2(56, 50)
@@ -244,7 +235,6 @@ func _build_top() -> void:
 	gear.position = Vector2(-66, 6)
 	gear.pressed.connect(func() -> void: _menu_panel.visible = not _menu_panel.visible)
 	bar.add_child(gear)
-	_refresh_speed()
 
 
 func _build_bottom() -> void:
@@ -269,30 +259,19 @@ func _build_bottom() -> void:
 	categories.setup(self, row)
 
 
-## Coin bas-droit : Info (aide selon ce qu'on fait) et Retour (revenir en arrière).
+## Coin bas-droit : Retour (revenir en arrière).
 func _build_corner() -> void:
 	var box := HBoxContainer.new()
-	box.position = Vector2(1474, 646)
+	box.position = Vector2(1530, 646)
 	box.add_theme_constant_override("separation", 4)
 	root.add_child(box)
-	for e: Array in [["ℹ", _info], ["↩", back]]:
+	for e: Array in [["↩", back]]:
 		var b := Button.new()
 		b.text = e[0]
 		b.custom_minimum_size = Vector2(58, 62)
 		b.add_theme_font_size_override("font_size", 20)
 		b.pressed.connect(e[1])
 		box.add_child(b)
-
-
-func _info() -> void:
-	var ctx := ""
-	if build_panel != null and (build_panel.visible or tools.bubble.visible):
-		ctx = "build"
-	elif orders != null and orders.active():
-		ctx = "orders"
-	elif zones_panel != null and zones_panel.visible:
-		ctx = "zones"
-	EventBus.alert.emit("info", InfoTexts.game_help(ctx))
 
 
 ## Retour : annule le choix d'un endroit, sinon ferme la fenêtre du dessus, sinon quitte le mode en cours.
@@ -389,15 +368,6 @@ func _to_title() -> void:
 func _quit() -> void:
 	SaveManager.save_game()
 	get_tree().quit()
-
-
-func _refresh_speed() -> void:
-	var speeds: Array = DataRegistry.get_table("time").get("speeds", [0, 1, 2, 4])
-	for i in _speed_buttons.size():
-		var active := int(speeds[i]) == GameClock.speed
-		_speed_buttons[i].add_theme_stylebox_override(
-			"normal", UiStyle.box(UiStyle.BLOOD if active else UiStyle.IRON_L)
-		)
 
 
 func _process(_delta: float) -> void:

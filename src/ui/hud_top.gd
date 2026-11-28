@@ -27,21 +27,30 @@ func setup(h: Hud, g: Node) -> void:
 	resources_panel.visible = false
 	root.add_child(resources_panel)
 	h.windows.add(resources_panel, func() -> void: resources_panel.visible = false)
-	var x := 668
+	var x := 520
 	for r: Array in [
 		["food", "Nourriture"], ["log", "Bûches"], ["stone", "Pierre"], ["iron_ore", "Fer"], ["gold", "Or"]
 	]:
-		var b := Button.new()
+		var b := Button.new()  # dessin de la ressource + quantité (le nom au survol / appui long)
 		b.position = Vector2(x, 6)
-		var wide := 160 if r[0] == "food" else 112
-		b.custom_minimum_size = Vector2(wide, 50)
-		b.add_theme_font_size_override("font_size", 17)
-		b.tooltip_text = "Toutes les ressources"
+		b.custom_minimum_size = Vector2(104, 50)
+		b.tooltip_text = "%s — toutes les ressources" % r[1]
+		var row := HBoxContainer.new()
+		row.set_anchors_preset(Control.PRESET_FULL_RECT)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 4)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(row)
+		row.add_child(ResIcon.make(str(r[0]), 32))
+		var lab := Label.new()
+		lab.add_theme_font_size_override("font_size", 19)
+		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(lab)
 		var cat := "food" if r[0] == "food" else ""
 		b.pressed.connect(func() -> void: toggle_resources(cat))
 		root.add_child(b)
-		_res_labels[r[0]] = [b, r[1]]
-		x += wide + 6
+		_res_labels[r[0]] = [lab, ""]
+		x += 110
 	var pop := Button.new()  # compteur de lutins : un toucher ouvre la liste par village et ville (filtres)
 	pop.position = Vector2(x, 6)
 	pop.custom_minimum_size = Vector2(86, 50)
@@ -112,7 +121,7 @@ func refresh() -> void:
 		var n := st.food_total() if k == "food" else st.count(k)
 		if k == "lutins":
 			n = game.colony.lutins.size()
-		_res_labels[k][0].text = "%s %d ▾" % [_res_labels[k][1], n] if k == "food" else "%s %d" % [_res_labels[k][1], n]
+		_res_labels[k][0].text = ("%s %d" % [_res_labels[k][1], n]).strip_edges()
 
 
 ## Alertes en bulles (en haut à droite), quelques secondes.

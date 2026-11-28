@@ -120,6 +120,18 @@ Settings, GameSetup), GUT 9.7.1 headless, export Android arm64 (`com.ashura.worl
     (com.ashura.worldoflutin) pour garder les sauvegardes et installer par-dessus.
 - Non testé : sur téléphone.
 
+## v1.4.3 (demandes d'Ashura)
+- Fait : voir CHANGELOG 1.4.3.
+- Preuves : `tests/test_v143.gd` (vitrail, pièces, pont-levis sur l'eau, herse, ordre au bout de la carte,
+  exploration de nuit, débloquer, résolutions, icônes) ; 205 tests verts ; gdlint propre ; captures (barre du
+  haut, menu vitesse, ordres du lutin, Ressources, raccourci fenêtre).
+- Choix faits sans Ashura :
+  - dortoir (4 lits) passe avant chambre et maison : à 4 lits, c'est un dortoir ; plus de « au plus N lits » ;
+  - la résolution règle la finesse du rendu 3D (l'interface reste nette) ; la liste vient de data/graphics.json ;
+  - les dessins des ressources sont faits en code (aucune image), d'après la forme de leurs tas ;
+  - les catégories du menu Construire restent en boutons (plus rapide au doigt), Ressources passe en déroulant.
+- Non testé : sur téléphone.
+
 ## v1.4.2 (demandes d'Ashura)
 - Fait : gravité des lutins (chute quand on creuse sous eux, remontée s'ils sont emmurés) ; sélection des lutins,
   objets, portes, animaux et plantes sous le curseur d'étage (sous-sols, étages), ce qui est au-dessus est caché ;
