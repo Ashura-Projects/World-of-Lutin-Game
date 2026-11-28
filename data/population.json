@@ -104,6 +104,8 @@
       6
     ],
     "path_nodes_per_tick": 100,
+    "wander_max_nodes": 300,
+    "path_fail_wait_s": 3,
     "_budget_doc": "Budget de recherche de chemin (A*) : nœuds max par recherche et par tick de simulation (performance mobile)."
   },
   "needs": {

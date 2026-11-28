@@ -1,5 +1,11 @@
 {
   "_doc": "Réglages graphiques : préréglages (Paramètres › Graphismes). « custom » = choix libres du joueur. Campagne Impériale : carte générée par zones en bas / moyen / haut ; entière au départ en ultra et personnalisé. resolutions (1.4.3) : [largeur, hauteur, nom] proposées dans Paramètres › Graphismes ; seules celles que l'écran de l'appareil atteint sont montrées (la plus grande = l'écran) ; elles règlent la finesse du rendu 3D.",
+  "lod": {
+    "_doc": "1.5 : au-delà de anim_far blocs de la caméra, lutins et animaux sont animés 1 image sur anim_skip ; au-delà de hide_far ils sont cachés.",
+    "anim_far": 40,
+    "anim_skip": 4,
+    "hide_far": 160
+  },
   "presets": {
     "low": {
       "shadows": "off",

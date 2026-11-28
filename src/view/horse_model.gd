@@ -69,4 +69,5 @@ static func build(seed_id: int = 0, saddled: bool = false) -> Node3D:
 		_p(root, s, "6a3a24", Vector3(0, 1.46, -0.02), Vector3(0.36, 0.1, 0.34))
 		_p(root, _cyl(0.2, 0.2, 0.04), "8c2420", Vector3(0, 1.36, -0.02), Vector3(1.0, 1, 1.4))
 		_p(root, _cyl(0.012, 0.012, 0.5), "3a2a1e", Vector3(0, 1.75, -0.9), Vector3.ONE, Vector3(1.2, 0, 0))
+	MeshMerge.merge_leaves(root)  # 1.5 : moins d'appels de dessin
 	return root

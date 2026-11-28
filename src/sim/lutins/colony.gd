@@ -24,6 +24,7 @@ var _pop: Dictionary
 var _move: Dictionary
 var _needs: Dictionary
 var prof_search: int = 0  # mesure (outil de bench)
+var _walk_mult: Dictionary = {}  # métier -> multiplicateur de marche (cache)
 var _searches: Dictionary = {}  # id lutin -> PathSearch en cours
 
 
@@ -81,10 +82,19 @@ func tick() -> void:
 	var t0 := Time.get_ticks_usec()
 	_run_searches()
 	prof_search += Time.get_ticks_usec() - t0
+	var tps := GameClock.ticks_per_second()
+	var seasons: Array = DataRegistry.get_table("time").get("seasons", [])
+	var winter: bool = not seasons.is_empty() and seasons[GameClock.season_index()]["id"] == "winter"
 	for l in lutins:
-		_update_needs(l, tpd)
-		if LutinGravity.fall(self, l):
-			continue  # tombe : plus de sol sous les pieds
+		# 1.5 : besoins mis à jour une fois par seconde (étalé selon le lutin), même total qu'à chaque tick
+		if (GameClock.tick_index + l.id) % tps == 0:
+			_update_needs(l, tpd / tps, winter)
+		# gravité : seulement si le lutin a changé de case ou si un bloc a changé
+		if l.grav_ver != world.edit_version or l.grav_cell != l.cell:
+			if LutinGravity.fall(self, l):
+				continue  # tombe : plus de sol sous les pieds
+			l.grav_ver = world.edit_version
+			l.grav_cell = l.cell
 		if l.pending_path and not l.mobilized:
 			continue  # attend son chemin
 		_decide(l, night)
@@ -108,6 +118,8 @@ func _run_searches() -> void:
 		l.pending_path = false
 		if s.status == PathSearch.Status.FAILED:
 			l.state = Lutin.State.IDLE
+			# 1.5 : petite pause avant de réessayer (un lutin coincé ne relance pas une recherche à chaque tick)
+			l.wait_ticks = maxi(l.wait_ticks, int(_move.get("path_fail_wait_s", 3)) * GameClock.ticks_per_second())
 			if task_board != null:
 				task_board.call("path_failed", l)
 			continue
@@ -118,7 +130,7 @@ func _run_searches() -> void:
 				task_board.call("arrived", l)
 
 
-func _update_needs(l: Lutin, tpd: float) -> void:
+func _update_needs(l: Lutin, tpd: float, winter: bool) -> void:
 	if GameRules.active != null and GameRules.active.god_mode:
 		for k: String in l.needs:
 			l.needs[k] = maxf(float(l.needs[k]), 90.0)  # mode dieu (débug) : jamais faim, froid ni fatigue
@@ -132,11 +144,12 @@ func _update_needs(l: Lutin, tpd: float) -> void:
 	else:
 		l.needs["sleep"] = maxf(0.0, l.needs["sleep"] - float(_needs["sleep"]["loss_per_day"]) / tpd)
 	# l'hiver, on a froid loin d'un feu (ou si le bois manque)
-	var seasons: Array = DataRegistry.get_table("time").get("seasons", [])
-	var winter: bool = not seasons.is_empty() and seasons[GameClock.season_index()]["id"] == "winter"
 	var wcfg: Dictionary = _needs.get("warmth", {})
 	var warm := (
-		structures != null and heating_ok and structures.warmth_near(l.cell, float(wcfg.get("heated_radius", 5))) > 0.0
+		winter
+		and structures != null
+		and heating_ok
+		and structures.warmth_near(l.cell, float(wcfg.get("heated_radius", 5))) > 0.0
 	)
 	if warm or not winter:
 		l.needs["warmth"] = minf(100.0, l.needs["warmth"] + float(wcfg.get("recover_near_fire_per_day", 200)) / tpd)
@@ -233,12 +246,15 @@ func _decide_normal(l: Lutin, night: bool) -> void:
 		return
 	# flâner autour du camp
 	l.state = Lutin.State.IDLE
-	var r := int(_move.get("wander_radius", 10))
-	var target := Pathfinder.snap(world, stock.pos + Vector3i(Rng.randi_range(-r, r), 0, Rng.randi_range(-r, r)))
-	if target.y >= 0:
-		_go(l, target, "flâner")
+	_stroll(l, stock.pos, int(_move.get("wander_radius", 10)), "flâner")
 	var w: Array = _move.get("idle_wait_s", [2, 6])
 	l.wait_ticks = Rng.randi_range(int(w[0]), int(w[1])) * GameClock.ticks_per_second()
+
+
+func _job_walk_mult(job: String) -> float:
+	if not _walk_mult.has(job):
+		_walk_mult[job] = float(DataRegistry.find("jobs", "jobs", job).get("walk_mult", 1.0))
+	return _walk_mult[job]
 
 
 func _act(l: Lutin) -> void:
@@ -251,9 +267,8 @@ func _act(l: Lutin) -> void:
 	if l.state == Lutin.State.WALK:
 		if task_board != null and l.task_id >= 0:
 			task_board.call("while_walking", l)
-		var under := DataRegistry.block(world.get_block(l.cell + Vector3i.DOWN))
-		var speed := float(_move.get("walk_speed", 2.2)) * float(under.get("speed_mult", 1.0))
-		speed *= float(DataRegistry.find("jobs", "jobs", l.job).get("walk_mult", 1.0))  # éclaireurs plus rapides
+		var speed := float(_move.get("walk_speed", 2.2)) * world.types.speed[world.get_block(l.cell + Vector3i.DOWN)]
+		speed *= _job_walk_mult(l.job)  # éclaireurs plus rapides
 		speed *= Horses.speed_mult(l)  # à cheval
 		speed *= Soldiering.move_mult(l)  # agilité (entraînement)
 		if l.state == Lutin.State.WALK and l.walk(speed / GameClock.ticks_per_second()):
@@ -274,16 +289,30 @@ func _child_day(l: Lutin) -> void:
 			_go(l, school, "école", true)
 		return
 	var base := l.home if l.home.y >= 0 else stock.pos
-	var r := 3 if l.age_stage() == "baby" else 6
-	var target := Pathfinder.snap(world, base + Vector3i(Rng.randi_range(-r, r), 0, Rng.randi_range(-r, r)))
-	if target.y >= 0:
-		_go(l, target, "jouer")
+	_stroll(l, base, 3 if l.age_stage() == "baby" else 6, "jouer")
 	l.wait_ticks = Rng.randi_range(3, 8) * GameClock.ticks_per_second()
 
 
+## Balade (1.5) : près du centre, quelques pas au hasard sur les cases voisines (aucune recherche de chemin) ;
+## trop loin, on revient vers le centre.
+func _stroll(l: Lutin, center: Vector3i, r: int, why: String) -> void:
+	var d := Vector2i(l.cell.x - center.x, l.cell.z - center.z)
+	if maxi(absi(d.x), absi(d.y)) > r + 2:
+		var target := Pathfinder.snap(world, center + Vector3i(Rng.randi_range(-r, r), 0, Rng.randi_range(-r, r)))
+		if target.y >= 0:
+			_go(l, target, why)
+		return
+	var path := Pathfinder.stroll(world, l.cell, Vector3i(-1, -1, -1), Rng.randi_range(3, maxi(4, r)))
+	l.set_path(path)
+
+
 ## Demande un chemin (budget limité par tick). Renvoie false si le chemin est impossible.
-func _go(l: Lutin, target: Vector3i, _why: String, near: bool = false, reach_up: int = 1) -> bool:
-	_searches[l.id] = PathSearch.new(world, l.cell, target, int(_move.get("path_max_nodes", 3000)), near, reach_up)
+## Les balades (flâner, jouer) ont un petit budget : un but inaccessible ne coûte presque rien (1.5).
+func _go(l: Lutin, target: Vector3i, why: String, near: bool = false, reach_up: int = 1) -> bool:
+	var cap := int(_move.get("path_max_nodes", 3000))
+	if why in ["flâner", "jouer"]:
+		cap = int(_move.get("wander_max_nodes", 300))
+	_searches[l.id] = PathSearch.new(world, l.cell, target, cap, near, reach_up)
 	l.pending_path = true
 	l.path = []
 	l.path_i = 0
@@ -368,7 +397,7 @@ func bury(l: Lutin) -> void:
 func store_near(cell: Vector3i, item: String = "") -> Vector3i:
 	var best := stores.nearest(cell, item, stock.pos)
 	var rack := _rack_near(cell, item)
-	if rack.y >= 0 and Vector3(cell).distance_to(Vector3(rack)) < Vector3(cell).distance_to(Vector3(best)) + 30.0:
+	if rack.y >= 0 and (Vector3(cell).distance_to(Vector3(rack)) < Vector3(cell).distance_to(Vector3(best)) + 30.0):
 		return rack  # armes : on préfère le râtelier qui les accepte
 	return best
 

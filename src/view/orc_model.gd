@@ -100,6 +100,7 @@ static func build(kind: String) -> Node3D:
 			Vector3(-0.5, 0, 0),
 			0.7
 		)
+	MeshMerge.merge_leaves(body)  # 1.5 : moins d'appels de dessin
 	return root
 
 

@@ -109,11 +109,11 @@ func test_froid_l_hiver_sans_feu() -> void:
 	var l := c.lutins[5]
 	c.tick()
 	for i in GameClock.ticks_per_day() / 2:
-		c._update_needs(l, float(GameClock.ticks_per_day()))
+		c._update_needs(l, float(GameClock.ticks_per_day()), true)
 	assert_lt(l.needs["warmth"], 90.0, "il a froid loin d'un feu")
 	_built("campfire", l.cell)
 	for i in 700:
-		c._update_needs(l, float(GameClock.ticks_per_day()))
+		c._update_needs(l, float(GameClock.ticks_per_day()), true)
 	assert_gt(l.needs["warmth"], 90.0, "le feu de camp réchauffe")
 
 

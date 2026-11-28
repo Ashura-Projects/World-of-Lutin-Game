@@ -78,6 +78,7 @@ static func model(kind: String) -> Node3D:
 		tusk.height = 0.1
 		_part(root, tusk, "eee6d0", Vector3(0.06, 0.6, -0.78 * big), Vector3.ONE, Vector3(0.4, 0, 0))
 		_part(root, tusk, "eee6d0", Vector3(-0.06, 0.6, -0.78 * big), Vector3.ONE, Vector3(0.4, 0, 0))
+	MeshMerge.merge_leaves(root)  # 1.5 : moins d'appels de dessin
 	return root
 
 

@@ -10,6 +10,8 @@ var types: BlockTypes
 var shapes: Dictionary = {}  # Vector3i -> forme × 4 + sens (escalier, demi-bloc, pente…) ; absent = cube
 ## Campagne Impériale : ne sauvegarder que certains chunks (zones modifiées). Vide = tout.
 var keep_chunk: Callable
+var edit_version: int = 0  # +1 à chaque bloc écrit (caches : gravité des lutins…)
+var nav_cache: Dictionary = {}  # poches de marche fermées (NavPocket), vidé à chaque bloc modifié
 
 
 func _init(world_size: Vector3i = Vector3i(64, 32, 64)) -> void:
@@ -22,22 +24,26 @@ func in_bounds(p: Vector3i) -> bool:
 
 
 static func chunk_key(p: Vector3i) -> Vector3i:
-	return Vector3i(floori(p.x / 16.0), floori(p.y / 16.0), floori(p.z / 16.0))
+	return Vector3i(p.x >> 4, p.y >> 4, p.z >> 4)  # division entière arrondie vers le bas (aussi en négatif)
 
 
+## Appel très fréquent (chemins, gravité, IA) : écrit à plat pour la vitesse (1.5).
 func get_block(p: Vector3i) -> int:
-	if not in_bounds(p):
+	if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= size.x or p.y >= size.y or p.z >= size.z:
 		return 0
-	var c: Chunk = chunks.get(chunk_key(p))
+	var c: Chunk = chunks.get(Vector3i(p.x >> 4, p.y >> 4, p.z >> 4))
 	if c == null:
 		return 0
-	return c.get_local(p.x & 15, p.y & 15, p.z & 15)
+	return c.data[(p.x & 15) + ((p.z & 15) << 4) + ((p.y & 15) << 8)]
 
 
 ## Écriture brute (génération) : pas de signal.
 func set_raw(p: Vector3i, id: int) -> void:
 	if not in_bounds(p):
 		return
+	edit_version += 1
+	if not nav_cache.is_empty():
+		nav_cache.clear()  # la marche a pu changer
 	var k := chunk_key(p)
 	var c: Chunk = chunks.get(k)
 	if c == null:
@@ -129,6 +135,8 @@ func from_dict(d: Dictionary) -> void:
 	var s: Array = d.get("size", [size.x, size.y, size.z])
 	size = Vector3i(int(s[0]), int(s[1]), int(s[2]))
 	chunks.clear()
+	nav_cache.clear()
+	edit_version += 1
 	var cs: Dictionary = d.get("chunks", {})
 	for key_str: String in cs:
 		var parts := key_str.split(",")

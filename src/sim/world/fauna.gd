@@ -106,7 +106,7 @@ func damage(id: int, amount: float) -> bool:
 
 func tick(colony_cells: Array) -> void:
 	var tps := float(GameClock.ticks_per_second())
-	var searches := 2  # recherches de chemin max par tick (performance)
+	var searches := 4  # nouveaux trajets max par tick (performance)
 	for a in animals:
 		var d := def(a["kind"])
 		if a["wait"] > 0:
@@ -137,10 +137,12 @@ func tick(colony_cells: Array) -> void:
 				var away: Vector3i = a["cell"] - c
 				dest = a["cell"] + Vector3i(signi(away.x) * 8, 0, signi(away.z) * 8)
 				break
-		dest = Pathfinder.snap(world, Vector3i(dest.x, world.surface_y(dest.x, dest.z), dest.z))
-		if dest.y >= 0:
-			a["path"] = Pathfinder.find(world, a["cell"], dest, 150)
-			a["path_i"] = 1
+		# 1.5 : balade vers le but sans recherche de chemin (beaucoup moins coûteux avec de nombreux animaux)
+		var cell: Vector3i = a["cell"]
+		a["path"] = Pathfinder.stroll(
+			world, cell, Vector3i(dest.x, 0, dest.z), maxi(absi(dest.x - cell.x), absi(dest.z - cell.z)) + 2
+		)
+		a["path_i"] = 1
 		a["wait"] = Rng.randi_range(2, 8) * GameClock.ticks_per_second()
 
 

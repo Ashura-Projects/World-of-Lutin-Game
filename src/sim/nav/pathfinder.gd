@@ -25,16 +25,35 @@ static func snap(world: VoxelWorld, p: Vector3i, search: int = 6) -> Vector3i:
 	return Vector3i(-1, -1, -1)
 
 
+const _DIRS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]
+
+
+## Voisins atteignables. Version rapide (1.5) : chaque bloc n'est lu qu'une fois (même règle que walkable()).
 static func neighbors(world: VoxelWorld, p: Vector3i) -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
-	for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+	var solid := world.types.solid
+	var liquid := world.types.liquid
+	var head_free := solid[world.get_block(p + Vector3i.UP)] == 0
+	var sx := world.size.x
+	var sz := world.size.z
+	for d: Vector3i in _DIRS:
 		var q := p + d
-		if walkable(world, q):
-			out.append(q)
-		elif walkable(world, q + Vector3i.UP) and world.types.solid[world.get_block(p + Vector3i.UP)] == 0:
-			out.append(q + Vector3i.UP)  # marche montante (tête libre au départ)
-		elif walkable(world, q + Vector3i.DOWN) and world.types.solid[world.get_block(q)] == 0:
-			out.append(q + Vector3i.DOWN)
+		if q.x < 0 or q.z < 0 or q.x >= sx or q.z >= sz:
+			continue
+		var b0 := world.get_block(q)
+		var bd := world.get_block(q + Vector3i.DOWN)
+		if q.y >= 1 and solid[b0] == 0 and liquid[b0] == 0 and solid[bd] == 1:
+			out.append(q)  # même hauteur
+			continue
+		if head_free and solid[b0] == 1:
+			var up := q + Vector3i.UP
+			var b1 := world.get_block(up)
+			if up.y < world.size.y and solid[b1] == 0 and liquid[b1] == 0:
+				out.append(up)  # marche montante (tête libre au départ)
+				continue
+		if solid[b0] == 0 and q.y >= 2 and solid[bd] == 0 and liquid[bd] == 0:
+			if solid[world.get_block(q + Vector3i(0, -2, 0))] == 1:
+				out.append(q + Vector3i.DOWN)
 	return out
 
 
@@ -47,30 +66,22 @@ static func step_cost(world: VoxelWorld, q: Vector3i) -> float:
 static func find(
 	world: VoxelWorld, from: Vector3i, to: Vector3i, max_nodes: int = 20000, near: bool = false, reach_up: int = 1
 ) -> Array[Vector3i]:
-	var empty: Array[Vector3i] = []
-	if from == to:
-		return [from] as Array[Vector3i]
-	var open_heap: Array = []  # [f, compteur, case]
-	var g := {from: 0.0}
-	var came := {}
-	var counter := 0
-	_push(open_heap, [_h(from, to), counter, from])
-	var visited := 0
-	while not open_heap.is_empty() and visited < max_nodes:
-		var cur: Vector3i = _pop(open_heap)[2]
-		visited += 1
-		if cur == to or (near and _adjacent(cur, to, reach_up)):
-			last_visited = visited
-			return _rebuild(came, cur)
-		for nb in neighbors(world, cur):
-			var ng: float = g[cur] + step_cost(world, nb)
-			if ng < g.get(nb, INF):
-				g[nb] = ng
-				came[nb] = cur
-				counter += 1
-				_push(open_heap, [ng + _h(nb, to), counter, nb])
-	last_visited = visited
-	return empty
+	var s := PathSearch.new(world, from, to, max_nodes, near, reach_up)
+	while s.status == PathSearch.Status.RUNNING:
+		s.step(1 << 30)
+	last_visited = s.visited
+	return s.path
+
+
+## Numéro unique d'une case (clés des dictionnaires de l'A*).
+static func cell_id(world: VoxelWorld, p: Vector3i) -> int:
+	return p.x + world.size.x * (p.z + world.size.z * p.y)
+
+
+static func id_cell(world: VoxelWorld, i: int) -> Vector3i:
+	var sx := world.size.x
+	var sz := world.size.z
+	return Vector3i(i % sx, i / (sx * sz), (i / sx) % sz)
 
 
 ## `a` (case du lutin) est à portée de `b` : 1 case à l'horizontale, de 1 bloc plus bas à `reach_up` blocs plus haut.
@@ -85,51 +96,33 @@ static func _h(a: Vector3i, b: Vector3i) -> float:
 	return float(d.x + d.y + d.z) * 0.6
 
 
-static func _rebuild(came: Dictionary, cur: Vector3i) -> Array[Vector3i]:
-	var path: Array[Vector3i] = [cur]
-	while came.has(cur):
-		cur = came[cur]
-		path.push_front(cur)
-	return path
-
-
-# tas binaire minimal (tri sur [f, compteur])
-static func _push(heap: Array, item: Array) -> void:
-	heap.append(item)
-	var i := heap.size() - 1
-	while i > 0:
-		var parent := (i - 1) / 2
-		if _less(heap[i], heap[parent]):
-			var tmp: Array = heap[i]
-			heap[i] = heap[parent]
-			heap[parent] = tmp
-			i = parent
-		else:
+## Balade sans recherche (1.5) : `steps` pas sur les cases voisines, attirés vers `toward` (ou au hasard si
+## toward.y < 0). Coûte quelques lectures de blocs au lieu d'une recherche A* ; les détours en boucle sont coupés.
+static func stroll(world: VoxelWorld, from: Vector3i, toward: Vector3i, steps: int) -> Array[Vector3i]:
+	var path: Array[Vector3i] = [from]
+	var idx := {from: 0}
+	var cur := from
+	for i in steps:
+		var nbs := neighbors(world, cur)
+		if nbs.is_empty():
 			break
-
-
-static func _pop(heap: Array) -> Array:
-	var top: Array = heap[0]
-	var last: Array = heap.pop_back()
-	if not heap.is_empty():
-		heap[0] = last
-		var i := 0
-		while true:
-			var l := i * 2 + 1
-			var r := l + 1
-			var m := i
-			if l < heap.size() and _less(heap[l], heap[m]):
-				m = l
-			if r < heap.size() and _less(heap[r], heap[m]):
-				m = r
-			if m == i:
-				break
-			var tmp: Array = heap[i]
-			heap[i] = heap[m]
-			heap[m] = tmp
-			i = m
-	return top
-
-
-static func _less(a: Array, b: Array) -> bool:
-	return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1])
+		var nxt: Vector3i = nbs[Rng.randi_range(0, nbs.size() - 1)]
+		if toward.y >= 0 and Rng.randi_range(0, 9) < 7:
+			var best := INF
+			for q: Vector3i in nbs:
+				var dd := absi(q.x - toward.x) + absi(q.z - toward.z)
+				if dd < best:
+					best = dd
+					nxt = q
+		cur = nxt
+		if idx.has(cur):  # boucle : on coupe le détour
+			path = path.slice(0, int(idx[cur]) + 1)
+			idx = {}
+			for k in path.size():
+				idx[path[k]] = k
+		else:
+			idx[cur] = path.size()
+			path.append(cur)
+		if cur.x == toward.x and cur.z == toward.z:
+			break
+	return path

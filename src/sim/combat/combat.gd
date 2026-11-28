@@ -77,7 +77,7 @@ func armor_factor(l: Lutin) -> float:
 	var f := 1.0
 	if l.armor != "":
 		var k := float(DataRegistry.get_table("military").get("armor_defense_to_protection", 0.05))
-		f *= 1.0 - clampf(float(DataRegistry.find("equipment", "armors", l.armor).get("defense", 0)) * k, 0.0, 0.8)
+		f *= (1.0 - clampf(float(DataRegistry.find("equipment", "armors", l.armor).get("defense", 0)) * k, 0.0, 0.8))
 	if Defense.behind_crenel(colony.world, l.cell):
 		f *= float(DataRegistry.get_table("military").get("crenel_damage_mult", 0.5))
 	return f
@@ -165,6 +165,8 @@ func _predators(tps: float) -> void:
 		var radius := float(d.get("aggro_radius", 8)) * (6.0 if a.get("battle", false) else 1.0)  # bataille : à l'assaut
 		if a["kind"] == "wolf" and not night and a.get("prey", -1) == -1:
 			continue  # les loups chassent la nuit
+		if a.get("prey", -1) == -1 and (GameClock.tick_index + int(a["id"])) % 5 != 0:
+			continue  # 1.5 : sans proie, on ne cherche un lutin que 2 fois par seconde (performance)
 		var prey := _nearest_lutin(a["pos"], radius if a.get("prey", -1) == -1 else radius * 2.0)
 		if prey == null:
 			a["prey"] = -1
@@ -175,7 +177,7 @@ func _predators(tps: float) -> void:
 			a["path"] = []
 			if a["cool"] == 0:
 				if GameRules.active == null or not GameRules.active.god_mode:
-					prey.hp -= float(d.get("damage", 5)) * GameRules.get_mult("enemy_damage") * armor_factor(prey)
+					prey.hp -= (float(d.get("damage", 5)) * GameRules.get_mult("enemy_damage") * armor_factor(prey))
 				EventBus.sfx.emit("ours" if a["kind"] == "bear" else "loup", a["pos"])
 				a["cool"] = int(float(d.get("attack_every_s", 1.5)) * tps)
 				if not prey.mobilized and prey.attack_cool == 0:

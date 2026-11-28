@@ -6,6 +6,7 @@ var colony: Colony
 var _models: Dictionary = {}  # id -> LutinModel
 var _jobs: Dictionary = {}
 var _time: float = 0.0
+var _frame: int = 0
 var _marker: MeshInstance3D
 var _zzz: Dictionary = {}  # id lutin -> Label3D « zZz » au-dessus des dormeurs
 var selected_id: int = -1
@@ -60,9 +61,23 @@ func _age_scale(l: Lutin) -> float:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_frame += 1
+	var cam := get_viewport().get_camera_3d()
+	var lod: Dictionary = DataRegistry.get_table("graphics").get("lod", {})
+	var far := float(lod.get("anim_far", 40))
+	var hide := float(lod.get("hide_far", 160))
+	var skip := int(lod.get("anim_skip", 4))
 	for l in colony.lutins:
 		var m: LutinModel = _models.get(l.id)
 		if m == null:
+			continue
+		# 1.5 : niveau de détail selon la distance à la caméra (loin = animé moins souvent, très loin = caché)
+		var dist := cam.global_position.distance_to(l.pos) if cam != null else 0.0
+		if dist > hide and l.id != selected_id:
+			m.visible = false
+			continue
+		if dist > far and (_frame + l.id) % skip != 0:
+			m.position = l.pos + (Vector3(0, 0.92, 0) if l.horse >= 0 else Vector3.ZERO)
 			continue
 		var soldier := l.mobilized or l.job == "soldier" or l.unit_id >= 0  # en unité : uniforme de la faction
 		var cmd := Soldiering.is_commander(l)

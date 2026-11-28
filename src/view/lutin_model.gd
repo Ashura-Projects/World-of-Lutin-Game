@@ -142,6 +142,9 @@ func build(job: String, age_scale: float = 1.0) -> void:
 		_hat(str(o.get("hat", "pointu")), mat(str(o.get("hat_color", "8c4030")), 0.8), head)
 	_weapon_id = ""
 	_weapon_pivot = null
+	# 1.5 : pièces fixes fusionnées (une trentaine d'appels de dessin → 5 par lutin)
+	for pivot: Node3D in [body, leg_r, leg_l, arm_r, arm_l]:
+		MeshMerge.merge_leaves(pivot)
 
 
 ## Bicorne du commandant : feutre sombre, galon doré, cocarde et grande plume aux couleurs de la faction.
