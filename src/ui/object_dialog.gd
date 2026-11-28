@@ -238,6 +238,8 @@ func show_structure(s: Dictionary) -> void:
 		_catapult(s)
 	if s["built"] and s["kind"] == "wagon":
 		WagonDialog.fill(self, s)
+	if s["built"] and s["kind"] in ["shipyard", "harbor_office"]:
+		WagonDialog.naval(self, s)
 	if s["built"] and d.has("station"):
 		CraftTab.fill(self, s)
 	if s["kind"] == "weapon_rack":

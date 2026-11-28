@@ -365,7 +365,8 @@ func _on_tap(screen: Vector2) -> void:
 	if l != null:
 		hud.show_lutin(l)
 		return
-	_pick_object(screen)
+	if not hud.naval.on_tap(screen):  # 1.5 : un navire, sinon un objet
+		_pick_object(screen)
 
 
 ## Gomme sur un objet (porte, meuble, herse, pont-levis) : il est démonté (matériaux rendus). true si fait.

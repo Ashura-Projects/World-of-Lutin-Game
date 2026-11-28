@@ -155,6 +155,7 @@ func show_category(cat: String) -> void:
 					or b["id"] == "field_plot"
 					or BuildCatalog.DEFENSE.has(b["id"])
 					or BuildCatalog.STABLE.has(b["id"])
+					or BuildCatalog.NAVAL.has(b["id"])
 				):
 					continue
 				if (cat == "ground") != (BuildCatalog.GROUND.has(b["id"]) or b.get("surface", false)):
@@ -179,8 +180,10 @@ func show_category(cat: String) -> void:
 					_add_block_choice(b)
 		"rooms":
 			RoomsMenu.fill(self, _choices)
-		"defense", "stable":
-			var list: Array = BuildCatalog.DEFENSE if cat == "defense" else BuildCatalog.STABLE
+		"defense", "stable", "naval":
+			var list: Array = {
+				"defense": BuildCatalog.DEFENSE, "stable": BuildCatalog.STABLE, "naval": BuildCatalog.NAVAL
+			}[cat]
 			for b: Dictionary in DataRegistry.get_table("blocks").get("blocks", []):
 				if list.has(b["id"]):
 					_add_block_choice(b)

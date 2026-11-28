@@ -1,6 +1,7 @@
 class_name WagonDialog
 extends RefCounted
-## Fiche d'un chariot (1.5) : cargaison, charger depuis la réserve par groupe, décharger, déplacer.
+## Fiches 1.5 : chariot (cargaison, charger depuis la réserve par groupe, décharger, déplacer), chantier naval
+## (concevoir un navire, chantier en cours) et capitainerie (port).
 
 
 static func fill(d: ObjectDialog, s: Dictionary) -> void:
@@ -33,5 +34,41 @@ static func fill(d: ObjectDialog, s: Dictionary) -> void:
 				"Touchez où mener le chariot",
 				func(c: Vector3i) -> void: EventBus.alert.emit("info", Wagons.move(sim, s, c))
 			),
+		200
+	)
+
+
+static func naval(d: ObjectDialog, s: Dictionary) -> void:
+	var sim: GameSim = d.game.sim
+	if s["kind"] == "harbor_office":
+		var npc: bool = s.get("npc_port", false)
+		d._label(
+			"Port marchand." if npc else "Votre port : des navires marchands y accostent tous les quelques jours.", 18
+		)
+		return
+	for sh: Dictionary in sim.ships.ships.values():
+		if sh["state"] == "building" and int(sh["shipyard"]) == int(s["id"]):
+			var pct := int(100.0 * float(sh["progress"]) / maxf(1.0, float(sh["work_total"])))
+			d._label(
+				"En chantier : %s — %d %%%s" % [sh["name"], pct, "" if sh["paid"] else " (il manque des matériaux)"],
+				18,
+				UiStyle.GOLD
+			)
+	d._label("Affectez des charpentiers de marine (Gestion › Ateliers) : ils construisent le navire sur l'eau.", 16)
+	var row := d._row()
+	d._button(
+		row,
+		"Concevoir un navire…",
+		func() -> void:
+			d.visible = false
+			d.game.hud.naval.designer.open(int(s["id"])),
+		300
+	)
+	d._button(
+		row,
+		"Flotte…",
+		func() -> void:
+			d.visible = false
+			d.game.hud.naval.fleet.open(),
 		200
 	)

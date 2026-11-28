@@ -30,14 +30,23 @@ func _ready() -> void:
 			lm.set_weapon("long_sword")
 			lm.scale = Vector3.ONE * 2.0
 			m = lm
+		elif k.begins_with("ship:"):  # ship:frigate:full ou ship:galleon:cut ou ship:man_o_war:layer:2
+			var parts := k.split(":")
+			var opts := {"mode": parts[2] if parts.size() > 2 else "full"}
+			if parts.size() > 3:
+				opts["layer" if opts["mode"] == "layer" else "progress"] = float(parts[3])
+			var sd := ShipDesign.from_preset(parts[1])
+			m = ShipModel.build(sd, opts)
+			add_child(m)
+			m.position.y = ShipDesign.draft(sd)
 		elif k.begins_with("animal:"):
 			m = FaunaView.model(k.substr(7))
 			add_child(m)
 		else:
 			m = StructuresView.model(k)
 			add_child(m)
-		m.position = Vector3((i % cols - (cols - 1) / 2.0) * sp, 0, (i / cols) * sp)
-		m.rotation.y = 0.5
+		m.position = Vector3((i % cols - (cols - 1) / 2.0) * sp, m.position.y, (i / cols) * sp)
+		m.rotation.y = float(OS.get_environment("ROT")) if OS.get_environment("ROT") != "" else 0.5
 		var lab := Label3D.new()
 		lab.text = k
 		lab.font_size = 64
@@ -62,4 +71,10 @@ func _ready() -> void:
 	cam.look_at_from_position(cam.position, Vector3(0, 0.5, (rows - 1) * sp * 0.5))
 	cam.fov = 50
 	add_child(cam)
+	if OS.get_environment("CAM") != "":  # vue imposée : CAM="x,y,z" et LOOK="x,y,z"
+		var cp := OS.get_environment("CAM").split_floats(",")
+		var lp := PackedFloat64Array([0.0, 0.0, 0.0])
+		if OS.get_environment("LOOK") != "":
+			lp = OS.get_environment("LOOK").split_floats(",")
+		cam.look_at_from_position(Vector3(cp[0], cp[1], cp[2]), Vector3(lp[0], lp[1], lp[2]))
 	cam.make_current()

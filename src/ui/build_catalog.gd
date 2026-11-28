@@ -17,6 +17,7 @@ const CATEGORIES := [
 	["farm", "Ferme"],
 	["windows", "Fenêtres"],
 	["religion", "Religion"],
+	["naval", "Port et chantier naval"],
 ]
 # gdformat: off
 const FURNITURE := [
@@ -66,12 +67,15 @@ const DEFENSE := [
 	"village_post",
 	"weapon_rack"
 ]
+const NAVAL := ["pontoon", "shipyard", "harbor_office", "sail_loft", "ropewalk", "bollard", "dock_crane"]
 const WINDOW_FRAMES := ["plank_block", "wood_block", "stone_block", "cut_stone_block", "brick_block"]
 const RELIGION := ["pew", "lectern", "small_altar", "altar", "church_bell"]
 # gdformat: on
 
 
 static func category_of(b: Dictionary) -> String:
+	if NAVAL.has(b["id"]):
+		return "naval"
 	if RELIGION.has(b["id"]):
 		return "religion"
 	if LIGHT.has(b["id"]):

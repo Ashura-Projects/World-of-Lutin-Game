@@ -9,7 +9,7 @@ const CATS := [
 	["Construire", []],
 	["Terre", [["Récolter", "Récolter"], ["Terrain", "Terrain"], ["Zones", "Zones"]]],
 	["Peuple", [["Lutins", "Lutins"], ["Villages et villes", "@villages"], ["Statistiques", "@stats"]]],
-	["Armée", [["Militaire et unités", "Militaire"], ["Bataille", "@battle"]]],
+	["Armée", [["Militaire et unités", "Militaire"], ["Flotte", "@fleet"], ["Bataille", "@battle"]]],
 	["Royaume", [["Royaume et diplomatie", "Royaume"], ["Commerce", "Commerce"]]],
 	[
 		"Gestion",
@@ -98,6 +98,8 @@ func _choose(target: String) -> void:
 		"@stats":
 			hud.stats_panel.visible = true
 			hud.stats_panel.refresh()
+		"@fleet":
+			hud.naval.fleet.open()
 		"@battle":
 			hud.battle_panel.visible = true
 			hud.battle_panel.refresh()

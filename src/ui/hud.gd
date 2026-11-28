@@ -11,6 +11,7 @@ var top: HudTop
 var orders: OrderBar
 var unit_bar: UnitBar
 var unit_editor: UnitEditor
+var naval: HudNaval  # 1.5 : concepteur de navires, flotte
 var stats_panel: StatsPanel
 var settlements_panel: SettlementsPanel
 var battle_panel: BattlePanel
@@ -101,6 +102,8 @@ func bind_game(game: Node) -> void:
 	unit_bar = UnitBar.new()
 	add_child(unit_bar)
 	unit_bar.setup(self, game)
+	naval = HudNaval.new()
+	naval.setup(self, game)
 	_setup_build(game.build_tool, game.world_view)
 
 
