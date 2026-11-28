@@ -83,6 +83,8 @@ func tick() -> void:
 	prof_search += Time.get_ticks_usec() - t0
 	for l in lutins:
 		_update_needs(l, tpd)
+		if LutinGravity.fall(self, l):
+			continue  # tombe : plus de sol sous les pieds
 		if l.pending_path and not l.mobilized:
 			continue  # attend son chemin
 		_decide(l, night)

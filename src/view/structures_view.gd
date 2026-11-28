@@ -9,6 +9,14 @@ var _nodes: Dictionary = {}
 var _emblem_vp: SubViewport
 var _emblem: Emblem
 var _ghost := BuildTool._ghost_mat(Color(0.35, 0.67, 1.0, 0.4))
+var _cut: int = 9999
+
+
+func _apply_cut() -> void:
+	for id: int in _nodes:
+		var s: Dictionary = _st.items.get(id, {})
+		if not s.is_empty():
+			_nodes[id][0].visible = WorldView.shown(float(s["cell"].y))
 
 
 func bind(s: Structures) -> void:
@@ -32,6 +40,9 @@ func bind(s: Structures) -> void:
 func _process(delta: float) -> void:
 	if _st == null:
 		return
+	if _cut != WorldView.cut_y:  # curseur d'étage changé : on cache les objets au-dessus de la coupe
+		_cut = WorldView.cut_y
+		_apply_cut()
 	for id: int in _nodes:
 		var s: Dictionary = _st.items.get(id, {})
 		if s.is_empty() or s["kind"] != "catapult":
@@ -76,6 +87,7 @@ func refresh() -> void:
 			n.rotation.y = _facing(s["cell"])
 		if not s["built"]:
 			_ghostify(n)
+		n.visible = WorldView.shown(float(s["cell"].y))
 		add_child(n)
 		_nodes[s["id"]] = [n, s["built"], mask]
 

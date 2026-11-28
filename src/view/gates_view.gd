@@ -57,6 +57,7 @@ func _process(delta: float) -> void:
 			_nodes[g["id"]] = _model(g)
 			_snap(g)
 		var m: Node3D = _nodes[g["id"]][1]
+		_nodes[g["id"]][0].visible = WorldView.shown(float(g["cell"].y))
 		var k := minf(1.0, delta * 2.0)
 		if g["kind"] == "door":
 			var open: bool = g["open"] or (not g["locked"] and _someone_near(g))

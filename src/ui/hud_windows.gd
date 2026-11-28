@@ -124,7 +124,9 @@ func on_tap(screen: Vector2) -> bool:
 ## Case d'air au-dessus du bloc touché (là où un lutin peut se tenir).
 func ground_cell(screen: Vector2) -> Vector3i:
 	var cam: Camera3D = game.camera.cam
-	var r := VoxelRaycast.cast(game.world, cam.project_ray_origin(screen), cam.project_ray_normal(screen))
+	var r := VoxelRaycast.cast(
+		game.world, cam.project_ray_origin(screen), cam.project_ray_normal(screen), 400.0, WorldView.cut_y
+	)
 	if not r["hit"]:
 		return Vector3i(-1, -1, -1)
 	return r["pos"] + Vector3i.UP

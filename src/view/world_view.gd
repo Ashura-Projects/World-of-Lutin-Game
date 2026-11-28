@@ -9,6 +9,7 @@ const MAX_APPLY_PER_FRAME := 6
 
 var world: VoxelWorld
 var max_y: int = 9999  # curseur d'étage : on masque tout ce qui est au-dessus
+static var cut_y: int = 9999  # même valeur, lue par les autres vues et la sélection (objets, lutins, animaux)
 var faces_total: int = 0
 var _views: Dictionary = {}  # Vector3i -> [MeshInstance3D opaque, MeshInstance3D eau]
 var _pending: Dictionary = {}  # clés à remailler
@@ -111,7 +112,13 @@ func set_max_y(y: int) -> void:
 	if y == max_y:
 		return
 	max_y = y
+	cut_y = y
 	remesh_all()
+
+
+## Vrai si ce qui se trouve à la hauteur y est montré (pas coupé par le curseur d'étage).
+static func shown(y: float) -> bool:
+	return floori(y) <= cut_y
 
 
 func _on_block_changed(p: Vector3i, _old: int, _new: int) -> void:

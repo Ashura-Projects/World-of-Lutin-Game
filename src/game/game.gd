@@ -331,7 +331,7 @@ func _start_spot() -> Vector3i:
 func _on_tap(screen: Vector2) -> void:
 	if not build_tool.active:  # marqueur : on voit où l'on a touché
 		var hit := VoxelRaycast.cast(
-			world, camera.cam.project_ray_origin(screen), camera.cam.project_ray_normal(screen)
+			world, camera.cam.project_ray_origin(screen), camera.cam.project_ray_normal(screen), 400.0, WorldView.cut_y
 		)
 		if hit["hit"]:
 			click_marker.show_at(Vector3(hit["pos"]) + Vector3(0.5, 1.0, 0.5))
@@ -396,8 +396,8 @@ func _pick_object(screen: Vector2) -> void:
 		return
 	var o := camera.cam.project_ray_origin(screen)
 	var dir := camera.cam.project_ray_normal(screen)
-	var r := VoxelRaycast.cast(world, o, dir)
-	var hit_s := structures.pick_ray(o, dir, float(r["t"]) + 0.5)  # tout le volume d'un objet est touchable
+	var r := VoxelRaycast.cast(world, o, dir, 400.0, WorldView.cut_y)  # curseur d'étage : on vise sous la coupe
+	var hit_s := structures.pick_ray(o, dir, float(r["t"]) + 0.5, WorldView.cut_y)
 	if not hit_s.is_empty():
 		var g0 := sim.gates.for_struct(int(hit_s["id"]))
 		if not g0.is_empty():

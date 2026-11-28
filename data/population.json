@@ -92,8 +92,9 @@
     }
   },
   "movement": {
-    "_doc": "Déplacement : blocs par seconde (× speed_mult des routes). Monte/descend 1 bloc au maximum.",
+    "_doc": "Déplacement : blocs par seconde (× speed_mult des routes). Monte/descend 1 bloc au maximum. fall_speed : chute (blocs/s) quand le sol disparaît sous les pieds.",
     "walk_speed": 2.2,
+    "fall_speed": 8.0,
     "max_step": 1,
     "path_max_nodes": 3000,
     "paths_per_tick": 3,

@@ -71,6 +71,7 @@ func _process(delta: float) -> void:
 			m.commander = cmd
 			m.build(job_view.split(":")[0], _age_scale(l))
 			_jobs[l.id] = job_view
+		m.visible = WorldView.shown(l.pos.y)  # curseur d'étage : caché au-dessus de la coupe
 		var target := l.pos
 		var dir := target - m.position
 		dir.y = 0.0
@@ -100,7 +101,7 @@ func pick(cam: Camera3D, screen: Vector2) -> Lutin:
 	var best_d := 60.0
 	for l in colony.lutins:
 		var p := l.pos + Vector3(0, 0.5, 0)
-		if cam.is_position_behind(p):
+		if cam.is_position_behind(p) or not WorldView.shown(l.pos.y):
 			continue
 		var d := cam.unproject_position(p).distance_to(screen)
 		if d < best_d:
@@ -113,7 +114,7 @@ func pick(cam: Camera3D, screen: Vector2) -> Lutin:
 
 ## Petits « zZz » qui montent au-dessus d'un lutin endormi.
 func _sleep_label(l: Lutin, m: LutinModel) -> void:
-	var asleep := l.state == Lutin.State.SLEEP
+	var asleep := l.state == Lutin.State.SLEEP and m.visible
 	var z: Label3D = _zzz.get(l.id)
 	if not asleep:
 		if z != null:

@@ -69,6 +69,8 @@ const REGION := 64  # les plantes sont groupées par carrés de 64 blocs (masqu�
 func show_items(kind: String, mesh: Mesh, positions: Array) -> void:
 	var by_region := {}
 	for p: Vector3i in positions:
+		if not WorldView.shown(p.y):
+			continue  # curseur d'étage : plantes au-dessus de la coupe cachées
 		by_region.get_or_add(Vector2i(p.x / REGION, p.z / REGION), []).append(p)
 	var old: Dictionary = _regions.get(kind, {})
 	var keep := {}
@@ -108,6 +110,7 @@ var _regions: Dictionary = {}  # sorte -> {région: [MultiMeshInstance3D, signat
 var _dirty: bool = false
 var _dirty_t: float = 0.0
 var focus := Vector3.ZERO
+var _cut: int = 9999
 
 
 ## Masque les régions trop loin de la caméra (distance de vue).
@@ -120,6 +123,9 @@ func _process(delta: float) -> void:
 			refresh()
 	if Engine.get_process_frames() % 10 != 0:
 		return
+	if _cut != WorldView.cut_y:
+		_cut = WorldView.cut_y
+		_dirty = true
 	var r := Graphics.view_distance() + REGION * 0.75
 	for kind: String in _regions:
 		for e: Array in _regions[kind].values():

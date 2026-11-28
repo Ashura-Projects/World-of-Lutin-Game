@@ -206,5 +206,39 @@
     "mood_per_item": 2,
     "max_items": 8,
     "_doc": "Chaque objet « decor » d'une pièce habitée donne du moral (jusqu'à max_items)."
+  },
+  "menu": {
+    "_doc": "Construire › Pièces (1.4.2) : un bouton par pièce ; il déroule les objets qui la font reconnaître (tirés des « requires », « min_counts », « min_beds », « requires_any_tag »), puis les « extra » (portes). « exclude » : objets jamais proposés ici (tentes : dehors).",
+    "exclude": [
+      "tent",
+      "tent_double",
+      "tent_cloth",
+      "tent_cloth_double",
+      "campfire"
+    ],
+    "extra": [
+      "door",
+      "iron_door",
+      "double_door"
+    ],
+    "hint": "Murs et toit fermés tout autour, une porte pour entrer.",
+    "tag_names": {
+      "hearth": "foyer",
+      "workstation": "atelier",
+      "bed": "lit",
+      "table": "table",
+      "shelf": "étagère",
+      "throne": "trône",
+      "banner": "fanion ou bannière",
+      "storage": "rangement (coffre, armoire…)",
+      "weapons": "râtelier d'armes",
+      "lectern": "pupitre",
+      "altar": "autel",
+      "pew": "banc d'église",
+      "stained_glass": "vitrail (fenêtre)",
+      "bell": "cloche",
+      "seat": "siège",
+      "school": "tableau du maître"
+    }
   }
 }

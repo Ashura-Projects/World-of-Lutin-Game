@@ -111,7 +111,7 @@ func _process(delta: float) -> void:
 		if m == null:
 			continue
 		var p: Vector3 = a["pos"]
-		m.visible = Vector2(p.x - focus.x, p.z - focus.z).length() <= r
+		m.visible = Vector2(p.x - focus.x, p.z - focus.z).length() <= r and WorldView.shown(p.y)
 		if m.visible and fog != null:
 			m.visible = fog.explored.has(fog.col_of(Vector3i(p)))
 		if not m.visible:

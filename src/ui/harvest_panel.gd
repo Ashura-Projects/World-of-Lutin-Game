@@ -147,7 +147,9 @@ func _refresh_labels() -> void:
 
 func on_tap(screen: Vector2) -> void:
 	var cam: Camera3D = game.camera.cam
-	var r := VoxelRaycast.cast(game.world, cam.project_ray_origin(screen), cam.project_ray_normal(screen))
+	var r := VoxelRaycast.cast(
+		game.world, cam.project_ray_origin(screen), cam.project_ray_normal(screen), 400.0, WorldView.cut_y
+	)
 	if not r["hit"]:
 		return
 	_center = r["pos"]

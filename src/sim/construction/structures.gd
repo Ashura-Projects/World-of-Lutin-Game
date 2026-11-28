@@ -71,10 +71,13 @@ static func dims(s: Dictionary) -> Vector3i:
 
 
 ## Objet traversé par un rayon (toucher à l'écran), le plus proche avant `max_t`. {} si aucun.
-func pick_ray(origin: Vector3, dir: Vector3, max_t: float = 400.0) -> Dictionary:
+## max_y : objets plus hauts ignorés (curseur d'étage : on ne voit que ce qui est sous la coupe).
+func pick_ray(origin: Vector3, dir: Vector3, max_t: float = 400.0, max_y: int = 9999) -> Dictionary:
 	var best := {}
 	var bt := max_t
 	for s: Dictionary in items.values():
+		if int(s["cell"].y) > max_y:
+			continue
 		var box := AABB(Vector3(s["cell"]), Vector3(dims(s)))
 		var hit: Variant = box.intersects_ray(origin, dir)
 		if hit == null:

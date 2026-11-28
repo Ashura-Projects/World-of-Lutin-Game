@@ -5,6 +5,12 @@ extends RefCounted
 static func run(game: Node, action: String) -> void:
 	var hud: Hud = game.hud
 	match action:
+		"v142_pieces":
+			hud.menu_button("Construire").button_pressed = true
+			RoomsMenu.open_room = "throne_room"
+			hud.build_panel.show_category("rooms")
+		"v142_coupe":
+			hud.tools.set_floor(float(game.colony.stock.pos.y))
 		"v14_menu":
 			hud.categories._toggle("Peuple", MenuCategories.CATS[2][1], hud.categories._cat_btns["Peuple"])
 		"v14_units":

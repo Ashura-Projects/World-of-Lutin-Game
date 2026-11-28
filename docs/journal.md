@@ -120,6 +120,19 @@ Settings, GameSetup), GUT 9.7.1 headless, export Android arm64 (`com.ashura.worl
     (com.ashura.worldoflutin) pour garder les sauvegardes et installer par-dessus.
 - Non testé : sur téléphone.
 
+## v1.4.2 (demandes d'Ashura)
+- Fait : gravité des lutins (chute quand on creuse sous eux, remontée s'ils sont emmurés) ; sélection des lutins,
+  objets, portes, animaux et plantes sous le curseur d'étage (sous-sols, étages), ce qui est au-dessus est caché ;
+  Construire › Pièces (une liste déroulante par pièce avec les meubles nécessaires) ; cloche de mobilisation
+  plus grave et ~7 dB moins forte. Anciennes sauvegardes compatibles (aucun champ nouveau à sauvegarder).
+- Preuves : `tests/test_v142.gd` (chute, durée de chute, emmuré, rayon et objets sous la coupe, menu Pièces),
+  tous les tests GUT verts, gdlint propre ; captures du menu Pièces et du curseur d'étage.
+- Choix faits sans Ashura :
+  - pas de dégâts de chute (non demandé) ; vitesse de chute 8 blocs/s ;
+  - à l'atterrissage, la tâche en cours est relâchée et reprise plus tard ;
+  - les tentes et le feu de camp ne sont pas proposés dans les pièces (dehors).
+- Non testé : sur téléphone.
+
 ## v1.4.1 (demandes d'Ashura)
 - Fait : voir CHANGELOG 1.4.1.
 - Preuves : tests GUT verts (nouveau `tests/test_v141.gd` : économie IA, améliorations, campagne, sauvegarde),

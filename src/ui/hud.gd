@@ -187,7 +187,7 @@ func _setup_build(tool: BuildTool, view: WorldView) -> void:
 	tools.setup(self, _game.camera, view, tool)
 	var panel := BuildPanel.new()
 	panel.setup(tool, _game.board)
-	panel.position = Vector2(80, 300)
+	panel.position = Vector2(80, 240)
 	panel.visible = false
 	root.add_child(panel)
 	build_panel = panel

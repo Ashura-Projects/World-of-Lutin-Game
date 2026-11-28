@@ -109,6 +109,9 @@
 - **Objets** placés sur les blocs : lit, foyer, table, coffre, étagère, établis, porte, fenêtre, torche, échelle.
 - Un volume **fermé** (murs + toit) = une **pièce**, typée selon ses objets (`data/rooms.json`) : maison, dortoir, atelier, cuisine, réserve.
 - Une pièce chauffée et meublée donne du moral et protège du froid.
+- **Construire › Pièces** (1.4.2) : un bouton par sorte de pièce ; il déroule ce qu'il faut pour qu'elle soit reconnue et les objets qui conviennent (plus les portes). Le menu Meubles reste complet.
+- **Gravité** (1.4.2) : un lutin dont le sol disparaît tombe jusqu'au premier sol (`population.json` › movement.fall_speed) ; emmuré par un bloc, il remonte dessus.
+- **Curseur d'étage** : ce qui est au-dessus de la coupe (lutins, objets, portes, animaux, plantes) est caché et ne se sélectionne plus ; on touche ce qui est dessous (sous-sols, étages).
 
 ## 6. Agriculture
 - **Validé : champs posés case par case**, comme une construction (case de champ sur terre ou herbe) : forme libre.

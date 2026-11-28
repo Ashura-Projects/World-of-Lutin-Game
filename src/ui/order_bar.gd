@@ -134,7 +134,9 @@ func on_tap(screen: Vector2) -> bool:
 		return true
 	var ok := false
 	var what := ""
-	var r := VoxelRaycast.cast(game.world, cam.project_ray_origin(screen), cam.project_ray_normal(screen))
+	var r := VoxelRaycast.cast(
+		game.world, cam.project_ray_origin(screen), cam.project_ray_normal(screen), 400.0, WorldView.cut_y
+	)
 	match mode:
 		"auto":
 			var t := _target_at(cam, screen)

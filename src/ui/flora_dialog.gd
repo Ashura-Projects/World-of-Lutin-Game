@@ -14,7 +14,7 @@ static func pick(game: Node, screen: Vector2) -> Dictionary:
 	for e: Array in [[f.trees, "tree", 1.6], [f.bushes, "bush", 0.45], [f.herbs, "herb", 0.25]]:
 		for p: Vector3i in e[0]:
 			var w := Vector3(p) + Vector3(0.5, float(e[2]), 0.5)
-			if w.distance_to(near) > 60.0 or cam.is_position_behind(w):
+			if w.distance_to(near) > 60.0 or cam.is_position_behind(w) or not WorldView.shown(p.y):
 				continue
 			var d := cam.unproject_position(w).distance_to(screen)
 			if d < bd:

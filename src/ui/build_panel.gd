@@ -10,6 +10,7 @@ const CATEGORIES := [
 	["blocks", "Blocs"],
 	["ground", "Sols et routes"],
 	["furniture", "Meubles"],
+	["rooms", "Pièces"],
 	["decor", "Décoration"],
 	["light", "Lumières"],
 	["leisure", "Loisirs"],
@@ -114,7 +115,7 @@ func setup(t: BuildTool, b: TaskBoard) -> void:
 	tabs.add_child(close)
 	# 2) choix de la catégorie
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(1210, 130)
+	scroll.custom_minimum_size = Vector2(1210, 190)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
 	_choices = HFlowContainer.new()
@@ -241,6 +242,8 @@ func show_category(cat: String) -> void:
 			for b: Dictionary in DataRegistry.get_table("blocks").get("blocks", []):
 				if WINDOW_FRAMES.has(b["id"]):
 					_add_block_choice(b)
+		"rooms":
+			RoomsMenu.fill(self, _choices)
 		"defense", "stable":
 			var list: Array = DEFENSE if cat == "defense" else STABLE
 			for b: Dictionary in DataRegistry.get_table("blocks").get("blocks", []):
@@ -248,12 +251,12 @@ func show_category(cat: String) -> void:
 					_add_block_choice(b)
 			for b: Dictionary in DataRegistry.get_table("buildings").get("buildings", []):
 				if list.has(b["id"]):
-					_add_object_choice(b)
+					add_object_choice(b)
 		_:
 			for b: Dictionary in DataRegistry.get_table("buildings").get("buildings", []):
 				if b.get("zone", false) or _building_category(b) != cat:
 					continue
-				_add_object_choice(b)
+				add_object_choice(b)
 	_refresh_locks()
 
 
@@ -298,7 +301,7 @@ func _add_block_choice(b: Dictionary) -> void:
 	_choice_buttons[btn] = b["id"]
 
 
-func _add_object_choice(b: Dictionary) -> void:
+func add_object_choice(b: Dictionary, parent: Container = null) -> void:
 	if b.get("hidden", false):
 		return  # anciens bâtiments entiers (chapelle, église, caserne, cimetière) : remplacés par des pièces
 	var btn := Button.new()
@@ -309,8 +312,14 @@ func _add_object_choice(b: Dictionary) -> void:
 	btn.custom_minimum_size = Vector2(230, 66)
 	btn.add_theme_font_size_override("font_size", 15)
 	btn.pressed.connect(_choose_object.bind(str(b["id"]), str(b["name"])))
-	_choices.add_child(btn)
+	(parent if parent != null else _choices).add_child(btn)
 	_choice_buttons[btn] = b["id"]
+
+
+## Raccourci des pièces religieuses : Fenêtres › Vitrail.
+func open_stained_glass() -> void:
+	window_type = ShapeMesh.Shape.WINDOW_STAINED
+	show_category("windows")
 
 
 func _choose_block(n: int, label: String, surface: bool) -> void:

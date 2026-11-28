@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 1.4.2 — Gravité, sous-sols et menu Pièces (2026-11-28)
+- **Gravité** : un lutin tombe quand on creuse ou enlève le sol sous ses pieds (jusqu'au premier sol, ou dans
+  l'eau) ; s'il est emmuré par un bloc posé, il remonte dessus. Il n'est plus bloqué.
+- **Sous-sols et étages** : avec le curseur d'étage, on sélectionne les lutins, objets, portes, animaux et plantes
+  sous la coupe ; tout ce qui est au-dessus est caché (plus de clic qui bute sur le sol du dessus). Les ordres,
+  zones, récolte, terrain et choix d'endroit visent aussi sous la coupe.
+- **Construire › Pièces** : un bouton par pièce (salle du trône, chambre, cuisine, chapelle…) ; il déroule ce qu'il
+  faut pour qu'elle soit reconnue et les meubles qui conviennent, plus les portes. Le menu Meubles reste complet.
+- **Cloche de mobilisation** plus grave et plus douce (~7 dB de moins).
+- Anciennes sauvegardes compatibles.
+
 ## 1.4.1 — Campagne, cinématiques dessinées, villages IA vivants (2026-11-27)
 - **Cinématique d'ouverture dessinée** (Remotion) : le logo d'Ashura se dessine au pinceau puis le papier noir
   brûle (bords incandescents, braises) ; les lutins arrivent dans la vallée, les clans s'unissent et bâtissent,

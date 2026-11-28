@@ -17,10 +17,9 @@ rng = np.random.default_rng(1234)
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "assets/audio")
 
 
-def save(name: str, x: np.ndarray, stereo: bool = False, q: int = 3) -> None:
+def save(name: str, x: np.ndarray, stereo: bool = False, q: int = 3, peak: float = 0.89) -> None:
     x = np.asarray(x, dtype=np.float64)
-    peak = np.max(np.abs(x)) or 1.0
-    x = x / peak * 0.89
+    x = x / (np.max(np.abs(x)) or 1.0) * peak
     path = OUT / name
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".wav")
@@ -32,6 +31,22 @@ def save(name: str, x: np.ndarray, stereo: bool = False, q: int = 3) -> None:
         w.writeframes(data.tobytes())
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-c:a", "libvorbis", "-q:a", str(q), str(path)], check=True)
     tmp.unlink()
+
+
+def cloche() -> np.ndarray:
+    """Cloche de beffroi grave : 3 coups lents, partiels de cloche (hum, fondamentale, tierce mineure, quinte,
+    octave), attaque adoucie, aigus atténués par décroissance rapide."""
+    f0 = 196.0
+    n = int(1.6 * SR)
+    t = np.arange(n) / SR
+    parts = ((0.5, 0.55, 2.2), (1.0, 1.0, 1.5), (1.19, 0.35, 0.9), (1.5, 0.22, 0.7), (2.0, 0.18, 0.45), (2.66, 0.06, 0.25))
+    strike = sum(a * np.sin(2 * np.pi * f0 * k * t) * np.exp(-t / d) for k, a, d in parts)
+    strike *= np.minimum(1.0, t / 0.012)
+    out = np.zeros(int(4.2 * SR))
+    for i, at in enumerate((0.0, 1.3, 2.6)):
+        s0 = int(at * SR)
+        out[s0:s0 + n] += strike * (1.0 if i < 2 else 0.85)
+    return out
 
 
 def env(n, a=0.005, r=0.3):
@@ -186,8 +201,7 @@ def sfx():
     n = int(1.0 * SR)
     growl = lowpass(rng.uniform(-1, 1, n), 0.05) * (0.5 + 0.5 * np.sin(2 * np.pi * 30 * np.arange(n) / SR)) * env(n, 0.1, 0.6)
     save("sfx/ours.ogg", growl)
-    bell = sum(np.sin(2 * np.pi * f * np.arange(int(3 * SR)) / SR) * a for f, a in ((520, 1), (1310, 0.5), (2080, 0.3), (780, 0.4)))
-    save("sfx/cloche.ogg", bell * env(int(3 * SR), 0.002, 0.9))
+    save("sfx/cloche.ogg", cloche(), peak=0.42)  # 1.4.2 : grave et douce (avant : trop forte et aiguë)
     save("sfx/clic.ogg", thud(1800, 0.06, 0.2))
     save("sfx/pose.ogg", thud(220, 0.18, 0.4))
     fan = np.concatenate([pluck(note_freq(s + 12), 0.35, 0.6) for s in (0, 4, 7, 12)])
