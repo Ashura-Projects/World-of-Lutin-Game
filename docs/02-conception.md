@@ -259,6 +259,9 @@
   coupe, couches, avancement du chantier). Pontons = bloc `pontoon` (demi-dalle haute, posé à la surface).
 - **Pirates** (`Pirates`, naval.json › pirates) et **ports** (`Ports`, naval.json › ports) : ports marchands
   sur les côtes (vendre / acheter), capitainerie du joueur (navires marchands qui ouvrent le commerce).
+- **Barques** (`Rowboats`, naval.json › rowboat) : navires « boat » de 4 places ; 1 + longueur/10 par navire,
+  mises à l'eau, hissées en rejoignant le navire ; **bancs de poissons** (`FishSchools`, naval.json › fish :
+  saumon côtier, morue et hareng au large), pêche depuis la rive (tâche « fish ») ou en barque ; 6 plats.
 - **Cartes** (world.json › layouts, `WorldGenerator.layout`) : vallée, archipel, deux continents, grand fleuve.
 - **Animaux** : buffle sauvage, dinde (animals.json, `WildModels`).
 

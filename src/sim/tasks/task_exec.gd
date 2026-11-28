@@ -180,7 +180,13 @@ func _complete(l: Lutin, t: Dictionary) -> void:
 		"terra":
 			Terraform.apply(board, str(t.get("tool", "")), cell)
 		"fish":
-			board.ground.drop(l.cell, DataRegistry.get_table("flora").get("fishing", {}).get("drop", {"fish": 1}))
+			var drop: Dictionary = DataRegistry.get_table("flora").get("fishing", {}).get("drop", {"fish": 1})
+			if Ships.active != null:  # 1.5 : un banc tout proche donne son espèce (saumon, morue, hareng)
+				var r := float(FishSchools.cfg().get("shore_radius", 6))
+				var kind := Ships.active.fish.catch_near(Vector2i(cell.x, cell.z), r)
+				if kind != "":
+					drop = {kind: 1}
+			board.ground.drop(l.cell, drop)
 			t["progress"] = 0.0
 			return  # tâche répétée : le pêcheur reste à son poste
 	l.task_id = -1

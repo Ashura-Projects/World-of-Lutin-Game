@@ -125,6 +125,7 @@ func new_game(gen: WorldGenerator, start: Vector3i, lutins: int) -> void:
 	bandits.setup_new(start)
 	if rules.mode != "battle":
 		ports.setup_new(start)
+		ships.fish.setup_new()
 	rivals.setup_new(start, rules.ai_factions)
 	if rules.mode == "campaign":
 		missions.campaign = true
@@ -194,6 +195,7 @@ func daily() -> void:
 	bandits.daily()
 	Leisure.daily(colony)
 	Pirates.daily(ships, GameClock.day())
+	ships.fish.daily()
 	ports.daily(GameClock.day())
 
 

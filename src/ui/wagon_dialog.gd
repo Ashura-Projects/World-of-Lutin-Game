@@ -66,6 +66,14 @@ static func naval(d: ObjectDialog, s: Dictionary) -> void:
 	)
 	d._button(
 		row,
+		"Construire une barque",
+		func() -> void:
+			var r: Variant = Rowboats.build_at(sim.ships, int(s["id"]), sim.rules.free_ships or sim.rules.free_build)
+			d._say(r if r is String else "Une barque est à l'eau (Armée › Flotte)."),
+		260
+	)
+	d._button(
+		row,
 		"Flotte…",
 		func() -> void:
 			d.visible = false

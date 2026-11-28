@@ -22,6 +22,10 @@
   nid-de-pie ; coque et pont automatiques ; cabine du capitaine avec lit et table des cartes) ; coût affiché ; les
   charpentiers de marine le bâtissent sur l'eau. Débug : navire fini à quai. **Flotte** : équipage par postes,
   ordres (aller, attaquer, accoster, ancre), combat au canon, cargaison, commerce dans les ports.
+- **Barques à rames** (4 lutins) : chaque navire en emporte selon sa taille (1 à 4) ; descendre à terre et remonter
+  à bord, se déplacer, pêcher ; on peut aussi en construire au chantier naval.
+- **Pêche** : bancs de **saumons**, **morues** et **harengs** (depuis la rive ou en barque) ; nouveaux plats :
+  saumon grillé, tourte au saumon, morue salée, ragoût de morue, harengs fumés, soupe de poisson.
 - **Pirates** en mer : ils arrivent du large, chassent vos navires et bombardent la côte ; butin d'or.
 - **Ports** marchands sur les côtes (vendre, acheter) ; votre capitainerie attire des navires marchands.
 - **Types de carte** : vallée, **archipel**, **deux grands continents**, **grand fleuve large**.

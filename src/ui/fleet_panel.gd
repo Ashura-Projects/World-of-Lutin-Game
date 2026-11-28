@@ -92,15 +92,22 @@ func refresh() -> void:
 			_buttons([["Débug : finir le navire", func() -> void: _ships().finish_now(ship_id)]])
 		return
 	_label("Ordres", 19, UiStyle.GOLD)
-	_buttons(
-		[
-			["⬇ Aller (touchez l'eau)", _pick.bind("move")],
-			["⚔ Attaquer (touchez un navire)", _pick.bind("attack")],
-			["⚓ Accoster (touchez le quai)", _pick.bind("dock")],
-			["✋ Jeter l'ancre", func() -> void: _say(_ships().order(ship_id, "anchor"))],
-			["⌖ Voir", func() -> void: game.camera.focus(sh["pos"])]
-		]
-	)
+	if Rowboats.is_boat(sh):
+		_boat_orders(sh)
+	else:
+		_buttons(
+			[
+				["⬇ Aller (touchez l'eau)", _pick.bind("move")],
+				["⚔ Attaquer (touchez un navire)", _pick.bind("attack")],
+				["⚓ Accoster (touchez le quai)", _pick.bind("dock")],
+				["✋ Jeter l'ancre", func() -> void: _say(_ships().order(ship_id, "anchor"))],
+				["⌖ Voir", func() -> void: game.camera.focus(sh["pos"])]
+			]
+		)
+		_label("Barques à bord : %d / %d" % [Rowboats.aboard(sh), Rowboats.carried(d)], 17)
+		_buttons(
+			[["Mettre une barque à l'eau", _launch.bind(sh, 0)], ["Descendre 4 marins en barque", _launch.bind(sh, 4)]]
+		)
 	_cargo(sh)
 	_crew(sh)
 
@@ -190,9 +197,41 @@ func _pick_lutin(row: HBoxContainer, sh: Dictionary, post: String, current: int)
 	row.add_child(o)
 
 
+## Barque : aller, accoster, rejoindre son navire, pêcher sur un banc, prendre l'équipage resté à terre.
+func _boat_orders(b: Dictionary) -> void:
+	var items := [
+		["⬇ Aller (touchez l'eau)", _pick.bind("move")],
+		["⚓ Accoster (touchez la rive)", _pick.bind("dock")],
+		["🐟 Pêcher (touchez un banc)", _pick.bind("fish")],
+		["⛵ Rejoindre un navire (touchez-le)", _pick.bind("join")],
+		["⌖ Voir", func() -> void: game.camera.focus(b["pos"])]
+	]
+	if int(b.get("parent", -1)) >= 0:
+		items.append(
+			[
+				"Prendre l'équipage resté à terre",
+				func() -> void: _say("%d marins montent dans la barque." % Rowboats.take_shore_crew(_ships(), b))
+			]
+		)
+	_buttons(items)
+	_label("4 places : rameurs, passagers ou pêcheurs (les pêcheurs pêchent deux fois plus vite).", 15, UiStyle.TXT_D)
+
+
+func _launch(sh: Dictionary, crew: int) -> void:
+	var r: Variant = Rowboats.launch(_ships(), sh, crew)
+	if r is String:
+		_say(r)
+	else:
+		open(int(r))
+
+
 func _pick(kind: String) -> void:
 	var prompts := {
-		"move": "Touchez l'eau où aller", "attack": "Touchez le navire à attaquer", "dock": "Touchez le quai"
+		"move": "Touchez l'eau où aller",
+		"attack": "Touchez le navire à attaquer",
+		"dock": "Touchez le quai",
+		"fish": "Touchez le banc de poissons",
+		"join": "Touchez le navire à rejoindre"
 	}
 	visible = false
 	var sid := ship_id
@@ -205,6 +244,12 @@ func _pick(kind: String) -> void:
 				var t := _ships().nearest(c, 6.0, "")
 				if t.is_empty() or t["owner"] == "player":
 					EventBus.alert.emit("alerte", "Pas de navire ennemi ici.")
+					return
+				target = int(t["id"])
+			elif kind == "join":
+				var t := _ships().nearest(c, 10.0, "player")
+				if t.is_empty() or Rowboats.is_boat(t):
+					EventBus.alert.emit("alerte", "Pas de navire ici.")
 					return
 				target = int(t["id"])
 			var msg := _ships().order(sid, kind, col, target)

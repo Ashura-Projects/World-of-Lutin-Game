@@ -48,6 +48,8 @@ static func from_preset(id: String) -> Dictionary:
 
 ## Largeur selon la longueur (proportions d'un vrai navire).
 static func width(d: Dictionary) -> int:
+	if d.get("boat", false):
+		return 2
 	return clampi(roundi(int(d["length"]) * 0.28) + 1, 3, 9)
 
 
@@ -117,6 +119,8 @@ static func clamp_all(d: Dictionary) -> Dictionary:
 	for k: String in def:
 		if not d.has(k):
 			d[k] = def[k]
+	if d.get("boat", false):
+		return d  # barque à rames : plan fixe (Rowboats)
 	for k: String in ["length", "height", "masts", "cannons", "hatches", "rooms", "hammocks", "chests"]:
 		d[k] = clampi(int(d[k]), min_of(k), max_of(d, k))
 	d["cannons"] = int(d["cannons"]) / 2 * 2  # par paires (un de chaque bord)
@@ -134,6 +138,8 @@ static func min_crew(d: Dictionary) -> int:
 
 ## Postes de l'équipage : [poste, nombre] (le capitaine en premier).
 static func posts(d: Dictionary) -> Array:
+	if d.get("boat", false):
+		return [["rower", int(cfg().get("rowboat", {}).get("seats", 4))]]
 	var c: Dictionary = cfg().get("crew", {})
 	var out := [["captain", 1], ["helmsman", 1]]
 	if d.get("crows_nest", false):
@@ -149,6 +155,8 @@ static func posts(d: Dictionary) -> Array:
 ## Problèmes du plan (vide = valide).
 static func problems(d: Dictionary) -> Array[String]:
 	var out: Array[String] = []
+	if d.get("boat", false):
+		return out
 	if int(d["hammocks"]) < min_crew(d) - 1:
 		out.append("Il manque des hamacs : %d marins au moins pour ce navire." % (min_crew(d) - 1))
 	if d.get("crows_nest", false) and int(d["masts"]) < 1:
@@ -158,6 +166,8 @@ static func problems(d: Dictionary) -> Array[String]:
 
 ## Nom de la classe selon la taille, les ponts et les canons.
 static func class_name_of(d: Dictionary) -> String:
+	if d.get("boat", false):
+		return "Barque à rames"
 	var length := int(d["length"])
 	var guns := int(d["cannons"])
 	if d.get("role", "war") == "trade":
@@ -239,6 +249,8 @@ static func cargo_capacity(d: Dictionary) -> int:
 
 ## Hauteur du pont au-dessus de l'eau.
 static func deck_y(d: Dictionary) -> float:
+	if d.get("boat", false):
+		return 0.25
 	return 0.35 + 0.5 * int(d["height"])
 
 
@@ -274,6 +286,8 @@ static func half_width_at(d: Dictionary, z: float) -> float:
 static func post_offset(d: Dictionary, post: String, k: int) -> Vector3:
 	var length := float(d["length"])
 	var dy := deck_y(d)
+	if post == "rower":  # barque : deux bancs de deux
+		return Vector3(0.35 if k % 2 == 0 else -0.35, dy, -0.6 + 1.0 * float(k / 2))
 	match post:
 		"captain":
 			return Vector3(0.0, dy, 0.32 * length)

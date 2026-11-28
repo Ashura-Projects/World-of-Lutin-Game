@@ -813,6 +813,69 @@
       "name": "Toile à voile",
       "category": "processed",
       "stack": 20
+    },
+    {
+      "id": "salmon",
+      "name": "Saumon",
+      "category": "food",
+      "stack": 30,
+      "nutrition": 18
+    },
+    {
+      "id": "cod",
+      "name": "Morue",
+      "category": "food",
+      "stack": 30,
+      "nutrition": 18
+    },
+    {
+      "id": "herring",
+      "name": "Hareng",
+      "category": "food",
+      "stack": 30,
+      "nutrition": 12
+    },
+    {
+      "id": "grilled_salmon",
+      "name": "Saumon grillé",
+      "category": "food",
+      "stack": 30,
+      "nutrition": 32
+    },
+    {
+      "id": "salmon_pie",
+      "name": "Tourte au saumon",
+      "category": "food",
+      "stack": 30,
+      "nutrition": 45
+    },
+    {
+      "id": "salted_cod",
+      "name": "Morue salée",
+      "category": "food",
+      "stack": 30,
+      "nutrition": 30
+    },
+    {
+      "id": "cod_stew",
+      "name": "Ragoût de morue",
+      "category": "food",
+      "stack": 30,
+      "nutrition": 48
+    },
+    {
+      "id": "smoked_herring",
+      "name": "Harengs fumés",
+      "category": "food",
+      "stack": 30,
+      "nutrition": 26
+    },
+    {
+      "id": "fish_soup",
+      "name": "Soupe de poisson",
+      "category": "food",
+      "stack": 30,
+      "nutrition": 42
     }
   ],
   "piles": {

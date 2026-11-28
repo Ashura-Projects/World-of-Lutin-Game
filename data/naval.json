@@ -203,7 +203,8 @@
       "lookout": "Vigie",
       "gunner": "Canonnier",
       "sailor": "Matelot",
-      "cook": "Cuisinier de bord"
+      "cook": "Cuisinier de bord",
+      "rower": "Rameur / passager"
     },
     "sailors_per_mast": 2,
     "cannons_per_gunner": 2
@@ -252,5 +253,56 @@
   },
   "blocks": {
     "pontoon": "pontoon"
+  },
+  "rowboat": {
+    "_doc": "1.5 — barque à rames : 4 lutins au plus, pour monter à bord et descendre des navires, se déplacer et pêcher. Un navire en emporte 1 + 1 tous les boats_per_length blocs.",
+    "seats": 4,
+    "speed": 1.8,
+    "cost": {
+      "plank": 10,
+      "beam": 2,
+      "rope": 1
+    },
+    "boats_per_length": 10,
+    "join_radius": 3,
+    "fish_radius": 4
+  },
+  "fish": {
+    "_doc": "1.5 — bancs de poissons : saumons près des rives et dans les fleuves, morues et harengs au large. stock : poissons du banc ; regen : par jour ; catch_every_s : un poisson toutes les N secondes par pêcheur (en barque) ; shore_radius : un pêcheur sur la rive pêche le banc tout proche.",
+    "kinds": {
+      "salmon": {
+        "name": "Saumon",
+        "where": "coast",
+        "stock": [
+          15,
+          30
+        ],
+        "color": "e88a70"
+      },
+      "cod": {
+        "name": "Morue",
+        "where": "open",
+        "stock": [
+          20,
+          40
+        ],
+        "color": "8a9a7a"
+      },
+      "herring": {
+        "name": "Hareng",
+        "where": "open",
+        "stock": [
+          40,
+          80
+        ],
+        "color": "c8d4dc"
+      }
+    },
+    "per_10000_water": 6,
+    "max": 40,
+    "regen_per_day": 3,
+    "catch_every_s": 6,
+    "shore_radius": 6,
+    "skill_xp": 4
   }
 }

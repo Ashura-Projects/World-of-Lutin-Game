@@ -30,7 +30,7 @@ static func count(sh: Dictionary, post: String) -> int:
 
 ## Marins possibles : un hamac chacun, plus le capitaine.
 static func capacity(sh: Dictionary) -> int:
-	return int(sh["design"]["hammocks"]) + 1
+	return int(sh["design"]["hammocks"]) + 1  # barque : 3 + 1 = 4 places
 
 
 ## Donne un poste à un lutin (ou l'enlève avec post = ""). Renvoie un message d'erreur ou "".
@@ -87,7 +87,7 @@ static func can_sail(ships: Ships, sh: Dictionary) -> bool:
 	if sh["owner"] != "player":
 		return true
 	for l in aboard(ships, sh):
-		if sh["crew"][l.id] in ["captain", "helmsman"]:
+		if sh["crew"][l.id] in ["captain", "helmsman", "rower"]:
 			return true
 	return false
 
@@ -96,6 +96,8 @@ static func can_sail(ships: Ships, sh: Dictionary) -> bool:
 static func crew_factor(ships: Ships, sh: Dictionary) -> float:
 	if sh["owner"] != "player":
 		return 1.0
+	if Rowboats.is_boat(sh):
+		return 1.0 if not aboard(ships, sh).is_empty() else 0.0  # il faut au moins un rameur
 	var need := slots(sh, "sailor")
 	if need <= 0:
 		return 1.0
@@ -122,9 +124,13 @@ static func tick_second(ships: Ships, sh: Dictionary) -> void:
 		if l.ship_id == int(sh["id"]):
 			_eat(sh, l)
 			continue
+		if l.ship_id >= 0:
+			continue  # déjà dans une barque ou un autre navire
 		if not sh.get("docked", false) or l.jailed.y >= 0 or not l.can_work():
 			continue
-		if Vector2(l.pos.x - p.x, l.pos.z - p.z).length() <= r + float(ShipDesign.width(sh["design"])) * 0.5:
+		var shore := shore_near(ships, sh)
+		var close := Vector2(l.pos.x - p.x, l.pos.z - p.z).length() <= r + float(ShipDesign.width(sh["design"])) * 0.5
+		if close or (shore.y >= 0 and Vector3(l.cell).distance_to(Vector3(shore)) <= 1.5):  # au quai : il monte
 			l.ship_id = int(sh["id"])
 			l.order = {}
 			l.path = []
@@ -133,7 +139,6 @@ static func tick_second(ships: Ships, sh: Dictionary) -> void:
 			col.task_board.call("release", l)
 			l.state = Lutin.State.IDLE
 			continue
-		var shore := shore_near(ships, sh)
 		if shore.y >= 0 and l.order.get("cell", Vector3i(-9, -9, -9)) != shore:
 			LutinOrders.give(col, col.task_board, l, "move", shore, {"hold_s": 60.0})
 
@@ -153,7 +158,7 @@ static func crew_tick(ships: Ships, l: Lutin) -> void:
 			k += 1
 	var off := ShipDesign.post_offset(sh["design"], post, k)
 	var night := GameClock.is_night()
-	if night and post not in ["helmsman", "lookout"]:
+	if night and post not in ["helmsman", "lookout", "rower"]:
 		off.y = ShipDesign.deck_y(sh["design"]) - 0.9  # dans la cale, au hamac
 		l.state = Lutin.State.SLEEP
 	elif l.state == Lutin.State.SLEEP:
@@ -194,6 +199,8 @@ static func shore_near(ships: Ships, sh: Dictionary) -> Vector3i:
 static func disembark(ships: Ships, sh: Dictionary, l: Lutin) -> void:
 	var shore := shore_near(ships, sh)
 	l.ship_id = -1
+	if Rowboats.is_boat(sh):
+		sh["crew"].erase(l.id)  # descendu de la barque : sa place se libère
 	l.state = Lutin.State.IDLE
 	l.place_at(shore if shore.y >= 0 else ships.sim.colony.stock.pos)
 

@@ -1550,6 +1550,93 @@
       "work": 10,
       "ship_work": true,
       "hidden": true
+    },
+    {
+      "id": "grill_salmon",
+      "name": "Saumon grillé",
+      "station": "hearth",
+      "job": "cook",
+      "in": {
+        "salmon": 2,
+        "log": 1
+      },
+      "out": {
+        "grilled_salmon": 2
+      },
+      "work": 10
+    },
+    {
+      "id": "bake_salmon_pie",
+      "name": "Tourte au saumon",
+      "station": "oven",
+      "job": "baker",
+      "in": {
+        "salmon": 2,
+        "flour": 1,
+        "butter": 1
+      },
+      "out": {
+        "salmon_pie": 3
+      },
+      "work": 25
+    },
+    {
+      "id": "salt_cod",
+      "name": "Morue salée",
+      "station": "hearth",
+      "job": "cook",
+      "in": {
+        "cod": 3,
+        "salt": 1
+      },
+      "out": {
+        "salted_cod": 3
+      },
+      "work": 15
+    },
+    {
+      "id": "cook_cod_stew",
+      "name": "Ragoût de morue",
+      "station": "hearth",
+      "job": "cook",
+      "in": {
+        "cod": 2,
+        "potato": 1,
+        "onion": 1
+      },
+      "out": {
+        "cod_stew": 3
+      },
+      "work": 20
+    },
+    {
+      "id": "smoke_herring",
+      "name": "Harengs fumés",
+      "station": "hearth",
+      "job": "cook",
+      "in": {
+        "herring": 4,
+        "log": 2
+      },
+      "out": {
+        "smoked_herring": 4
+      },
+      "work": 25
+    },
+    {
+      "id": "cook_fish_soup",
+      "name": "Soupe de poisson",
+      "station": "hearth",
+      "job": "cook",
+      "in": {
+        "cod": 1,
+        "herring": 2,
+        "onion": 1
+      },
+      "out": {
+        "fish_soup": 3
+      },
+      "work": 18
     }
   ]
 }

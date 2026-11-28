@@ -15,6 +15,7 @@ var sim: GameSim
 var ships: Dictionary = {}  # id -> navire
 var next_id: int = 1
 var nav: WaterNav
+var fish: FishSchools  # bancs de poissons
 var pirate_next_day: int = 0  # prochain navire pirate possible (Pirates.daily)
 var shots: Array = []  # boulets en vol : {"from", "to", "t", "dur", "target", "dmg", "owner"}
 var _searches: Dictionary = {}  # id navire -> WaterNav.Search (non sauvegardé)
@@ -23,6 +24,7 @@ var _searches: Dictionary = {}  # id navire -> WaterNav.Search (non sauvegardé)
 func _init(s: GameSim) -> void:
 	sim = s
 	nav = WaterNav.new(s.world)
+	fish = FishSchools.new(self)
 	active = self
 
 
@@ -89,7 +91,9 @@ func add_ship(d: Dictionary, col: Vector2i, owner: String) -> int:
 		"path": [],
 		"path_i": 0,
 		"reload": 0.0,
-		"docked": true
+		"docked": true,
+		"parent": -1,
+		"boats": Rowboats.carried(d)
 	}
 	ships[id] = sh
 	ship_added.emit(id)
@@ -167,6 +171,20 @@ func order(id: int, kind: String, col: Vector2i = Vector2i(-1, -1), target: int 
 				return "Pas d'eau assez large par là."
 			sh["order"]["to"] = dest
 			_route(sh, dest)
+		"join":
+			var ship: Dictionary = ships.get(target, {})
+			if ship.is_empty():
+				sh["order"] = {"kind": "anchor"}
+				return "Pas de navire à rejoindre."
+			_route(sh, col_of(ship))
+		"fish":
+			var school := fish.near(col, 30.0)
+			if school.is_empty():
+				sh["order"] = {"kind": "anchor"}
+				return "Pas de banc de poissons par là."
+			var spot := nav.nearest_water(school["col"], 4, 0)
+			sh["order"]["to"] = spot
+			_route(sh, spot)
 		"attack":
 			var t: Dictionary = ships.get(target, {})
 			if t.is_empty():
@@ -181,13 +199,16 @@ func order(id: int, kind: String, col: Vector2i = Vector2i(-1, -1), target: int 
 
 
 func _route(sh: Dictionary, dest: Vector2i) -> void:
-	_searches[sh["id"]] = WaterNav.Search.new(nav, col_of(sh), dest, 1, 6000)
+	var m := 0 if Rowboats.is_boat(sh) else 1  # une barque passe partout où il y a de l'eau
+	_searches[sh["id"]] = WaterNav.Search.new(nav, col_of(sh), dest, m, 6000)
 
 
 ## Vitesse en blocs par seconde : mâts, taille, équipage à bord.
 func speed_of(sh: Dictionary) -> float:
 	var s: Dictionary = cfg().get("sailing", {})
 	var d: Dictionary = sh["design"]
+	if d.get("boat", false):
+		return float(Rowboats.cfg().get("speed", 1.8)) * ShipCrew.crew_factor(self, sh)
 	var v := float(s.get("base_speed", 1.6)) + float(s.get("per_mast", 0.35)) * int(d["masts"])
 	v -= float(s.get("size_drag", 0.02)) * int(d["length"])
 	return maxf(0.4, v) * ShipCrew.crew_factor(self, sh)
@@ -269,7 +290,10 @@ func tick_second() -> void:
 		if sh["state"] == "building":
 			_build_tick(sh)
 		elif sh["state"] == "afloat":
-			ShipCombat.tick_second(self, sh)
+			if Rowboats.is_boat(sh):
+				Rowboats.tick_second(self, sh)
+			else:
+				ShipCombat.tick_second(self, sh)
 			ShipCrew.tick_second(self, sh)
 
 
@@ -354,7 +378,7 @@ func to_dict() -> Dictionary:
 			o["to"] = [o["to"].x, o["to"].y]
 		e["order"] = o
 		out.append(e)
-	return {"ships": out, "next_id": next_id, "pirate_next_day": pirate_next_day}
+	return {"ships": out, "next_id": next_id, "pirate_next_day": pirate_next_day, "fish": fish.to_dict()}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -380,13 +404,15 @@ func from_dict(d: Dictionary) -> void:
 		var o: Dictionary = e.get("order", {"kind": "anchor"})
 		if o.has("to"):
 			o["to"] = Vector2i(int(o["to"][0]), int(o["to"][1]))
-		if o.get("kind", "") in ["move", "dock", "attack"]:
+		if o.get("kind", "") in ["move", "dock", "attack", "fish"]:
 			o = {"kind": "anchor"}  # la route sera redemandée
 		sh["order"] = o
-		for k: String in ["shipyard", "npc_crew"]:
-			sh[k] = int(e.get(k, -1 if k == "shipyard" else 0))
+		for k: String in ["shipyard", "npc_crew", "parent"]:
+			sh[k] = int(e.get(k, 0 if k == "npc_crew" else -1))
+		sh["boats"] = int(e.get("boats", Rowboats.carried(sh["design"])))
 		ships[sh["id"]] = sh
 		ship_added.emit(sh["id"])
 	next_id = int(d.get("next_id", ships.size() + 1))
 	pirate_next_day = int(d.get("pirate_next_day", 0))
+	fish.from_dict(d.get("fish", {}))
 	active = self
