@@ -120,6 +120,29 @@ Settings, GameSetup), GUT 9.7.1 headless, export Android arm64 (`com.ashura.worl
     (com.ashura.worldoflutin) pour garder les sauvegardes et installer par-dessus.
 - Non testé : sur téléphone.
 
+## v1.5.0 (demandes d'Ashura)
+- Fait : voir CHANGELOG 1.5.0 (fluidité, Monter le camp, épées et armures, canon, chariot, navires avec concepteur,
+  équipage et combat, barques à rames, pêche et bancs de poissons, pirates, ports, cartes archipel / continents /
+  grand fleuve, buffles et dindes, objets gris finalisés).
+- Preuves : 236 tests GUT verts (nouveaux : test_v15_perf, test_v15_camp, test_v15_arms, test_v15_ships,
+  test_v15_boats, test_v15_world) ; tous les scripts compilent (tools/check_scripts.gd) ; gdformat et gdlint propres ;
+  captures `build/captures/v15_*` (camp, armes, modèles, navires entier / coupe / couches / chantier, mer, concepteur,
+  barques, cartes vues du dessus, animaux) ; outils `tools/bench/bench_full` (tick complet, LAYOUT=archipelago),
+  `tools/bench/audit_models` (0 objet gris), `tools/bench/map_preview`, `tools/capture/model_sheet`.
+- Performance (PC cloud, tick complet) : 30 lutins 6,2 → 1,7 ms ; 100 lutins 6,8 → 3,8 ms (archipel, 3 pirates en
+  mer). Cause principale trouvée : les chemins impossibles (balades vers un endroit inaccessible) prenaient 94 % du
+  calcul. Lutins dessinés en 5 morceaux au lieu d'une trentaine.
+- Choix faits sans Ashura :
+  - nombre de gardes = par équipe (1 à 10), le commandant et les rôles ne montent pas la garde ;
+  - le camp emporte 2 repas par soldat pris à la réserve ; ce qui reste revient à la réserve quand on lève le camp ;
+  - le canon tire 1 boulet + 1 poudre noire, de 6 à 80 blocs ;
+  - les navires sont des objets qui se déplacent sur l'eau (pas des blocs), dessinés à partir de leur plan ;
+  - « Valider » au concepteur donne un navire fini à quai quand le débug « Navires instantanés » (ou Construction
+    libre) est activé ;
+  - barques : 1 + 1 tous les 10 blocs de longueur ; une barque se construit tout de suite au chantier (petite) ;
+  - les pirates n'apparaissent que sur une carte avec de la mer libre, à partir du jour 6.
+- Non testé : sur téléphone (fluidité réelle, tactile du concepteur).
+
 ## v1.4.3 (demandes d'Ashura)
 - Fait : voir CHANGELOG 1.4.3.
 - Preuves : `tests/test_v143.gd` (vitrail, pièces, pont-levis sur l'eau, herse, ordre au bout de la carte,

@@ -245,7 +245,7 @@
   suite (`NavPocket`, cache vidé à chaque bloc), balades sans recherche (`Pathfinder.stroll`) pour lutins et animaux,
   pause de 3 s après un chemin impossible, besoins mis à jour une fois par seconde, gravité seulement si quelque chose
   a changé ; vue : pièces fusionnées (`MeshMerge`, 5 appels de dessin par lutin), détail selon la distance
-  (graphics.json › lod). Mesures : tick à 30 lutins 6,2 → 1,5 ms ; à 100 lutins 6,8 → 3,2 ms (PC cloud).
+  (graphics.json › lod). Mesures : tick à 30 lutins 6,2 → 1,7 ms ; à 100 lutins 6,8 → 3,8 ms (PC cloud, archipel avec pirates).
 - **Monter le camp** (`FieldCamp`, military.json › field_camp) : feu au centre, tentes en cercle, torches
   provisoires, coffre (provisions) ; quartier libre jusqu'au prochain ordre ; 2 équipes de gardes (1 à 10 chacune)
   au bord du camp ; chasseur, cuisinier, médecin avec compétences Chasse, Cuisine, Médecine qui progressent.

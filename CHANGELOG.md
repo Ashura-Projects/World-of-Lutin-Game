@@ -1,8 +1,8 @@
 # Journal des versions
 
 ## 1.5.0 — Camp de campagne, navires, pirates, nouvelles cartes, fluidité (2026-11-28)
-- **Fluidité** : la simulation va 4 fois plus vite avec beaucoup de lutins (à 30 lutins : 6,2 → 1,5 ms par
-  tick ; à 100 lutins : 6,8 → 3,2 ms, mesuré sur PC) : chemins plus rapides, chemins impossibles détectés tout de
+- **Fluidité** : la simulation va 4 fois plus vite avec beaucoup de lutins (à 30 lutins : 6,2 → 1,7 ms par
+  tick ; à 100 lutins : 6,8 → 3,8 ms avec des navires en mer, mesuré sur PC) : chemins plus rapides, chemins impossibles détectés tout de
   suite, balades sans calcul, animaux plus légers. Chaque lutin, orc, cheval et animal est dessiné en 5 morceaux au
   lieu d'une trentaine ; les lutins lointains sont animés moins souvent.
 - **Monter le camp** (⛺ dans la barre d'ordres d'une unité, puis toucher la zone) : l'unité y marche et bâtit
