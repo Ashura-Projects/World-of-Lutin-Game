@@ -148,7 +148,8 @@ func _crew(sh: Dictionary) -> void:
 	_buttons(
 		[
 			["Équipage automatique", func() -> void: _say("%d marins désignés." % ShipCrew.auto_fill(ships, sh))],
-			["Tous débarquent", func() -> void: _do(func() -> void: ShipCrew.disembark_all(ships, sh))]
+			["Tous débarquent", func() -> void: _do(func() -> void: ShipCrew.disembark_all(ships, sh))],
+			["Embarquer l'équipage (à quai)", func() -> void: _do(func() -> void: sh.erase("shore_leave"))]
 		]
 	)
 	for p: Array in ShipDesign.posts(sh["design"]):

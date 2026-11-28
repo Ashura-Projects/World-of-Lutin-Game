@@ -218,7 +218,9 @@
     "dock_radius": 4,
     "board_radius": 3,
     "water_depth_min": 1,
-    "route_nodes_per_tick": 60
+    "route_nodes_per_tick": 60,
+    "route_max_nodes": 6000,
+    "route_fail_wait_s": 20
   },
   "combat": {
     "hp_per_volume": 6,
@@ -231,7 +233,9 @@
       20,
       60
     ],
-    "coast_damage_radius": 2
+    "coast_damage_radius": 2,
+    "shot_speed": 30,
+    "max_balls": 8
   },
   "pirates": {
     "first_day": 6,
@@ -243,14 +247,18 @@
     "crew": 6,
     "spawn_margin": 6,
     "aggro_radius": 45,
-    "bombard_radius": 24
+    "bombard_radius": 24,
+    "bombard_reload_mult": 1.5,
+    "bombard_spread": 6
   },
   "ports": {
     "merchant_every_days": 3,
     "merchant_stay_s": 240,
     "npc_ports": 3,
     "harbor_radius": 10,
-    "price_bonus_sell": 1.1
+    "price_bonus_sell": 1.1,
+    "merchant_crew": 8,
+    "supplies_per_sailor": 6
   },
   "blocks": {
     "pontoon": "pontoon"
@@ -305,5 +313,27 @@
     "catch_every_s": 6,
     "shore_radius": 6,
     "skill_xp": 4
+  },
+  "shipyard": {
+    "_doc": "1.5 — chantier naval : places de travail autour du chantier (décalages x, z) et bonus de vitesse par niveau de charpentier de marine.",
+    "work_spots": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "skill_bonus_per_level": 0.05
   }
 }

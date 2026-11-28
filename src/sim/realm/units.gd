@@ -69,7 +69,11 @@ func _leave(l: Lutin) -> void:
 	if u.has("squads"):
 		u["squads"].erase(l.id)
 	l.unit_id = -1
+	if float(l.order.get("hold_s", 0.0)) >= 1.0e5:
+		l.order = {}  # ordre du camp (rester à sa place) : il reprend sa vie normale
 	if u["members"].is_empty():
+		FieldCamp.leave(self, u)  # dernier parti : le camp est levé, les vivres reviennent
+		UnitCamp.break_camp(self, u)
 		units.erase(u["id"])
 	elif u["captain"] == l.id:
 		u["captain"] = u["members"][0]

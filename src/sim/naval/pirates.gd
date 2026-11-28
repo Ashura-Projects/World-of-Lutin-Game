@@ -66,18 +66,17 @@ static func bombard(ships: Ships, sh: Dictionary) -> void:
 	var dist := Vector2(home.x - p.x, home.z - p.z).length()
 	var r := float(cfg().get("bombard_radius", 24))
 	if dist > r:
-		if (
-			sh["path"].is_empty()
-			and GameClock.tick_index % (GameClock.ticks_per_second() * 10) < GameClock.ticks_per_second()
-		):
+		var idle: bool = sh["path"].is_empty() and not ships._searches.has(int(sh["id"]))
+		if idle and GameClock.tick_index >= int(sh.get("route_wait", 0)):
 			var coast := ships.nav.nearest_water(Vector2i(home.x, home.z), 40, 1)
 			if coast.x >= 0:
 				ships.order(sh["id"], "move", coast)
 		return
 	if float(sh.get("reload", 0.0)) > 0.0:
 		return
-	sh["reload"] = float(ShipCombat.cfg().get("reload_s", 8)) * 1.5
-	var target := home + Vector3i(Rng.randi_range(-6, 6), 0, Rng.randi_range(-6, 6))
+	sh["reload"] = float(ShipCombat.cfg().get("reload_s", 8)) * float(cfg().get("bombard_reload_mult", 1.5))
+	var sp := int(cfg().get("bombard_spread", 6))
+	var target := home + Vector3i(Rng.randi_range(-sp, sp), 0, Rng.randi_range(-sp, sp))
 	target = Pathfinder.snap(ships.sim.world, target)
 	if target.y < 0:
 		return
@@ -86,7 +85,7 @@ static func bombard(ships: Ships, sh: Dictionary) -> void:
 			"from": p + Vector3(0, ShipDesign.deck_y(sh["design"]), 0),
 			"to": Vector3(target),
 			"t": 0.0,
-			"dur": dist / 30.0,
+			"dur": dist / float(ShipCombat.cfg().get("shot_speed", 30)),
 			"target": -1,
 			"dmg": 0.0,
 			"owner": "pirate",

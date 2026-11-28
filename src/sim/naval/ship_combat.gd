@@ -68,8 +68,9 @@ static func fire(ships: Ships, sh: Dictionary, target: Dictionary) -> int:
 				chance += float(cfg().get("skill_per_level", 0.02)) * Soldiering.skill_level(l, "gunnery")
 	var p: Vector3 = sh["pos"]
 	var tp: Vector3 = target["pos"]
-	var dur := Vector2(tp.x - p.x, tp.z - p.z).length() / 30.0
-	for i in mini(n, 8):
+	var dur := Vector2(tp.x - p.x, tp.z - p.z).length() / float(cfg().get("shot_speed", 30))
+	var balls := int(cfg().get("max_balls", 8))  # boulets dessinés par bordée (chacun porte sa part des dégâts)
+	for i in mini(n, balls):
 		var hit := Rng.randf() < chance
 		var miss := Vector3(Rng.randf_range(-3, 3), 0, Rng.randf_range(-3, 3)) if not hit else Vector3.ZERO
 		ships.shots.append(
@@ -79,7 +80,7 @@ static func fire(ships: Ships, sh: Dictionary, target: Dictionary) -> int:
 				"t": -0.08 * i,
 				"dur": dur,
 				"target": int(target["id"]) if hit else -1,
-				"dmg": float(cfg().get("damage", 14)) * maxf(1.0, n / 8.0),
+				"dmg": float(cfg().get("damage", 14)) * maxf(1.0, n / float(balls)),
 				"owner": sh["owner"]
 			}
 		)

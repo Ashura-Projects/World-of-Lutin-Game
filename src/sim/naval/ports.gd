@@ -41,6 +41,7 @@ func setup_new(start: Vector3i) -> void:
 			continue
 		_stamp(land, water)
 		npc.append({"name": NAMES[npc.size() % NAMES.size()], "cell": land, "water": water})
+	sim.world.bulk_version += 1  # quais posés en brut : les caches de navigation sur l'eau sont refaits
 
 
 ## Quai en pontons de la côte vers l'eau, capitainerie et étal du marchand.
@@ -124,7 +125,8 @@ func unload_to_stock(sh: Dictionary) -> String:
 
 
 ## Charger des vivres de la réserve pour le voyage (jusqu'à la place libre).
-func load_supplies(sh: Dictionary, per_sailor: int = 6) -> String:
+func load_supplies(sh: Dictionary) -> String:
+	var per_sailor := int(cfg().get("supplies_per_sailor", 6))
 	var want := maxi(1, sh["crew"].size()) * per_sailor
 	var moved := 0
 	for food: String in sim.colony.stock.items.keys():
@@ -155,7 +157,7 @@ func daily(day: int) -> void:
 	var d := ShipDesign.from_preset("merchant")
 	d["name"] = "Marchand de " + NAMES[Rng.randi_range(0, NAMES.size() - 1)]
 	var id := ships.add_ship(d, spot, "merchant")
-	ships.ships[id]["npc_crew"] = 8
+	ships.ships[id]["npc_crew"] = int(cfg().get("merchant_crew", 8))
 	ships.order(id, "dock", dock)
 	EventBus.alert.emit("commerce", "Un navire marchand fait voile vers votre port.")
 

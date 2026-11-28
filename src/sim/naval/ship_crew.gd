@@ -46,6 +46,8 @@ static func assign(ships: Ships, sh: Dictionary, l: Lutin, post: String) -> Stri
 		return "Plus de hamac libre : ajoutez des hamacs au plan du navire."
 	if count(sh, post) >= slots(sh, post) and sh["crew"].get(l.id, "") != post:
 		return "Tous les postes de %s sont pris." % post_name(post).to_lower()
+	if l.ship_id >= 0 and l.ship_id != int(sh["id"]) and ships.ships.has(l.ship_id):
+		disembark(ships, ships.ships[l.ship_id], l)  # il quitte d'abord le navire où il est
 	for other: Dictionary in ships.ships.values():
 		if other != sh:
 			other["crew"].erase(l.id)
@@ -126,7 +128,7 @@ static func tick_second(ships: Ships, sh: Dictionary) -> void:
 			continue
 		if l.ship_id >= 0:
 			continue  # déjà dans une barque ou un autre navire
-		if not sh.get("docked", false) or l.jailed.y >= 0 or not l.can_work():
+		if not sh.get("docked", false) or sh.get("shore_leave", false) or l.jailed.y >= 0 or not l.can_work():
 			continue
 		var shore := shore_near(ships, sh)
 		var close := Vector2(l.pos.x - p.x, l.pos.z - p.z).length() <= r + float(ShipDesign.width(sh["design"])) * 0.5
@@ -146,8 +148,12 @@ static func tick_second(ships: Ships, sh: Dictionary) -> void:
 ## À bord : le marin suit le navire à son poste ; la nuit, il dort dans son hamac (sauf le timonier et la vigie).
 static func crew_tick(ships: Ships, l: Lutin) -> void:
 	var sh: Dictionary = ships.ships.get(l.ship_id, {})
-	if sh.is_empty():
+	if sh.is_empty():  # navire disparu : le lutin regagne la terre
 		l.ship_id = -1
+		l.state = Lutin.State.IDLE
+		var c := Vector2i(floori(l.pos.x), floori(l.pos.z))
+		var land := Pathfinder.snap(ships.sim.world, Vector3i(c.x, ships.sim.world.surface_y(c.x, c.y), c.y))
+		l.place_at(land if land.y >= 0 and ships.nav.water_y(c) < 0 else ships.sim.colony.stock.pos)
 		return
 	var post: String = sh["crew"].get(l.id, "sailor")
 	var k := 0
@@ -206,6 +212,8 @@ static func disembark(ships: Ships, sh: Dictionary, l: Lutin) -> void:
 
 
 ## Tout l'équipage descend à terre (à quai, ou à la nage si le navire coule).
+## Tout l'équipage descend : il reste à terre (permission) jusqu'à « Embarquer » ou un nouvel ordre.
 static func disembark_all(ships: Ships, sh: Dictionary) -> void:
+	sh["shore_leave"] = true
 	for l in aboard(ships, sh):
 		disembark(ships, sh, l)

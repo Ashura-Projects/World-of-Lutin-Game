@@ -129,7 +129,7 @@ Settings, GameSetup), GUT 9.7.1 headless, export Android arm64 (`com.ashura.worl
   captures `build/captures/v15_*` (camp, armes, modèles, navires entier / coupe / couches / chantier, mer, concepteur,
   barques, cartes vues du dessus, animaux) ; outils `tools/bench/bench_full` (tick complet, LAYOUT=archipelago),
   `tools/bench/audit_models` (0 objet gris), `tools/bench/map_preview`, `tools/capture/model_sheet`.
-- Performance (PC cloud, tick complet) : 30 lutins 6,2 → 1,7 ms ; 100 lutins 6,8 → 3,8 ms (archipel, 3 pirates en
+- Performance (PC cloud, tick complet) : 30 lutins 6,2 → 1,7 à 2 ms ; 100 lutins 6,8 → 3,8 ms (archipel, 3 pirates en
   mer). Cause principale trouvée : les chemins impossibles (balades vers un endroit inaccessible) prenaient 94 % du
   calcul. Lutins dessinés en 5 morceaux au lieu d'une trentaine.
 - Choix faits sans Ashura :
@@ -141,6 +141,12 @@ Settings, GameSetup), GUT 9.7.1 headless, export Android arm64 (`com.ashura.worl
     libre) est activé ;
   - barques : 1 + 1 tous les 10 blocs de longueur ; une barque se construit tout de suite au chantier (petite) ;
   - les pirates n'apparaissent que sur une carte avec de la mer libre, à partir du jour 6.
+- Relecture indépendante (agent) : 11 remarques, corrigées — navires bloqués par une recherche de route sans fin
+  (budget partagé, pause après un échec), marchand bloqué qui empêchait les suivants, routes perdues au chargement,
+  « Tous débarquent » sans effet, lutin coincé sur un ancien navire, cuisinier et soldats qui tremblaient au camp,
+  soldat resté planté au camp après avoir quitté l'unité, quais PNJ ignorés par la navigation, navire bloqué si le
+  chantier est démoli (matériaux rendus), valeurs passées dans data/naval.json, fichiers trop longs découpés.
+  Reste connu : les capitaineries des ports PNJ sont des objets démolissables par le joueur.
 - Non testé : sur téléphone (fluidité réelle, tactile du concepteur).
 
 ## v1.4.3 (demandes d'Ashura)

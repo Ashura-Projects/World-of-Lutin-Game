@@ -105,6 +105,7 @@ static func take_shore_crew(ships: Ships, b: Dictionary) -> int:
 	var parent: Dictionary = ships.ships.get(int(b.get("parent", -1)), {})
 	if parent.is_empty():
 		return 0
+	b.erase("shore_leave")
 	var n := 0
 	for k: int in parent["crew"]:
 		if b["crew"].size() >= ShipCrew.capacity(b):

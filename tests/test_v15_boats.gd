@@ -111,3 +111,43 @@ func test_bancs_et_plats() -> void:
 	var s2 := Ships.new(sim)
 	s2.from_dict(d)
 	assert_eq(s2.fish.schools.size(), sim.ships.fish.schools.size(), "bancs sauvegardés")
+
+
+## Corrections après relecture : débarquer, chantier démoli, route impossible, quitter une unité au camp.
+func test_corrections_relecture() -> void:
+	var id := sim.ships.add_ship(ShipDesign.from_preset("sloop"), Vector2i(43, 48), "player")
+	var sh: Dictionary = sim.ships.ships[id]
+	ShipCrew.auto_fill(sim.ships, sh)
+	_run_s(30)
+	assert_gt(ShipCrew.aboard(sim.ships, sh).size(), 0)
+	ShipCrew.disembark_all(sim.ships, sh)
+	_run_s(5)
+	assert_eq(ShipCrew.aboard(sim.ships, sh).size(), 0, "« Tous débarquent » : ils restent à terre")
+	# chantier démoli : matériaux rendus
+	var yard := sim.structures.add("shipyard", Vector3i(36, 5, 30), true)
+	var d := ShipDesign.from_preset("cog")
+	var c := ShipDesign.cost(d)
+	for k: String in c:
+		sim.colony.stock.add(k, int(c[k]))
+	var before := sim.colony.stock.count("plank")
+	var bid: int = sim.ships.start_build(yard, d)
+	assert_lt(sim.colony.stock.count("plank"), before)
+	sim.structures.remove(yard)
+	_run_s(2)
+	assert_false(sim.ships.ships.has(bid), "navire en chantier abandonné")
+	assert_eq(sim.colony.stock.count("plank"), before, "planches rendues")
+	# marchand sans route vers le port : il repart
+	var mid := sim.ships.add_ship(ShipDesign.from_preset("merchant"), Vector2i(100, 48), "merchant")
+	sim.ships._route(sim.ships.ships[mid], Vector2i(10, 10), true)  # sur la terre : impossible
+	_run_s(10)
+	assert_false(sim.ships.ships.has(mid), "le marchand bloqué repart")
+	# un soldat qui quitte l'unité au camp reprend sa vie
+	var ids := []
+	for l: Lutin in sim.colony.lutins:
+		if l.ship_id < 0:
+			ids.append(l.id)
+	var uid := sim.units.create("Garde", ids[0], ids.slice(1, 3))
+	sim.units.command(uid, "camp", Vector3i(20, 5, 20))
+	var l2 := sim.colony.find_lutin(ids[1])
+	sim.units._leave(l2)
+	assert_true(l2.order.is_empty(), "ordre du camp oublié")

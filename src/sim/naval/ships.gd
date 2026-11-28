@@ -166,6 +166,7 @@ func order(id: int, kind: String, col: Vector2i = Vector2i(-1, -1), target: int 
 	if sh["owner"] == "player" and kind != "anchor" and not ShipCrew.can_sail(self, sh):
 		return "Il faut au moins un capitaine ou un timonier à bord (Équipage)."
 	sh["order"] = {"kind": kind, "target": target}
+	sh.erase("shore_leave")
 	sh["path"] = []
 	sh["path_i"] = 0
 	sh["docked"] = false
@@ -177,13 +178,13 @@ func order(id: int, kind: String, col: Vector2i = Vector2i(-1, -1), target: int 
 				sh["order"] = {"kind": "anchor"}
 				return "Pas d'eau assez large par là."
 			sh["order"]["to"] = dest
-			_route(sh, dest)
+			_route(sh, dest, true)
 		"join":
 			var ship: Dictionary = ships.get(target, {})
 			if ship.is_empty():
 				sh["order"] = {"kind": "anchor"}
 				return "Pas de navire à rejoindre."
-			_route(sh, col_of(ship))
+			_route(sh, col_of(ship), true)
 		"fish":
 			var school := fish.near(col, 30.0)
 			if school.is_empty():
@@ -191,23 +192,34 @@ func order(id: int, kind: String, col: Vector2i = Vector2i(-1, -1), target: int 
 				return "Pas de banc de poissons par là."
 			var spot := nav.nearest_water(school["col"], 4, 0)
 			sh["order"]["to"] = spot
-			_route(sh, spot)
+			_route(sh, spot, true)
 		"attack":
 			var t: Dictionary = ships.get(target, {})
 			if t.is_empty():
 				sh["order"] = {"kind": "anchor"}
 				return "Pas de navire à attaquer ici."
 			sh["order"]["to"] = col_of(t)
-			_route(sh, col_of(t))
+			_route(sh, col_of(t), true)
 		"anchor":
 			sh["docked"] = true
 	changed.emit()
 	return ""
 
 
-func _route(sh: Dictionary, dest: Vector2i) -> void:
+## Demande une route. Une recherche déjà en cours vers le même but n'est pas relancée ; après un échec, le navire
+## attend un peu avant de réessayer (sinon une cible inaccessible prendrait tout le budget de recherche).
+func _route(sh: Dictionary, dest: Vector2i, force: bool = false) -> void:
+	var cur: WaterNav.Search = _searches.get(sh["id"])
+	if cur != null and cur.to == dest:
+		return
+	if not force and GameClock.tick_index < int(sh.get("route_wait", 0)):
+		return
 	var m := mini(margin_of(sh["design"]), _room(col_of(sh)))  # une barque passe partout où il y a de l'eau
-	_searches[sh["id"]] = WaterNav.Search.new(nav, col_of(sh), dest, m, 6000)
+	_searches[sh["id"]] = WaterNav.Search.new(nav, col_of(sh), dest, m, int(_sail_cfg().get("route_max_nodes", 6000)))
+
+
+static func _sail_cfg() -> Dictionary:
+	return cfg().get("sailing", {})
 
 
 ## Place libre réelle autour d'une colonne (pour ne pas bloquer un navire déjà serré contre la côte).
@@ -231,12 +243,13 @@ func speed_of(sh: Dictionary) -> float:
 
 ## Chaque tick : recherches de route, déplacement et cap, boulets en vol.
 func tick() -> void:
-	var budget := int(cfg().get("sailing", {}).get("route_nodes_per_tick", 60))
+	var budget := int(_sail_cfg().get("route_nodes_per_tick", 60))
+	var share := maxi(10, budget / maxi(1, _searches.size()))  # chacun sa part : pas de recherche affamée
 	for id: int in _searches.keys():
 		if budget <= 0:
 			break
 		var se: WaterNav.Search = _searches[id]
-		budget -= se.step(budget)
+		budget -= se.step(mini(share, budget))
 		if not se.done:
 			continue
 		_searches.erase(id)
@@ -248,8 +261,13 @@ func tick() -> void:
 			sh["path_i"] = 1
 		else:
 			sh["order"] = {"kind": "anchor"}
+			sh["route_wait"] = (
+				GameClock.tick_index + int(_sail_cfg().get("route_fail_wait_s", 20)) * GameClock.ticks_per_second()
+			)
 			if sh["owner"] == "player":
 				EventBus.alert.emit("alerte", "%s ne trouve pas de route sur l'eau." % sh["name"])
+			elif sh["owner"] == "merchant":
+				remove_ship(id)  # marchand qui ne peut pas atteindre le port : il repart (et un autre viendra)
 	var dt := 1.0 / GameClock.ticks_per_second()
 	for sh: Dictionary in ships.values():
 		if sh["state"] == "afloat":
@@ -313,67 +331,21 @@ func tick_second() -> void:
 
 
 func _try_pay(sh: Dictionary) -> bool:
-	if sh["paid"]:
-		return true
-	var c := ShipDesign.cost(sh["design"])
-	var st := sim.colony.stock
-	for k: String in c:
-		if st.count(k) < int(c[k]):
-			return false
-	for k: String in c:
-		st.take(k, int(c[k]))
-	sh["paid"] = true
-	return true
+	return ShipYard.try_pay(self, sh)
 
 
-## Chantier : une fois les matériaux réunis, chaque charpentier de marine affecté reçoit une tâche de travail.
 func _build_tick(sh: Dictionary) -> void:
-	if not _try_pay(sh):
-		return
-	var yard: Dictionary = sim.structures.items.get(int(sh["shipyard"]), {})
-	if yard.is_empty():
-		return
-	var staff: Array = sim.production.staff.get(int(yard["id"]), [])
-	var open := 0
-	for t: Dictionary in sim.board.tasks.values():
-		if t["kind"] == "craft" and int(t.get("struct_id", -1)) == int(yard["id"]):
-			open += 1
-	var spots := [Vector3i(0, 0, 0), Vector3i(2, 0, 0), Vector3i(0, 0, 2), Vector3i(2, 0, 2)]
-	for i in range(open, mini(staff.size(), spots.size())):
-		var cell: Vector3i = Pathfinder.snap(sim.world, yard["cell"] + spots[i])
-		if cell.y < 0 or sim.board._by_cell.has(cell):
-			continue
-		var tid := sim.board._new_task(
-			"craft", cell, "shipwright", 10.0, {"recipe": "ship_work", "struct_id": yard["id"], "order": {"done": 0}}
-		)
-		if tid >= 0:
-			sim.board.tasks[tid]["assigned"] = [staff[i]]
+	ShipYard.build_tick(self, sh)
 
 
 ## Fin d'une tâche de travail au chantier (appelé par BuildExec).
 func work_done(yard_id: int, amount: float, l: Lutin) -> void:
-	for sh: Dictionary in ships.values():
-		if sh["state"] != "building" or int(sh["shipyard"]) != yard_id:
-			continue
-		sh["progress"] = float(sh["progress"]) + amount * (1.0 + 0.05 * l.job_level("shipwright"))
-		if float(sh["progress"]) >= float(sh["work_total"]):
-			sh["progress"] = sh["work_total"]
-			sh["state"] = "afloat"
-			EventBus.alert.emit("info", "%s est à l'eau ! Donnez-lui un équipage (touchez le navire)." % sh["name"])
-			EventBus.sfx.emit("fanfare", Vector3(sh["pos"]))
-		changed.emit()
-		return
+	ShipYard.work_done(self, yard_id, amount, l)
 
 
 ## Débug : finir tout de suite le navire en chantier.
 func finish_now(id: int) -> void:
-	var sh: Dictionary = ships.get(id, {})
-	if sh.is_empty() or sh["state"] != "building":
-		return
-	sh["paid"] = true
-	sh["progress"] = sh["work_total"]
-	sh["state"] = "afloat"
-	changed.emit()
+	ShipYard.finish_now(self, id)
 
 
 func to_dict() -> Dictionary:
@@ -419,8 +391,6 @@ func from_dict(d: Dictionary) -> void:
 		var o: Dictionary = e.get("order", {"kind": "anchor"})
 		if o.has("to"):
 			o["to"] = Vector2i(int(o["to"][0]), int(o["to"][1]))
-		if o.get("kind", "") in ["move", "dock", "attack", "fish"]:
-			o = {"kind": "anchor"}  # la route sera redemandée
 		sh["order"] = o
 		for k: String in ["shipyard", "npc_crew", "parent"]:
 			sh[k] = int(e.get(k, 0 if k == "npc_crew" else -1))
@@ -429,5 +399,11 @@ func from_dict(d: Dictionary) -> void:
 		ship_added.emit(sh["id"])
 	next_id = int(d.get("next_id", ships.size() + 1))
 	pirate_next_day = int(d.get("pirate_next_day", 0))
+	for sh: Dictionary in ships.values():  # les navires en route repartent : la route est redemandée
+		var o: Dictionary = sh["order"]
+		if o.get("kind", "") in ["move", "dock", "fish", "attack", "join"] and o.has("to"):
+			_route(sh, o["to"], true)
+		elif o.get("kind", "") == "join" and ships.has(int(o.get("target", -1))):
+			_route(sh, col_of(ships[int(o["target"])]), true)
 	fish.from_dict(d.get("fish", {}))
 	active = self
