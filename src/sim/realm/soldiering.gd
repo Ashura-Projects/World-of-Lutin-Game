@@ -6,7 +6,13 @@ extends RefCounted
 
 const STATS := ["force", "agility", "robust"]
 const STAT_NAMES := {"force": "Force", "agility": "Agilité", "robust": "Robustesse"}
-const SKILL_NAMES := {"command": "Commandement", "diplomacy": "Diplomatie"}
+const SKILL_NAMES := {
+	"command": "Commandement",
+	"diplomacy": "Diplomatie",
+	"hunting": "Chasse",
+	"cooking": "Cuisine",
+	"medicine": "Médecine"
+}
 
 
 static func cfg() -> Dictionary:

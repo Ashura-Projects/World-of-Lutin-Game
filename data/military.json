@@ -176,5 +176,32 @@
         "Collines"
       ]
     ]
+  },
+  "field_camp": {
+    "_doc": "1.5 — ordre « Monter le camp » : rayons (cases), travail de construction par pièce (soldat·seconde), gardes par équipe (jour / nuit), provisions, chasseur, cuisinier, médecin (progression par niveau de compétence).",
+    "tent_radius": 5,
+    "guard_radius": 9,
+    "torches": 6,
+    "build_work_per_piece": 6,
+    "march_max_s": 240,
+    "guards_min": 1,
+    "guards_max": 10,
+    "free_wander_radius": 4,
+    "provisions_per_member": 2,
+    "eat_below": 60,
+    "hunt_radius": 30,
+    "hunt_time_s": 4,
+    "hunt_speed_per_level": 0.1,
+    "hunt_meat_per_level": 0.08,
+    "hunt_xp_per_kill": 12,
+    "meat_stock_per_member": 2,
+    "cook_time_s": 6,
+    "cook_speed_per_level": 0.1,
+    "cook_meals_per_level": 0.1,
+    "cook_xp_per_meal": 3,
+    "doctor_heal_per_s": 1.0,
+    "doctor_heal_per_level": 0.12,
+    "doctor_xp_per_hp": 0.5,
+    "doctor_range": 2
   }
 }

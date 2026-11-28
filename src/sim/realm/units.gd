@@ -60,8 +60,9 @@ func _leave(l: Lutin) -> void:
 		return
 	var u: Dictionary = units[l.unit_id]
 	u["members"].erase(l.id)
-	if int(u.get("cook", -1)) == l.id:
-		u["cook"] = -1
+	for role: String in ["cook", "hunter", "doctor"]:
+		if int(u.get(role, -1)) == l.id:
+			u[role] = -1
 	for s: Variant in u.get("lieutenants", {}).keys():
 		if int(u["lieutenants"][s]) == l.id:
 			u["lieutenants"].erase(s)
@@ -115,6 +116,10 @@ func command(id: int, kind: String, cell: Vector3i = Vector3i(-1, -1, -1), squad
 			func(x: Variant) -> bool: return str(x).begins_with("sq") and str(x) != "squads"
 		):
 			u.erase(k)
+	if kind == "camp":
+		FieldCamp.start(self, u, cell if cell.y >= 0 else u["cell"])  # 1.5 : monter le camp dans la zone
+		return
+	FieldCamp.leave(self, u)
 	if kind != "rest":
 		UnitCamp.break_camp(self, u)
 	if kind == "rest":

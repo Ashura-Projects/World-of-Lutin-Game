@@ -6,6 +6,7 @@ extends Node
 ## ▪/▪ colonne, carré de 4 = carré, ▴ coin. ✕ arrête de commander.
 ## 1.4 : « T / C / 1 / 2… » choisit qui reçoit les ordres (toute l'unité, le commandant et les siens, ou une
 ## sous-unité de lieutenant) ; ☾ repos (camp de tentes, repas du cuisinier) ; ✦ entraînement ; ⚙ gérer l'unité.
+## 1.5 : ⛺ monter le camp (touchez la zone) : feu, tentes, torches, coffre, gardes, chasseur, cuisinier, médecin.
 
 const SIZE := Vector2(54, 50)
 const FORMATIONS := [
@@ -58,6 +59,7 @@ func setup(h: Hud, g: Node) -> void:
 		_add("f_" + str(f[0]), f[1], int(f[2]), str(f[3]), _formation.bind(str(f[0])))
 	_add("squad", "T", 22, "Qui reçoit les ordres : Tous, Commandant, sous-unité 1, 2…", _cycle_squad)
 	_add("rest", "☾", 24, "Repos : camp de tentes, le cuisinier fait à manger", func() -> void: _now("rest"))
+	_add("camp", "⛺", 22, "Monter le camp (touchez la zone)", func() -> void: _set_action("camp"))
 	_add("train", "✦", 22, "Entraînement (sol d'entraînement)", func() -> void: _now("train"))
 	_add("manage", "⚙", 22, "Gérer l'unité (armes, chevaux, rôles…)", func() -> void: hud.unit_editor.open(unit_id))
 	_add("close", "✕", 22, "Arrêter de commander", close)
@@ -117,7 +119,8 @@ func _refresh() -> void:
 func _set_action(a: String) -> void:
 	action = a
 	_refresh()
-	EventBus.alert.emit("info", "Touchez la carte : %s." % ("l'unité y va" if a == "move" else "l'unité attaque là"))
+	var what := {"move": "l'unité y va", "attack": "l'unité attaque là", "camp": "l'unité y monte le camp"}
+	EventBus.alert.emit("info", "Touchez la carte : %s." % what.get(a, ""))
 
 
 func _cycle_squad() -> void:
@@ -158,7 +161,9 @@ func on_tap(screen: Vector2) -> bool:
 	var cell: Vector3i = hud.windows.ground_cell(screen)
 	if cell.y < 0:
 		return true
-	game.sim.units.command(unit_id, action, cell, squad)
+	game.sim.units.command(unit_id, action, cell, squad if action != "camp" else -1)
 	game.click_marker.show_at(Vector3(cell) + Vector3(0.5, 0, 0.5), "e04030" if action == "attack" else "f0d060")
+	if action == "camp":
+		action = "move"  # un seul camp : on revient à « aller »
 	_refresh()
 	return true

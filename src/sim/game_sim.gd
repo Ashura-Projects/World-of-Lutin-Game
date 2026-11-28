@@ -149,6 +149,7 @@ func tick() -> void:
 		religion.tick_second()
 		production.plan()
 		UnitCamp.tick_second(units)
+		FieldCamp.tick_second(units)
 		bandits.tick_second()
 		colony.heating_ok = not production.fire_out
 	if GameClock.tick_index % (tps * 5) == 0:

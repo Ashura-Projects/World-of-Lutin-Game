@@ -226,7 +226,7 @@ static func model(kind: String) -> Node3D:
 		"door":
 			_box(r, Vector3(0.9, 1.9, 0.12), "6e4e30", Vector3(0, 0.95, -0.44))
 			_box(r, Vector3(0.1, 0.1, 0.06), "c49e54", Vector3(0.3, 0.95, -0.52))
-		"torch":
+		"torch", "camp_torch":
 			_box(r, Vector3(0.08, 1.2, 0.08), "5a3e28", Vector3(0, 0.6, 0))
 			_box(r, Vector3(0.14, 0.2, 0.14), "ffb050", Vector3(0, 1.3, 0), Vector3.ZERO, 8.0)
 			var tl := OmniLight3D.new()
@@ -254,7 +254,7 @@ static func model(kind: String) -> Node3D:
 			_box(r, Vector3(0.95, 0.08, 0.35), "7a5836", Vector3(0, 0.42, 0))
 			_box(r, Vector3(0.08, 0.42, 0.3), "5a3e28", Vector3(-0.38, 0.21, 0))
 			_box(r, Vector3(0.08, 0.42, 0.3), "5a3e28", Vector3(0.38, 0.21, 0))
-		"chest":
+		"chest", "camp_chest":
 			_box(r, Vector3(0.8, 0.5, 0.5), "6e4e30", Vector3(0, 0.25, 0))
 			_box(r, Vector3(0.82, 0.08, 0.52), "4a4a50", Vector3(0, 0.45, 0))
 			_box(r, Vector3(0.1, 0.12, 0.04), "c49e54", Vector3(0, 0.35, -0.27))

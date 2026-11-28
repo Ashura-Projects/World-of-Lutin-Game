@@ -2021,6 +2021,42 @@
       "_note": "posée par une unité au repos, retirée quand elle repart"
     },
     {
+      "id": "camp_torch",
+      "name": "Torche de camp",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {},
+      "build_time": 1,
+      "hidden": true,
+      "object": true,
+      "passable": true,
+      "tags": [
+        "camp",
+        "light"
+      ],
+      "_note": "1.5 : torche provisoire du camp de campagne, retirée quand l'unité repart"
+    },
+    {
+      "id": "camp_chest",
+      "name": "Coffre de camp",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {},
+      "build_time": 1,
+      "hidden": true,
+      "object": true,
+      "tags": [
+        "camp"
+      ],
+      "_note": "1.5 : coffre du camp de campagne (provisions, gibier, rôtis)"
+    },
+    {
       "id": "chancellery_desk",
       "name": "Bureau de chancellerie",
       "size": [

@@ -21,7 +21,7 @@ static func defaults(u: Dictionary) -> void:
 	for k: String in ["type", "weapon", "mount"]:
 		if not u.has(k):
 			u[k] = {"type": "mixed", "weapon": "", "mount": "foot"}[k]
-	for k: String in ["cook", "catapult_id"]:
+	for k: String in ["cook", "catapult_id", "hunter", "doctor"]:
 		if not u.has(k):
 			u[k] = -1
 	if not u.has("lieutenants"):
@@ -35,6 +35,8 @@ static func defaults(u: Dictionary) -> void:
 		u["squads"] = {}
 	if not u.has("train"):
 		u["train"] = "force"
+	if not u.has("guards"):
+		u["guards"] = 2  # 1.5 : gardes par équipe au camp de campagne (jour / nuit)
 
 
 ## Choisit un type : arme et monture de toute l'unité (les réglages par soldat restent prioritaires).
@@ -133,8 +135,17 @@ static func max_squads(units: Units, u: Dictionary) -> int:
 
 ## Cuisinier de l'unité.
 static func set_cook(u: Dictionary, lid: int) -> void:
-	if lid < 0 or Array(u["members"]).has(lid):
-		u["cook"] = lid
+	set_role(u, "cook", lid)
+
+
+## Rôle d'unité (1.5) : cuisinier, chasseur ou médecin (un lutin n'a qu'un rôle).
+static func set_role(u: Dictionary, role: String, lid: int) -> void:
+	if lid >= 0 and not Array(u["members"]).has(lid):
+		return
+	for r: String in ["cook", "hunter", "doctor"]:
+		if r != role and lid >= 0 and int(u.get(r, -1)) == lid:
+			u[r] = -1
+	u[role] = lid
 
 
 ## Lieutenant d'une sous-unité (1, 2, 3…) : il la mène et elle se commande à part.
@@ -197,7 +208,11 @@ static func gear_to_dict(u: Dictionary) -> Dictionary:
 		"gear": g,
 		"squads": s,
 		"train": u["train"],
-		"camp": u.get("camp", [])
+		"camp": u.get("camp", []),
+		"hunter": u.get("hunter", -1),
+		"doctor": u.get("doctor", -1),
+		"guards": u.get("guards", 2),
+		"fcamp": FieldCamp.to_dict(u["fcamp"]) if u.has("fcamp") else {}
 	}
 
 
@@ -212,6 +227,12 @@ static func gear_from_dict(u: Dictionary, e: Dictionary) -> void:
 	if e.has("lieutenant"):
 		u["lieutenant"] = int(e["lieutenant"])
 	u["cook"] = int(e.get("cook", -1))
+	u["hunter"] = int(e.get("hunter", -1))
+	u["doctor"] = int(e.get("doctor", -1))
+	u["guards"] = int(e.get("guards", 2))
+	var fc := FieldCamp.from_dict(e.get("fcamp", {}))
+	if not fc.is_empty():
+		u["fcamp"] = fc
 	u["catapult_id"] = int(e.get("catapult_id", -1))
 	u["train"] = str(e.get("train", "force"))
 	u["camp"] = Array(e.get("camp", [])).map(func(x: Variant) -> int: return int(x))

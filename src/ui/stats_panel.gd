@@ -179,7 +179,7 @@ func _lutins() -> void:
 			kills += int(l.kills[k])
 		var lab := Label.new()
 		lab.text = (
-			"%s (%d a.) · %s %d · %s · F%d A%d R%d · Cmd %d Dip %d · %d abattus"
+			"%s (%d a.) · %s %d · %s · F%d A%d R%d · Cmd %d Dip %d Cha %d Cui %d Méd %d · %d abattus"
 			% [
 				l.name,
 				l.age_days / 20,
@@ -191,6 +191,9 @@ func _lutins() -> void:
 				Soldiering.drill_level(l, "robust"),
 				Soldiering.skill_level(l, "command"),
 				Soldiering.skill_level(l, "diplomacy"),
+				Soldiering.skill_level(l, "hunting"),
+				Soldiering.skill_level(l, "cooking"),
+				Soldiering.skill_level(l, "medicine"),
 				kills
 			]
 		)

@@ -31,6 +31,8 @@ static func give(
 				l.order["lead"] = bool(extra.get("lead", false))
 			if extra.has("hold_s"):
 				l.order["hold_s"] = float(extra["hold_s"])
+			if extra.get("camp_sleep", false):
+				l.order["camp_sleep"] = true
 			l.wait_ticks = 0
 			l.state = Lutin.State.IDLE
 			return true
@@ -97,7 +99,9 @@ static func tick(colony: Colony, l: Lutin) -> bool:
 				if GameClock.tick_index >= int(o["until"]):
 					l.order = {}
 					return false
-				l.state = Lutin.State.IDLE
+				# 1.5 : au camp de campagne, on dort sous sa tente la nuit
+				var sleep: bool = o.get("camp_sleep", false) and GameClock.is_night()
+				l.state = Lutin.State.SLEEP if sleep else Lutin.State.IDLE
 				return true
 			if Colony._near(l.cell, cell, 1):
 				o["stage"] = 1

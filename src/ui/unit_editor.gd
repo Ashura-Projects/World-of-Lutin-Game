@@ -109,8 +109,17 @@ func _roles(u: Dictionary) -> void:
 	var col: Colony = game.colony
 	var n := UnitSetup.max_squads(_units(), u)
 	_label("Rôles et sous-unités (%d possibles ; +1 tous les 5 niveaux de Commandement)" % n, 19, UiStyle.GOLD)
-	var row := _row("Cuisinier :")
-	_pick(row, u, int(u["cook"]), func(lid: int) -> void: UnitSetup.set_cook(u, lid))
+	for role: Array in [["cook", "Cuisinier :"], ["hunter", "Chasseur :"], ["doctor", "Médecin :"]]:
+		var rr := _row(str(role[1]))
+		_pick(rr, u, int(u.get(role[0], -1)), func(lid: int) -> void: UnitSetup.set_role(u, str(role[0]), lid))
+	# 1.5 : gardes du camp de campagne, deux équipes (jour / nuit) de 1 à 10
+	var gr := _row("Gardes du camp :")
+	var g := FieldCamp.clamp_guards(int(u.get("guards", 2)))
+	_btn(gr, "−", _do.bind(func() -> void: u["guards"] = FieldCamp.clamp_guards(g - 1)), 50)
+	var gl := Label.new()
+	gl.text = "  %d le jour + %d la nuit = %d  " % [g, g, g * 2]
+	gr.add_child(gl)
+	_btn(gr, "+", _do.bind(func() -> void: u["guards"] = FieldCamp.clamp_guards(g + 1)), 50)
 	for sq in range(1, n):
 		var r := _row("Lieutenant %d :" % sq)
 		_pick(
@@ -162,7 +171,11 @@ func _soldiers(u: Dictionary) -> void:
 		if int(u["captain"]) == m:
 			role = " ★"
 		elif int(u["cook"]) == m:
-			role = " (cuisinier)"
+			role = " (cuisinier niv. %d)" % Soldiering.skill_level(l, "cooking")
+		elif int(u.get("hunter", -1)) == m:
+			role = " (chasseur niv. %d)" % Soldiering.skill_level(l, "hunting")
+		elif int(u.get("doctor", -1)) == m:
+			role = " (médecin niv. %d)" % Soldiering.skill_level(l, "medicine")
 		name.text = (
 			"%s%s — F%d A%d R%d · PV %d/%d"
 			% [
