@@ -13,6 +13,7 @@ var orcs: bool = false
 var raid_days: int = 100  # un raid d'orcs tous les N jours
 var ai_start_lutins: int = 6  # lutins de départ de chaque village voisin (2 à 10)
 var terrain: String = "plain"  # mode Bataille : plain / forest / hills
+var map_layout: String = "normal"  # 1.5 : normal / archipelago / continents / great_river (data/world.json › layouts)
 var save_slot: String = "slot1"  # emplacement de sauvegarde de la partie (slot1 à slot5)
 
 
@@ -22,6 +23,7 @@ func reset_defaults() -> void:
 	map_size = str(start.get("map_size", "small"))
 	seed_value = randi() % 100000
 	load_slot = ""
+	map_layout = "normal"
 	set_mode("sandbox")
 	ai_start_lutins = lutin_count
 	var fs := SaveManager.free_slot()

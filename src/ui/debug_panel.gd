@@ -61,6 +61,8 @@ func refresh() -> void:
 			["Ours", func() -> void: DebugTools.spawn_animal(_sim(), "bear", _here())],
 			["Cerf", func() -> void: DebugTools.spawn_animal(_sim(), "deer", _here())],
 			["Sanglier", func() -> void: DebugTools.spawn_animal(_sim(), "boar", _here())],
+			["Buffle", func() -> void: DebugTools.spawn_animal(_sim(), "buffalo", _here())],
+			["Dinde", func() -> void: DebugTools.spawn_animal(_sim(), "turkey", _here())],
 			["Marchand", func() -> void: DebugTools.merchant_now(_sim())],
 		]
 	)

@@ -119,7 +119,7 @@ func new_game(gen: WorldGenerator, start: Vector3i, lutins: int) -> void:
 	if rules.mode == "battle":
 		Battle.setup(self)
 	else:
-		fauna.populate(["deer", "boar", "horse"], start)
+		fauna.populate(["deer", "boar", "horse", "buffalo", "turkey"], start)
 		fauna.populate(["wolf", "bear"], start, 40.0)
 	orcs.setup_new(start)
 	bandits.setup_new(start)

@@ -35,8 +35,10 @@ func _setup(args: Array) -> void:
 			gs.map_size = args[4]
 	if args.size() > 5:
 		_action = args[5]
-	if args.size() > 6 and gs:
+	if args.size() > 6 and gs and args[6] != "":
 		gs.set_mode(args[6])  # sandbox / royal
+	if args.size() > 7 and gs:
+		gs.map_layout = args[7]  # 1.5 : archipelago / continents / great_river
 	change_scene_to_file(_scene)
 
 

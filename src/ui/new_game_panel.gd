@@ -75,6 +75,17 @@ func refresh() -> void:
 			func() -> void: pass
 		)
 	elif GameSetup.mode != "battle":
+		var lays: Array = DataRegistry.get_table("world").get("layouts", {}).get("list", [])
+		var li := 0
+		for i in lays.size():
+			if lays[i][0] == GameSetup.map_layout:
+				li = i
+		if not lays.is_empty():
+			_row(
+				"Type de carte",
+				str(lays[li][1]),
+				func() -> void: GameSetup.map_layout = str(lays[(li + 1) % lays.size()][0])
+			)
 		_row(
 			"Taille de la carte",
 			"%s (%d × %d)%s" % [sd.get("name", "?"), int(sd.get("x", 0)), int(sd.get("z", 0)), _size_note()],

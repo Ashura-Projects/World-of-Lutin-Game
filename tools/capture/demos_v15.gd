@@ -49,3 +49,18 @@ static func run(game: Node, action: String) -> void:
 			units.command(uid, "attack", c + Vector3i(0, 0, 3))
 			game.camera.distance = 7.0
 			game.camera.focus(Vector3(Pathfinder.snap(game.world, c + Vector3i(2, 0, -2))))
+		"v15_mer":
+			var ships: Ships = game.sim.ships
+			var water := ships.nav.nearest_water(Vector2i(c.x, c.z), 60, 2)
+			var id := ships.add_ship(ShipDesign.from_preset("frigate"), water, "player")
+			var sh: Dictionary = ships.ships[id]
+			sh["yaw"] = 1.2
+			ShipCrew.auto_fill(ships, sh)
+			for l: Lutin in col.lutins:
+				if sh["crew"].has(l.id):
+					l.ship_id = id
+			var pw := ships.nav.nearest_water(water + Vector2i(22, 8), 30, 2)
+			var pid := ships.add_ship(ShipDesign.from_preset("sloop"), pw, "pirate")
+			ships.ships[pid]["yaw"] = -1.6
+			game.camera.distance = 34.0
+			game.camera.focus(Vector3(water.x, 24, water.y) + Vector3(8, 0, 3))

@@ -11,6 +11,9 @@ var bushes: Array = []
 var herbs: Array = []  # lin sauvage, plantes médicinales : [{"pos", "kind"}]
 ## Carte de bataille (1.4) : "plain" (plaine), "forest" (forêt), "hills" (collines) ; "" = carte normale.
 var preset: String = ""
+## 1.5 : type de carte — "normal" (vallée), "archipelago", "continents", "great_river" (data/world.json › layouts).
+var layout: String = "normal"
+var _n_land := FastNoiseLite.new()
 var _n_base := FastNoiseLite.new()
 var _n_hill := FastNoiseLite.new()
 var _n_forest := FastNoiseLite.new()
@@ -28,6 +31,10 @@ func _init(w: VoxelWorld, seed_in: int) -> void:
 		n.seed = seed_in + _rng.randi_range(1, 99999)
 		n.frequency = pair[1]
 		n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_n_land.seed = seed_in + 777
+	_n_land.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	_n_land.fractal_octaves = 4
+	_n_land.frequency = float(DataRegistry.get_table("world").get("layouts", {}).get("island_freq", 0.018))
 
 
 func _biome(id: String) -> Dictionary:
@@ -127,11 +134,48 @@ func _shape(x: int, z: int) -> Array:
 	var wet := ((dr < half_w and mount_f < 0.3) or ld < lake_r) and preset == ""
 	var bank := not wet and mount_f < 0.3 and (dr < half_w + bank_w or ld < lake_r + bank_w) and preset == ""
 	var water_y: int = _p["water_y"]
+	var deep := 0.0
+	if layout != "normal" and preset == "":  # 1.5 : mer, îles, continents, grand fleuve
+		var sea := sea_amount(x, z, dr)
+		var band := float(_lay().get("bank_band", 0.06))
+		wet = sea > 0.0
+		bank = not wet and sea > -band
+		deep = clampf(sea * 6.0, 0.0, 1.0)
+		if wet or bank:
+			mount_f *= 0.2
+			h = minf(h, float(plain[1]))
 	if wet:
-		h = water_y - 2
+		h = water_y - 2 - roundi(deep * float(_lay().get("sea_depth", 5)))
 	elif bank:
 		h = minf(h, water_y + 1)
 	return [clampi(roundi(h), 3, world.size.y - 2), hill_f, mount_f, wet, bank, dr]
+
+
+func _lay() -> Dictionary:
+	return cfg.get("layouts", {})
+
+
+## Mer (> 0) ou terre (< 0) selon le type de carte ; dr = distance au lit de la rivière (grand fleuve).
+func sea_amount(x: int, z: int, dr: float = 0.0) -> float:
+	var u := float(x) / world.size.x
+	var v := float(z) / world.size.z
+	var edge := minf(minf(u, 1.0 - u), minf(v, 1.0 - v))
+	var edge_pen := maxf(0.0, 1.0 - edge / float(_lay().get("edge_sea", 0.07)))
+	var n := _n_land.get_noise_2d(x, z)
+	match layout:
+		"archipelago":
+			var c := Vector2(u - 0.5, v - 0.5).length() / float(_lay().get("home_island_radius", 0.13))
+			var land := n * 0.75 + 0.7 * exp(-c * c) - 0.15 - edge_pen
+			return -land
+		"continents":
+			var wob := 0.05 * sin(v * 9.0 + float(_p["r_phase"])) + 0.04 * n
+			var d := absf(u - 0.5 - wob)
+			var land := (d - float(_lay().get("channel_half_width", 0.1))) * 4.0 + n * 0.25 - edge_pen
+			return -land
+		"great_river":
+			var hw := float(_lay().get("great_river_half_width", 0.065)) * world.size.z
+			return (hw - dr) / hw + n * 0.1
+	return -1.0
 
 
 func _column(x: int, z: int) -> void:

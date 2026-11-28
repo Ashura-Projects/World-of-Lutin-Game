@@ -332,5 +332,33 @@
     "view_margin": 64,
     "lutin_radius": 40,
     "keep_extra": 256
+  },
+  "layouts": {
+    "_doc": "1.5 — types de carte à la création d'une partie : vallée (normale), archipel (îles, mer tout autour), deux grands continents (séparés par un bras de mer), grand fleuve large. sea_* : réglages de la mer.",
+    "list": [
+      [
+        "normal",
+        "Vallée (normale)"
+      ],
+      [
+        "archipelago",
+        "Archipel"
+      ],
+      [
+        "continents",
+        "Deux grands continents"
+      ],
+      [
+        "great_river",
+        "Grand fleuve large"
+      ]
+    ],
+    "island_freq": 0.018,
+    "home_island_radius": 0.16,
+    "edge_sea": 0.07,
+    "channel_half_width": 0.1,
+    "great_river_half_width": 0.065,
+    "sea_depth": 5,
+    "bank_band": 0.06
   }
 }

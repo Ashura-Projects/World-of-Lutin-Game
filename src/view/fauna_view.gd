@@ -41,6 +41,9 @@ static func model(kind: String) -> Node3D:
 		return FarmModels.animal(kind)
 	if NpcLook.is_npc(kind):
 		return NpcLook.build(kind)
+	var wild := WildModels.build(kind)  # 1.5 : buffle, dinde
+	if wild != null:
+		return wild
 	var root := Node3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radial_segments = 10

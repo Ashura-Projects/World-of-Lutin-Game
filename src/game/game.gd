@@ -58,6 +58,8 @@ func _ready() -> void:
 	generator = WorldGenerator.new(world, GameSetup.seed_value)
 	if GameSetup.mode == "battle" and GameSetup.load_slot == "":
 		generator.preset = GameSetup.terrain  # carte de bataille : plaine, forêt ou collines
+	elif GameSetup.mode != "imperial":
+		generator.layout = GameSetup.map_layout  # 1.5 : vallée, archipel, continents, grand fleuve
 	var full := str(Settings.get_value("quality")) in ["ultra", "custom"]  # Ultra / perso : toute la carte
 	streamed = bool(GameSetup.size_def().get("streamed", false)) and GameSetup.load_slot == "" and not full
 	_gen_task = WorkerThreadPool.add_task(_gen_initial_zones if streamed else generator.generate)

@@ -131,8 +131,8 @@ func refresh() -> void:
 			b.add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD, UiStyle.GOLD, 2, 6))
 		grid.add_child(b)
 	var role := _row("Rôle :")
-	_toggle(role, "Guerre", design["role"] == "war", func() -> void: _set("role", "war"))
-	_toggle(role, "Commerce", design["role"] == "trade", func() -> void: _set("role", "trade"))
+	_toggle(role, "Guerre", design["role"] == "war", func() -> void: _set_val("role", "war"))
+	_toggle(role, "Commerce", design["role"] == "trade", func() -> void: _set_val("role", "trade"))
 	_label("Éléments", 19, UiStyle.GOLD)
 	for s: Array in STEPPERS:
 		var k: String = s[0]
@@ -144,12 +144,12 @@ func refresh() -> void:
 		r.add_child(l)
 		_btn(r, "+", func() -> void: _step(k, 2 if k == "cannons" else 1), 54)
 	var sr := _row("Voiles :")
-	_toggle(sr, "Carrées", design["sails"] == "square", func() -> void: _set("sails", "square"))
-	_toggle(sr, "Triangulaires", design["sails"] == "triangle", func() -> void: _set("sails", "triangle"))
+	_toggle(sr, "Carrées", design["sails"] == "square", func() -> void: _set_val("sails", "square"))
+	_toggle(sr, "Triangulaires", design["sails"] == "triangle", func() -> void: _set_val("sails", "triangle"))
 	var tr := _row("Gréement :")
 	for o: Array in [["bowsprit", "Proue / beaupré"], ["nets", "Filets"], ["crows_nest", "Nid-de-pie"]]:
 		var key: String = o[0]
-		_toggle(tr, str(o[1]), bool(design[key]), func() -> void: _set(key, not bool(design[key])))
+		_toggle(tr, str(o[1]), bool(design[key]), func() -> void: _set_val(key, not bool(design[key])))
 	_label("Fournitures (posées automatiquement)", 19, UiStyle.GOLD)
 	var parts := PackedStringArray()
 	for p: Array in ShipDesign.parts(design):
@@ -165,7 +165,7 @@ func _set_design(d: Dictionary) -> void:
 	refresh()
 
 
-func _set(k: String, v: Variant) -> void:
+func _set_val(k: String, v: Variant) -> void:
 	design[k] = v
 	design["preset"] = "custom"
 	refresh()
