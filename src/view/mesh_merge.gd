@@ -38,7 +38,7 @@ static func merge_leaves(pivot: Node3D) -> void:
 	target.material_override = null
 	for l in leaves:
 		pivot.remove_child(l)
-		l.queue_free()
+		l.free()  # retirée de l'arbre : libérée tout de suite
 
 
 static func _mergeable(mi: MeshInstance3D) -> bool:

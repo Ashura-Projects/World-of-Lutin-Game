@@ -17,6 +17,7 @@ var free_dig: bool = false  # débug : creuser (gomme, récolte « creuser ») i
 var terrain: String = ""  # mode Bataille : type de carte
 var free_clear: bool = false  # débug : enlever arbres / buissons instantané
 var free_terra: bool = false  # débug : terraformation gratuite et instantanée
+var free_ships: bool = false  # débug (1.5) : « Valider » au concepteur = navire fini à quai, gratuit
 
 
 func _init(d: Dictionary = {}) -> void:
@@ -53,7 +54,8 @@ func to_dict() -> Dictionary:
 		"free_dig": free_dig,
 		"free_clear": free_clear,
 		"terrain": terrain,
-		"free_terra": free_terra
+		"free_terra": free_terra,
+		"free_ships": free_ships
 	}
 
 
@@ -70,4 +72,5 @@ func from_dict(d: Dictionary) -> void:
 	free_clear = bool(d.get("free_clear", false))
 	terrain = str(d.get("terrain", ""))
 	free_terra = bool(d.get("free_terra", false))
+	free_ships = bool(d.get("free_ships", false))
 	active = self

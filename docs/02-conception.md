@@ -240,5 +240,27 @@
   `RivalBuilder` et factions.json › schemas / build_order / ai_rules).
 - **Interface** : barre par catégories (`MenuCategories`), statistiques, villages, gérer l'unité, bataille.
 
+## 16. Ajouts v1.5 (demandés par Ashura)
+- **Fluidité** : A* sur clés entières (`NavHeap`), voisins lus une seule fois, poches fermées détectées tout de
+  suite (`NavPocket`, cache vidé à chaque bloc), balades sans recherche (`Pathfinder.stroll`) pour lutins et animaux,
+  pause de 3 s après un chemin impossible, besoins mis à jour une fois par seconde, gravité seulement si quelque chose
+  a changé ; vue : pièces fusionnées (`MeshMerge`, 5 appels de dessin par lutin), détail selon la distance
+  (graphics.json › lod). Mesures : tick à 30 lutins 6,2 → 1,5 ms ; à 100 lutins 6,8 → 3,2 ms (PC cloud).
+- **Monter le camp** (`FieldCamp`, military.json › field_camp) : feu au centre, tentes en cercle, torches
+  provisoires, coffre (provisions) ; quartier libre jusqu'au prochain ordre ; 2 équipes de gardes (1 à 10 chacune)
+  au bord du camp ; chasseur, cuisinier, médecin avec compétences Chasse, Cuisine, Médecine qui progressent.
+- **Armes** : épées courte et longue, gambison, cuir, mailles, plates (fabriquées, portées, visibles) ; **canon**
+  (military.json › cannon, même code que la catapulte : `Catapults.KINDS`) ; **chariot** (`Wagons`, military.json ›
+  wagon : 120 objets, déchargé au camp, au navire ou à la réserve).
+- **Navires** (`ShipDesign`, `Ships`, `ShipCrew`, `ShipCombat`, `WaterNav`, naval.json) : plan de 5 à 30 blocs,
+  armature 1 à 4, éléments au choix, coût et travail ; chantier naval + charpentiers de marine (`ship_work`) ;
+  débug « Navires instantanés » ; équipage par postes (hamacs = matelots, capitaine en cabine) ; ordres aller /
+  attaquer / accoster / ancre ; bordées, compétence Artillerie, naufrage. Modèle procédural `ShipModel` (entier,
+  coupe, couches, avancement du chantier). Pontons = bloc `pontoon` (demi-dalle haute, posé à la surface).
+- **Pirates** (`Pirates`, naval.json › pirates) et **ports** (`Ports`, naval.json › ports) : ports marchands
+  sur les côtes (vendre / acheter), capitainerie du joueur (navires marchands qui ouvrent le commerce).
+- **Cartes** (world.json › layouts, `WorldGenerator.layout`) : vallée, archipel, deux continents, grand fleuve.
+- **Animaux** : buffle sauvage, dinde (animals.json, `WildModels`).
+
 ## Questions ouvertes
 1. Carte aléatoire, ou aussi des cartes dessinées à la main ? (par défaut : aléatoire seedée)

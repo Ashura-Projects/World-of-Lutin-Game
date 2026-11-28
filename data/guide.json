@@ -122,6 +122,36 @@
       "text": "Jouer › Campagne : l'histoire des lutins en 7 chapitres, de l'arrivée dans la vallée à la fondation de l'Empire. Chaque chapitre s'ouvre sur une petite cinématique dessinée (toucher deux fois pour la passer), puis Maître Ombelin, le conseiller, raconte la suite et donne les missions. Touchez « Astuce » pour son conseil ; ▾ replie le cadre. Chaque chapitre terminé rapporte une récompense. La cinématique d'ouverture passe au lancement du jeu (toucher deux fois pour passer)."
     },
     {
+      "id": "field_camp",
+      "title": "Monter le camp (unités)",
+      "text": "Commandez une unité (Armée › Militaire et unités), touchez ⛺ puis la zone voulue. L'unité y marche et bâtit son camp : feu de camp au centre, une tente pour deux en cercle, des torches provisoires et un coffre (provisions prises à la réserve). Ensuite c'est quartier libre jusqu'au prochain ordre ; la nuit chacun dort sous sa tente. • Gardes : dans ⚙ Gérer l'unité, choisissez de 1 à 10 gardes par équipe : une équipe de jour et une de nuit (2 à 20 au total) ; ils se postent espacés tout autour du bord du camp. • Rôles : le chasseur ramène le gibier au coffre, le cuisinier en fait des rôtis près du feu, le médecin soigne les blessés. Chacun progresse en faisant son métier (Chasse, Cuisine, Médecine) : plus rapide, plus efficace."
+    },
+    {
+      "id": "arms_15",
+      "title": "Épées, armures, canon, chariot",
+      "text": "• Épée courte et épée longue (enclume, forgeron) ; unités de chevaliers à l'épée longue. • Armures : gambison (atelier de couture), armure de cuir (tannerie), cotte de mailles et armure de plates (enclume). Un soldat mobilisé prend la meilleure arme et la meilleure armure en réserve ; elles se voient sur lui. • Canon (Construire › Défense) : 1 boulet + 1 poudre noire par tir, de 6 à 80 blocs, casse les blocs construits dans un rayon de 2 et touche aussi les navires ; 3 lutins pour le pousser. • Chariot (Défense) : touchez-le pour charger depuis la réserve (nourriture, bois, pierre, métal, armes), le faire pousser par 2 lutins (ou tirer par un cavalier), puis décharger : dans le coffre d'un camp proche, dans la cale d'un navire, sinon à la réserve."
+    },
+    {
+      "id": "naval_build",
+      "title": "Chantier naval et ports",
+      "text": "Construire › Port et chantier naval : pontons (demi-dalles posées à la surface de l'eau), chantier naval, capitainerie (port), voilerie (toile à voile), corderie (cordages), bitte d'amarrage, grue de quai. • Posez le chantier naval au bord d'une eau assez large, affectez-lui des charpentiers de marine (Gestion › Ateliers), puis touchez-le : Concevoir un navire. • Une capitainerie fait de votre quai un port : un navire marchand y accoste tous les quelques jours (commerce ouvert)."
+    },
+    {
+      "id": "ship_designer",
+      "title": "Concevoir un navire",
+      "text": "La visionneuse montre le navire en entier (⟲ ⟳ pour tourner), en coupe de côté (l'intérieur : ponts, cabine, cale) ou couche par couche (▲ ▼). Choisissez un modèle — chaloupe armée, frégate, galion, vaisseau de ligne (Man'O'War) pour la guerre ; caboteur ou navire marchand pour le commerce (moins de canons, plus de coffres) — puis réglez chaque élément : longueur (5 à 30 blocs), hauteur d'armature (1 à 4 niveaux de poutres fines et courbées), mâts, voiles carrées ou triangulaires, canons, trappes en grille de fer, pièces de la cale (murs fins), hamacs, coffres, proue et beaupré, filets, nid-de-pie. La coque et le pont en planches sont posés tout seuls ; la cabine du capitaine a toujours son lit et sa table des cartes. Les hamacs sont obligatoires : un hamac = un matelot. Le coût s'affiche ; « Construire au chantier » : les charpentiers bâtissent le navire sur l'eau (armature, coque, pont, gréement). Débug › Mer › Navires instantanés : le navire apparaît fini à quai."
+    },
+    {
+      "id": "fleet",
+      "title": "Flotte, équipage et combat naval",
+      "text": "Armée › Flotte (ou touchez un de vos navires). • Équipage : comme une unité, donnez un poste à chaque lutin — capitaine, timonier, vigie (nid-de-pie), canonniers (2 canons chacun), matelots (2 par mât), cuisinier de bord — ou « Équipage automatique ». Les marins montent à bord quand le navire est à quai ; ils dorment dans leur hamac et mangent les vivres de la cale. Il faut un capitaine ou un timonier pour partir ; les matelots donnent la vitesse. • Ordres : Aller (touchez l'eau), Attaquer (touchez un navire), Accoster (touchez le quai), Jeter l'ancre. • Combat : à portée, une bordée part toutes les 8 s ; les canonniers progressent (Artillerie). Un navire coulé : l'équipage nage jusqu'au rivage. • Pirates : sur une carte avec de la mer, des navires pirates (pavillon noir) arrivent du large, chassent vos navires et bombardent la côte près du village ; coulés, ils laissent de l'or. • Ports marchands : accostez pour vendre la cargaison et acheter des marchandises."
+    },
+    {
+      "id": "maps_15",
+      "title": "Types de carte et nouveaux animaux",
+      "text": "Nouvelle partie › Type de carte : Vallée (normale), Archipel (des îles, la mer tout autour), Deux grands continents (séparés par un bras de mer), Grand fleuve large (navigable). Sur ces cartes, des ports marchands sont sur les côtes. • Nouveaux animaux : buffles sauvages (troupeaux des plaines, beaucoup de viande et de peaux) et dindes (petit gibier facile)."
+    },
+    {
       "id": "tips",
       "title": "Conseils",
       "text": "• Construisez toujours un toit : sans lui, pas de pièce. • Gardez des réserves de nourriture pour l'hiver. • Des éclaireurs découvrent la carte et les voisins. • Les lits sont libres pour tous ; touchez un lit pour l'attribuer, ou toute une chambre (lit + coffre). • ↩ Retour (en bas à droite ou bouton retour du téléphone) ferme la fenêtre ouverte."

@@ -208,7 +208,7 @@ func _validate_block() -> void:
 	name_edit.custom_minimum_size = Vector2(240, 48)
 	name_edit.text_changed.connect(func(t: String) -> void: design["name"] = t)
 	r.add_child(name_edit)
-	var instant: bool = game.sim.rules.free_build
+	var instant: bool = game.sim.rules.free_build or game.sim.rules.free_ships
 	var go := _btn(r, "Débug : fini à quai" if instant else "Construire au chantier", _launch.bind(instant), 280)
 	UiStyle.make_primary(go)
 	go.disabled = not bad.is_empty() or yard_id < 0

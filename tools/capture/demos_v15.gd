@@ -64,3 +64,17 @@ static func run(game: Node, action: String) -> void:
 			ships.ships[pid]["yaw"] = -1.6
 			game.camera.distance = 34.0
 			game.camera.focus(Vector3(water.x, 24, water.y) + Vector3(8, 0, 3))
+		"v15_concepteur":
+			var water: Vector2i = game.sim.ships.nav.nearest_water(Vector2i(c.x, c.z), 80, 1)
+			var yid: int = game.sim.structures.add(
+				"shipyard", Pathfinder.snap(game.world, Vector3i(water.x, c.y, water.y)), true
+			)
+			game.hud.naval.designer.design = ShipDesign.from_preset("galleon")
+			game.hud.naval.designer.view_mode = "cut"
+			game.hud.naval.designer.open(yid)
+		"v15_flotte":
+			var water: Vector2i = game.sim.ships.nav.nearest_water(Vector2i(c.x, c.z), 80, 2)
+			var id: int = game.sim.ships.add_ship(ShipDesign.from_preset("frigate"), water, "player")
+			ShipCrew.auto_fill(game.sim.ships, game.sim.ships.ships[id])
+			game.sim.ships.ships[id]["cargo"] = {"bread": 20, "log": 30}
+			game.hud.naval.fleet.open(id)

@@ -45,12 +45,19 @@ func on_tap(screen: Vector2) -> bool:
 
 func _debug_items() -> Array:
 	var sim: GameSim = game.sim
+	var r := sim.rules
 	return [
+		["Navires instantanés : %s" % ("OUI" if r.free_ships else "non"), _toggle_ships],
 		["Navire pirate", func() -> void: Pirates.spawn(sim.ships)],
 		["Grand navire pirate", func() -> void: Pirates.spawn(sim.ships, true)],
 		["Navire marchand au port", func() -> void: _merchant(sim)],
 		["Frégate à l'eau ici", func() -> void: _frigate(sim)]
 	]
+
+
+func _toggle_ships() -> void:
+	game.sim.rules.free_ships = not game.sim.rules.free_ships
+	hud.debug_panel.refresh.call_deferred()
 
 
 func _merchant(sim: GameSim) -> void:

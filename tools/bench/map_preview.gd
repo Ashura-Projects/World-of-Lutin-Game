@@ -24,7 +24,9 @@ func _process(_d: float) -> void:
 				while y > 0 and w.get_block(Vector3i(x, y, z)) == 0:
 					y -= 1
 				var b := str(DataRegistry.block(w.get_block(Vector3i(x, y, z))).get("id", ""))
-				var c := {"water": Color("3a6a9a"), "sand": Color("d8c890"), "grass": Color("6a9a4a"), "snow": Color.WHITE}
+				var c := {
+					"water": Color("3a6a9a"), "sand": Color("d8c890"), "grass": Color("6a9a4a"), "snow": Color.WHITE
+				}
 				var col: Color = c.get(b, Color("8a8a8a"))
 				if b == "water":
 					water += 1

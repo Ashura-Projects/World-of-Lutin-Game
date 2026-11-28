@@ -1,5 +1,35 @@
 # Journal des versions
 
+## 1.5.0 — Camp de campagne, navires, pirates, nouvelles cartes, fluidité (2026-11-28)
+- **Fluidité** : la simulation va 4 fois plus vite avec beaucoup de lutins (à 30 lutins : 6,2 → 1,5 ms par
+  tick ; à 100 lutins : 6,8 → 3,2 ms, mesuré sur PC) : chemins plus rapides, chemins impossibles détectés tout de
+  suite, balades sans calcul, animaux plus légers. Chaque lutin, orc, cheval et animal est dessiné en 5 morceaux au
+  lieu d'une trentaine ; les lutins lointains sont animés moins souvent.
+- **Monter le camp** (⛺ dans la barre d'ordres d'une unité, puis toucher la zone) : l'unité y marche et bâtit
+  son camp — feu au centre, tentes en cercle, torches provisoires, coffre avec des provisions — puis quartier libre
+  jusqu'au prochain ordre. **Gardes** : 1 à 10 par équipe, une équipe de jour et une de nuit, postées tout autour du
+  camp. **Chasseur**, **cuisinier** et **médecin** de l'unité : ils progressent en faisant leur métier.
+- **Armes et armures** : épée courte et **épée longue**, **gambison, armure de cuir, cotte de mailles, armure de
+  plates** (fabriquées à l'enclume, à la couture, à la tannerie ; visibles sur les soldats). Unités de chevaliers à
+  l'épée longue.
+- **Canon** de siège : plus puissant et plus loin que la catapulte (6 à 80 blocs), boulets et poudre noire ;
+  touche aussi les navires. **Chariot** : charger à la réserve, pousser (ou atteler un cheval), décharger au camp,
+  dans un navire ou à la réserve.
+- **Navires** : chantier naval, pontons en demi-dalle, capitainerie, voilerie, corderie, bitte, grue de quai.
+  **Concepteur** avec visionneuse (entier, coupe de côté, par couche) : frégate, galion, vaisseau de ligne
+  (Man'O'War), chaloupe, caboteur, navire marchand, ou sur mesure (5 à 30 blocs, armature de 1 à 4, mâts, voiles
+  carrées ou triangulaires, canons, trappes en grille de fer, pièces de la cale, hamacs, coffres, beaupré, filets,
+  nid-de-pie ; coque et pont automatiques ; cabine du capitaine avec lit et table des cartes) ; coût affiché ; les
+  charpentiers de marine le bâtissent sur l'eau. Débug : navire fini à quai. **Flotte** : équipage par postes,
+  ordres (aller, attaquer, accoster, ancre), combat au canon, cargaison, commerce dans les ports.
+- **Pirates** en mer : ils arrivent du large, chassent vos navires et bombardent la côte ; butin d'or.
+- **Ports** marchands sur les côtes (vendre, acheter) ; votre capitainerie attire des navires marchands.
+- **Types de carte** : vallée, **archipel**, **deux grands continents**, **grand fleuve large**.
+- **Animaux** : buffles sauvages, dindes.
+- **Finitions** : bureau de chancellerie, tapisserie aux armes et zone de réserve avaient encore un cube gris :
+  vrais modèles. Sons : canon, vagues.
+- Anciennes sauvegardes compatibles.
+
 ## 1.4.3 — Fenêtres, douves, interface allégée (2026-11-28)
 - **Fenêtres** : choisir « Vitrail », « Vitre » ou « Ouverture » les rend posables tout de suite (cadre en planches
   ou dernier cadre choisi) ; nouveau raccourci ◫ sous la bulle (ouverte → vitrée → vitrail) ; la forme suivante ◩

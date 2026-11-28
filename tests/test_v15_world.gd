@@ -84,8 +84,8 @@ func test_buffles_et_dindes() -> void:
 		assert_false(d.is_empty(), k)
 		assert_gt(int(d["drop"]["meat"]), 0)
 	assert_gt(int(DataRegistry.find("animals", "animals", "buffalo")["hp"]), 50, "le buffle est costaud")
-	assert_not_null(FaunaView.model("buffalo"))
-	assert_not_null(WildModels.build("turkey"))
+	assert_not_null(autofree(FaunaView.model("buffalo")))
+	assert_not_null(autofree(WildModels.build("turkey")))
 	var w := VoxelWorld.new(Vector3i(96, 24, 96))
 	for x in 96:
 		for z in 96:

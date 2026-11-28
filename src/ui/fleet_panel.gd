@@ -88,7 +88,7 @@ func refresh() -> void:
 		UiStyle.GOLD
 	)
 	if sh["state"] != "afloat":
-		if game.sim.rules.free_build:
+		if game.sim.rules.free_build or game.sim.rules.free_ships:
 			_buttons([["Débug : finir le navire", func() -> void: _ships().finish_now(ship_id)]])
 		return
 	_label("Ordres", 19, UiStyle.GOLD)
