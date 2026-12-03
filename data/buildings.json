@@ -21,7 +21,8 @@
         "bed",
         "tent"
       ],
-      "child_slots": 1
+      "child_slots": 1,
+      "sleep_height": 0.05
     },
     {
       "id": "campfire",
@@ -217,7 +218,8 @@
       ],
       "build_time": 5,
       "available_from_start": true,
-      "object": true
+      "object": true,
+      "sleep_height": 0.34
     },
     {
       "id": "hearth",
@@ -632,7 +634,8 @@
         "bed",
         "decor"
       ],
-      "mood": 2
+      "mood": 2,
+      "sleep_height": 0.34
     },
     {
       "id": "chair",
@@ -1183,7 +1186,8 @@
         "bed",
         "decor"
       ],
-      "sleeps": 2
+      "sleeps": 2,
+      "sleep_height": 0.34
     },
     {
       "id": "nightstand",
@@ -1881,7 +1885,8 @@
       "tags": [
         "bed",
         "tent"
-      ]
+      ],
+      "sleep_height": 0.05
     },
     {
       "id": "tent_cloth",
@@ -1903,7 +1908,8 @@
       "tags": [
         "bed",
         "tent"
-      ]
+      ],
+      "sleep_height": 0.05
     },
     {
       "id": "tent_cloth_double",
@@ -1925,7 +1931,8 @@
       "tags": [
         "bed",
         "tent"
-      ]
+      ],
+      "sleep_height": 0.05
     },
     {
       "id": "fence",

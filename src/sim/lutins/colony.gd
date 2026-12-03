@@ -238,6 +238,8 @@ func _decide_normal(l: Lutin, night: bool) -> void:
 		if l.home.y >= 0 and not _near(l.cell, l.home, 1):
 			_go(l, l.home, "dormir", true)
 		else:
+			if l.home.y >= 0 and l.cell != l.home and Pathfinder.walkable(world, l.home):
+				l.place_at(l.home)  # 1.6.1 : à côté du lit, il se couche dedans
 			l.state = Lutin.State.SLEEP
 		return
 	if not l.can_work():

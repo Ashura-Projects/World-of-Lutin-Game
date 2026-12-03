@@ -240,6 +240,8 @@ func show_structure(s: Dictionary) -> void:
 		WagonDialog.fill(self, s)
 	if s["built"] and s["kind"] in ["shipyard", "harbor_office", "chart_table", "captain_desk"]:
 		WagonDialog.naval(self, s)
+	if s["built"] and d.get("object", false) and not d.get("on_wall", false):
+		SettlementRooms.room_line(self, s)  # 1.6.1 : sa pièce et « Gérer la pièce »
 	if s["built"] and d.has("station"):
 		CraftTab.fill(self, s)
 	if s["kind"] == "weapon_rack":

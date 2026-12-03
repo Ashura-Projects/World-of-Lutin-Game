@@ -125,6 +125,15 @@ func rooms(e: Dictionary) -> Array:
 			if r["cells"].has(s2["cell"]) and int(Structures.def(s2["kind"]).get("sleeps", 0)) > 0:
 				beds.append(s2)
 		out.append({"type": r["type"], "cells": r["cells"], "beds": beds})
+	for c: Vector3i in structures.room_marks:  # 1.6.1 : pièces affectées, même encore vides
+		if done.has(c) or int(at(c).get("id", -1)) != int(e["id"]):
+			continue
+		var r := RoomDetector.room_at(world, structures, c)
+		if r.is_empty():
+			continue
+		for q: Vector3i in r["cells"]:
+			done[q] = true
+		out.append({"type": r["type"], "cells": r["cells"], "beds": []})
 	return out
 
 

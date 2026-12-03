@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 1.6.1 — Dormir dans son lit, affectation des pièces (2026-12-03)
+- **Les lutins dorment dans leur lit** la nuit (couchés sur le matelas, à deux côte à côte dans un lit double),
+  plus à côté.
+- **Affecter une pièce** (Villages › Pièces) : choisir un rôle (garnison, chambre, salle du trône, cuisine…) puis
+  « Toucher la pièce sur la carte », ou le menu « Affectation » de chaque pièce. La pièce ne prend ce rôle que
+  lorsque ses prérequis sont réunis ; avant, elle est « en préparation » et le détail dit ce qui manque, avec
+  « Poser les meubles qui manquent » (ouvre Construire › Pièces sur ce rôle). « Automatique » revient au type
+  selon les objets. Une pièce vide affectée apparaît aussi dans la liste.
+- **Fiche d'un meuble** : la pièce où il se trouve et « Gérer la pièce ».
+- Anciennes sauvegardes compatibles.
+
 ## 1.6.0 — Menus rangés, textures réalistes, échelles, échafaudages, toits revêtus (2026-12-03)
 - **Menus déroulants** : métier d'un lutin (fiche, Habitants, Lutins), forme des blocs (escalier, pentes,
   fenêtres…), vitesse, catégories ; plus de tours complets à force d'appuyer.

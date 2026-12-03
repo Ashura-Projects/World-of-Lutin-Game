@@ -8,6 +8,7 @@ var _jobs: Dictionary = {}
 var _time: float = 0.0
 var _frame: int = 0
 var _marker: MeshInstance3D
+var _structures: Structures  # lits : hauteur du matelas
 var group_ids: Dictionary = {}  # lutins choisis en groupe (1.6) : anneau bleu
 var _rings: Dictionary = {}
 var _zzz: Dictionary = {}  # id lutin -> Label3D « zZz » au-dessus des dormeurs
@@ -96,6 +97,8 @@ func _process(delta: float) -> void:
 			m.rotation.y = lerp_angle(m.rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 10.0))
 		if l.horse >= 0:
 			target += Vector3(0, 0.92, 0)  # en selle
+		elif l.state == Lutin.State.SLEEP and l.cell == l.home:
+			target += _bed_offset(l)  # 1.6.1 : couché sur son lit (à deux : côte à côte)
 		m.position = m.position.lerp(target, minf(1.0, delta * 12.0))
 		var walking := l.state == Lutin.State.WALK
 		var working := l.state == Lutin.State.WORK
@@ -197,3 +200,15 @@ func _group_ring(l: Lutin, m: Node3D) -> void:
 		_rings[l.id] = r
 	r.visible = m.visible
 	r.position = m.position + Vector3(0, 0.05, 0)
+
+
+## Décalage d'un lutin couché dans son lit : hauteur du matelas (data : sleep_height), et à deux côte à côte.
+func _bed_offset(l: Lutin) -> Vector3:
+	var s: Dictionary = _structures.at(l.home) if _structures != null else {}
+	var h := float(Structures.def(str(s.get("kind", ""))).get("sleep_height", 0.3))
+	var side := 0.0
+	for o in colony.lutins:
+		if o != l and o.home == l.home and o.state == Lutin.State.SLEEP:
+			side = 0.2 if l.id < o.id else -0.2
+			break
+	return Vector3(side, h, 0)

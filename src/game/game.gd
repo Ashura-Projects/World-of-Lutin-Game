@@ -199,6 +199,7 @@ func _on_world_ready() -> void:
 	lutins_view = LutinsView.new()
 	add_child(lutins_view)
 	lutins_view.setup(colony)
+	lutins_view._structures = structures
 	camera.bounds = AABB(Vector3.ZERO, Vector3(world.size))
 	camera.distance = 22.0
 	camera.focus(Vector3(colony.stock.pos))

@@ -84,6 +84,14 @@ Settings, GameSetup), GUT 9.7.1 headless, export Android arm64 (`com.ashura.worl
 - Les enfants ne travaillent pas : école le jour, jeux près de la maison ; les métiers spécialisés exigent une formation.
 - Interface : Gestion → Recherche (technologies, cours de l'école, inscriptions).
 
+## v1.6.1 (demandes d'Ashura)
+- Fait : voir CHANGELOG 1.6.1.
+- Preuves : `tests/test_v161.gd` (dort dans son lit la nuit, affectation et prérequis, sauvegarde, pièce vide
+  dans la liste) ; 251 tests verts ; gdlint propre ; contrôle des menus : 0 chevauchement ; capture de l'onglet Pièces.
+- Choix faits sans Ashura : une pièce affectée mais incomplète ne compte pour aucun rôle (« en préparation ») ;
+  le lutin rejoint son lit à pied et s'y couche une fois à côté.
+- Non testé : sur téléphone.
+
 ## v1.6.0 (demandes d'Ashura)
 - Fait : voir CHANGELOG 1.6.0.
 - Preuves : `tests/test_v160.gd` (échelles mur et puits, échafaudage, revêtement + sauvegarde, détail des pièces,

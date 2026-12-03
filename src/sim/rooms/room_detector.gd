@@ -1,6 +1,9 @@
 class_name RoomDetector
 extends RefCounted
 ## Détection des pièces : volume d'air fermé (murs + toit) ; typé selon les objets qu'il contient (data/rooms.json).
+## Affectation (1.6.1) : le joueur peut désigner une pièce (Structures.room_marks : case -> type). Elle ne
+## devient ce type que lorsque ses prérequis sont réunis ; avant, elle est « en préparation » (type empty,
+## « mark » et « missing »).
 
 
 ## Pièce qui contient `cell` : {"cells": Dictionary, "type": String, "tags": Array} ou {} si l'air s'échappe.
@@ -43,7 +46,27 @@ static func room_at(world: VoxelWorld, structures: Structures, cell: Vector3i) -
 					glass[p + d] = true
 		for _g in glass:
 			tags.append("stained_glass")
-	return {"cells": seen, "type": room_type(tags), "tags": tags}
+	var out := {"cells": seen, "type": room_type(tags), "tags": tags}
+	for c: Vector3i in structures.room_marks:
+		if seen.has(c):
+			var mark := str(structures.room_marks[c])
+			var r := DataRegistry.find("rooms", "room_types", mark)
+			out["mark"] = mark
+			out["mark_cell"] = c
+			out["missing"] = missing(r, tags)
+			out["type"] = mark if out["missing"].is_empty() else "empty"
+			break
+	return out
+
+
+## Ce qui manque à ces objets pour remplir les règles d'un type de pièce : [« 2 lit », …] (vide = tout y est).
+static func missing(r: Dictionary, tags: Array) -> Array:
+	var out := []
+	for n: Array in RoomReport.needs(r):
+		var have := tags.count(n[0])
+		if have < int(n[1]):
+			out.append("%d %s" % [int(n[1]) - have, RoomReport.tag_name(n[0])])
+	return out
 
 
 static func room_type(tags: Array) -> String:

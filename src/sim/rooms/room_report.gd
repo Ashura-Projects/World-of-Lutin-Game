@@ -54,9 +54,19 @@ static func details(structures: Structures, room: Dictionary) -> Dictionary:
 		bonus.append(str(BONUS_NAMES.get(k, k + " %+d")) % roundi(v * 100.0 if absf(v) < 1.0 and k != "mood" else v))
 	var dcfg: Dictionary = cfg.get("decor", {})
 	var dmood := mini(decor, int(dcfg.get("max_items", 8))) * int(dcfg.get("mood_per_item", 2))
+	var mark := str(room.get("mark", ""))
+	var name := str(def.get("name", type))
+	if mark != "" and type != mark:
+		name = "%s (en préparation)" % str(DataRegistry.find("rooms", "room_types", mark).get("name", mark))
+		def = DataRegistry.find("rooms", "room_types", mark)  # ce que demande son affectation
+		need = []
+		for n: Array in needs(def):
+			need.append(["%d %s" % [n[1], tag_name(n[0])], tags.count(n[0]) >= int(n[1])])
 	return {
 		"type": type,
-		"name": str(def.get("name", type)),
+		"mark": mark,
+		"missing": room.get("missing", []),
+		"name": name,
 		"size": room["cells"].size(),
 		"beds": beds,
 		"items": items,

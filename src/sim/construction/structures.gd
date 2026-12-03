@@ -6,6 +6,7 @@ signal changed
 
 var items: Dictionary = {}  # id -> {"id", "kind", "cell", "built", "owner"}
 var next_id: int = 1
+var room_marks: Dictionary = {}  # 1.6.1 : affectation des pièces (case d'air -> type de pièce)
 
 
 static func def(kind: String) -> Dictionary:
@@ -216,7 +217,10 @@ func to_dict() -> Dictionary:
 				"rack": s.get("rack", "all")
 			}
 		)
-	return {"items": out, "next_id": next_id}
+	var marks := []
+	for c: Vector3i in room_marks:
+		marks.append([c.x, c.y, c.z, room_marks[c]])
+	return {"items": out, "next_id": next_id, "room_marks": marks}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -240,4 +244,17 @@ func from_dict(d: Dictionary) -> void:
 			"rack": str(e.get("rack", "all"))
 		}
 	next_id = int(d.get("next_id", items.size() + 1))
+	room_marks.clear()
+	for m: Array in d.get("room_marks", []):
+		room_marks[Vector3i(int(m[0]), int(m[1]), int(m[2]))] = str(m[3])
+	changed.emit()
+
+
+## Affecte une pièce à un type (case d'air dans la pièce) ; "" = retour au type automatique.
+func mark_room(cell: Vector3i, type: String, room_cells: Dictionary = {}) -> void:
+	for c: Vector3i in room_marks.keys():
+		if c == cell or room_cells.has(c):
+			room_marks.erase(c)
+	if type != "":
+		room_marks[cell] = type
 	changed.emit()
