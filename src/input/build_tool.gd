@@ -15,6 +15,7 @@ var wall_height: int = 3
 var world: VoxelWorld
 var camera: CameraController
 var history: EditHistory
+var clad: bool = false  # 1.6 : poser en revêtement (sur la face du dessus des blocs touchés)
 var shape_code: int = 0  # forme des blocs posés (ShapeMesh) × 4 + sens
 var gate_size := Vector2i(2, 2)
 var last_normal := Vector3i.UP  # face touchée (la gomme retire l'objet posé devant)  # pont-levis : largeur × longueur
@@ -83,7 +84,8 @@ func target_cell(screen: Vector2) -> Dictionary:
 		return {"ok": false}
 	var p: Vector3i = r["pos"]
 	var into: bool = (
-		mode in [Mode.ERASE, Mode.ROAD] or (mode != Mode.OBJECT and shape_code / 4 >= ShapeMesh.Shape.WINDOW_OPEN)
+		mode in [Mode.ERASE, Mode.ROAD]
+		or (mode != Mode.OBJECT and (clad or shape_code / 4 >= ShapeMesh.Shape.WINDOW_OPEN))
 	)
 	last_normal = r["normal"]
 	var cell: Vector3i = p if into else p + r["normal"]  # fenêtre : dans le mur touché

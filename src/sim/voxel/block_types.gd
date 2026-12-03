@@ -14,6 +14,7 @@ var speed := PackedFloat32Array()  # multiplicateur de marche (routes)
 var ids: Dictionary = {}
 var glass_tile: int = 0  # tuiles des vitres et vitraux (fenêtres)
 var stained_tile: int = 0
+var climb := PackedByteArray()  # 1.6 : échafaudage : traversable, on y grimpe et on marche dessus
 var default_shape := PackedByteArray()  # forme par défaut d'un bloc (créneau = demi-bloc)
 var atlas_cols: int = 8
 var atlas_rows: int = 4
@@ -24,6 +25,7 @@ func _init() -> void:
 	liquid.resize(256)
 	invisible.resize(256)
 	default_shape.resize(256)
+	climb.resize(256)
 	tile_top.resize(256)
 	tile_side.resize(256)
 	tile_bottom.resize(256)
@@ -41,6 +43,7 @@ func _init() -> void:
 		liquid[n] = 1 if b.get("liquid", false) else 0
 		invisible[n] = 1 if b.get("invisible", false) else 0
 		default_shape[n] = int(b.get("default_shape", 0))
+		climb[n] = 1 if b.get("climb", false) else 0
 		var t: Dictionary = b.get("tiles", {})
 		tile_top[n] = _tile_index(tiles, t.get("top", ""))
 		tile_side[n] = _tile_index(tiles, t.get("side", ""))

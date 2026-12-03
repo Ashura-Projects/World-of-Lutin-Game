@@ -12,7 +12,13 @@ static func walkable(world: VoxelWorld, p: Vector3i) -> bool:
 	var here := world.get_block(p)
 	if world.types.solid[here] == 1 or world.types.liquid[here] == 1:
 		return false
-	return world.types.solid[world.get_block(p + Vector3i.DOWN)] == 1
+	var below := world.get_block(p + Vector3i.DOWN)
+	return (
+		world.types.solid[below] == 1
+		or world.ladders.has(p)
+		or world.types.climb[here] == 1
+		or world.types.climb[below] == 1
+	)
 
 
 ## Case marchable la plus proche verticalement (pour poser un lutin ou viser un bloc).
@@ -33,6 +39,7 @@ static func neighbors(world: VoxelWorld, p: Vector3i) -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
 	var solid := world.types.solid
 	var liquid := world.types.liquid
+	var climb := world.types.climb
 	var head_free := solid[world.get_block(p + Vector3i.UP)] == 0
 	var sx := world.size.x
 	var sz := world.size.z
@@ -42,8 +49,9 @@ static func neighbors(world: VoxelWorld, p: Vector3i) -> Array[Vector3i]:
 			continue
 		var b0 := world.get_block(q)
 		var bd := world.get_block(q + Vector3i.DOWN)
-		if q.y >= 1 and solid[b0] == 0 and liquid[b0] == 0 and solid[bd] == 1:
-			out.append(q)  # même hauteur
+		var cl := climb[b0] == 1 or climb[bd] == 1  # échafaudage : dedans ou dessus
+		if q.y >= 1 and solid[b0] == 0 and liquid[b0] == 0 and (solid[bd] == 1 or cl or world.ladders.has(q)):
+			out.append(q)  # même hauteur (ou pied sur un barreau d'échelle)
 			continue
 		if head_free and solid[b0] == 1:
 			var up := q + Vector3i.UP
@@ -54,6 +62,14 @@ static func neighbors(world: VoxelWorld, p: Vector3i) -> Array[Vector3i]:
 		if solid[b0] == 0 and q.y >= 2 and solid[bd] == 0 and liquid[bd] == 0:
 			if solid[world.get_block(q + Vector3i(0, -2, 0))] == 1:
 				out.append(q + Vector3i.DOWN)
+	var here_climb := climb[world.get_block(p)] == 1
+	if here_climb or (not world.ladders.is_empty() and world.ladders.has(p)):  # échelle, échafaudage : monter, descendre
+		for v: Vector3i in [p + Vector3i.UP, p + Vector3i.DOWN]:
+			var bv := world.get_block(v)
+			if solid[bv] == 1 or v.y < 1 or v.y >= world.size.y:
+				continue
+			if world.ladders.has(v) or climb[bv] == 1 or (v.y > p.y and here_climb):
+				out.append(v)  # en haut d'un échafaudage : on sort sur le plancher
 	return out
 
 

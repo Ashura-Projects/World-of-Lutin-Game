@@ -18,7 +18,9 @@ const UV_INSET := 0.002
 
 ## Renvoie {"opaque": Array (ARRAY_MAX) ou [], "liquid": idem, "faces": int}.
 ## Optimisé : copie du chunk + bordure dans un tampon 18³, puis boucle sur des index entiers uniquement.
-static func build(world: VoxelWorld, key: Vector3i, max_y: int = 9999, shapes: Dictionary = {}) -> Dictionary:
+static func build(
+	world: VoxelWorld, key: Vector3i, max_y: int = 9999, shapes: Dictionary = {}, clad: Dictionary = {}
+) -> Dictionary:
 	var t := world.types
 	var chunk: Chunk = world.chunks.get(key)
 	var result := {"opaque": [], "liquid": [], "faces": 0}
@@ -59,8 +61,11 @@ static func build(world: VoxelWorld, key: Vector3i, max_y: int = 9999, shapes: D
 				if shaped[pi] == 1:
 					var wpos := Vector3(origin.x + lx, origin.y + ly, origin.z + lz)
 					var code: int = shapes.get(Vector3i(origin.x + lx, origin.y + ly, origin.z + lz), dshape[id] * 4)
+					var top_tile := t.tile_top[id]
+					if not clad.is_empty() and clad.has(Vector3i(wpos)):
+						top_tile = t.tile_top[int(clad[Vector3i(wpos)])]  # revêtement sur la pente / le dessus
 					faces += ShapeMesh.add(
-						acc[0], wpos, code, [t.tile_top[id], t.tile_side[id], t.tile_bottom[id]], cols, rows
+						acc[0], wpos, code, [top_tile, t.tile_side[id], t.tile_bottom[id]], cols, rows
 					)
 					if code / 4 == ShapeMesh.Shape.WINDOW_GLASS or code / 4 == ShapeMesh.Shape.WINDOW_STAINED:
 						var gt := t.glass_tile if code / 4 == ShapeMesh.Shape.WINDOW_GLASS else t.stained_tile
@@ -76,6 +81,8 @@ static func build(world: VoxelWorld, key: Vector3i, max_y: int = 9999, shapes: D
 					var tile := t.tile_top[id] if kind == 0 else (t.tile_bottom[id] if kind == 2 else t.tile_side[id])
 					var drop := LIQUID_DROP if (is_liq and pad[pi + 324] == 0) else 0.0
 					var wp := Vector3(origin.x + lx, origin.y + ly, origin.z + lz)
+					if kind == 0 and not clad.is_empty() and clad.has(Vector3i(wp)):
+						tile = t.tile_top[int(clad[Vector3i(wp)])]  # revêtement : seule la face du dessus change
 					_add_face(acc[1 if is_liq else 0], wp, d[1], Vector3(d[0]), tile, cols, rows, drop)
 					faces += 1
 	result["faces"] = faces

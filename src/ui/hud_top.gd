@@ -70,13 +70,13 @@ var map_panel: MapPanel
 func _build_map() -> void:
 	var b := Button.new()
 	b.text = "Carte"
-	b.position = Vector2(1398, 6)
+	b.position = Vector2(1340, 6)
 	b.custom_minimum_size = Vector2(70, 50)
 	b.add_theme_font_size_override("font_size", 16)
 	root.add_child(b)
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", UiStyle.box(Color(0.08, 0.06, 0.06, 0.9), UiStyle.GOLD_D, 2, 6))
-	box.position = Vector2(1240, 66)
+	box.position = Vector2(1200, 66)
 	box.visible = false
 	root.add_child(box)
 	var v := VBoxContainer.new()

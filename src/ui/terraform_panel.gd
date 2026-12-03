@@ -8,7 +8,6 @@ var game: Node
 var tool_id: String = "water"
 var radius: int = 1
 var _center := Vector3i(-1, -1, -1)
-var _buttons: Dictionary = {}
 var _info: Label
 var _radius_label: Label
 var _preview: MeshInstance3D
@@ -17,46 +16,37 @@ var _preview: MeshInstance3D
 func setup(g: Node) -> void:
 	game = g
 	add_theme_stylebox_override("panel", UiStyle.box(Color(0.08, 0.06, 0.06, 0.92), UiStyle.GOLD, 2, 8))
-	var v := VBoxContainer.new()
+	var v := VBoxContainer.new()  # 1.6 : menu rapide sur le côté (outil en menu déroulant)
 	v.add_theme_constant_override("separation", 6)
+	v.custom_minimum_size = Vector2(300, 0)
 	add_child(v)
-	var head := HBoxContainer.new()
-	v.add_child(head)
 	var title := UiStyle.title_label("Terrain", 22)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)  # la croix ✕ est ajoutée par HudWindows dans le coin libre de cette ligne
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	v.add_child(row)
+	title.custom_minimum_size = Vector2(240, 0)
+	v.add_child(title)  # la croix ✕ est ajoutée par HudWindows dans le coin
 	var all: Array = Terraform.tools().duplicate()
 	all.append({"id": "clear", "name": "Enlever"})
+	var items := []
 	for t: Dictionary in all:
-		var b := Button.new()
-		b.text = str(t["name"])
-		b.tooltip_text = Terraform._cost_text(t)
-		b.custom_minimum_size = Vector2(112, 54)
-		b.add_theme_font_size_override("font_size", 18)
-		var id: String = t["id"]
-		b.pressed.connect(func() -> void: _set_tool(id))
-		row.add_child(b)
-		_buttons[id] = b
+		items.append([str(t["id"]), str(t["name"])])
+	v.add_child(UiTable.dropdown(items, tool_id, func(id: Variant) -> void: _set_tool(str(id)), 300))
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 6)
 	v.add_child(row2)
 	row2.add_child(_btn("−", func() -> void: _adjust(-1), 56))
 	_radius_label = Label.new()
-	_radius_label.custom_minimum_size = Vector2(170, 0)
+	_radius_label.custom_minimum_size = Vector2(176, 0)
 	_radius_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row2.add_child(_radius_label)
 	row2.add_child(_btn("+", func() -> void: _adjust(1), 56))
-	var ok := _btn("Valider", _validate, 150)
+	var ok := _btn("Valider", _validate, 300)
 	UiStyle.make_primary(ok)
-	row2.add_child(ok)
+	v.add_child(ok)
 	_info = Label.new()
 	_info.add_theme_color_override("font_color", UiStyle.TXT_D)
+	_info.add_theme_font_size_override("font_size", 15)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.custom_minimum_size = Vector2(500, 0)
-	row2.add_child(_info)
+	_info.custom_minimum_size = Vector2(300, 0)
+	v.add_child(_info)
 	_preview = MeshInstance3D.new()
 	_preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	game.add_child(_preview)
@@ -74,8 +64,6 @@ func _btn(t: String, cb: Callable, w: int) -> Button:
 
 func _set_tool(id: String) -> void:
 	tool_id = id
-	for k: String in _buttons:
-		_buttons[k].add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD if k == id else UiStyle.IRON_L))
 	var t := Terraform.tool_def(id)
 	var cost := Terraform._cost_text(t) if not t.is_empty() else "rien (le cueilleur déracine)"
 	if game.sim.rules.free_terra:

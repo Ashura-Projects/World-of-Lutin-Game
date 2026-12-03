@@ -8,6 +8,7 @@ const MENUS := ["Construire", "Récolter", "Terrain", "Zones", "Lutins", "Milita
 var root: Control
 var windows: HudWindows
 var top: HudTop
+var group_select: GroupSelect
 var orders: OrderBar
 var unit_bar: UnitBar
 var unit_editor: UnitEditor
@@ -66,17 +67,20 @@ func bind_game(game: Node) -> void:
 	windows = HudWindows.new()
 	add_child(windows)
 	windows.setup(root, game)
+	group_select = GroupSelect.new()  # 1.6 : cadre de sélection (sous les fenêtres et les boutons)
+	root.add_child(group_select)
+	group_select.setup(self, game)
 	sheet = LutinSheet.new()
-	sheet.position = Vector2(20, 130)
+	sheet.position = Vector2(372, 130)  # à droite du menu rapide des ordres
 	root.add_child(sheet)
 	sheet.setup(game)
 	windows.add(sheet, func() -> void: show_lutin(null), true)
-	harvest_panel = _menu_panel_add(HarvestPanel.new(), "Récolter", Vector2(170, 380))
-	terraform_panel = _menu_panel_add(TerraformPanel.new(), "Terrain", Vector2(170, 420))
+	harvest_panel = _menu_panel_add(HarvestPanel.new(), "Récolter", Vector2(12, 140))  # menu rapide à gauche
+	terraform_panel = _menu_panel_add(TerraformPanel.new(), "Terrain", Vector2(12, 140))
 	lutins_panel = _menu_panel_add(LutinsPanel.new(), "Lutins", Vector2(300, 70))
-	zones_panel = _menu_panel_add(ZonesPanel.new(), "Zones", Vector2(170, 420))
+	zones_panel = _menu_panel_add(ZonesPanel.new(), "Zones", Vector2(12, 140))
 	root.add_child(zones_panel.filter_panel)
-	windows.add(zones_panel.filter_panel, func() -> void: zones_panel.filter_panel.visible = false)
+	windows.add(zones_panel.filter_panel, func() -> void: zones_panel.filter_panel.visible = false, false, true)
 	workshops_panel = _menu_panel_add(WorkshopsPanel.new(), "Gestion", Vector2(350, 70))
 	military_panel = _menu_panel_add(MilitaryPanel.new(), "Militaire", Vector2(300, 70))
 	realm_panel = _menu_panel_add(RealmPanel.new(), "Royaume", Vector2(250, 70))
@@ -84,7 +88,7 @@ func bind_game(game: Node) -> void:
 	dashboard = _free_panel_add(DashboardPanel.new(), Vector2(390, 80))
 	research_panel = _free_panel_add(ResearchPanel.new(), Vector2(360, 80))
 	debug_panel = _free_panel_add(DebugPanel.new(), Vector2(200, 70))
-	unit_editor = _free_panel_add(UnitEditor.new(), Vector2(240, 70))
+	unit_editor = _free_panel_add(UnitEditor.new(), Vector2(240, 70), true)  # par-dessus Militaire
 	stats_panel = _free_panel_add(StatsPanel.new(), Vector2(220, 70))
 	settlements_panel = _free_panel_add(SettlementsPanel.new(), Vector2(220, 70))
 	battle_panel = _free_panel_add(BattlePanel.new(), Vector2(150, 70))
@@ -118,12 +122,12 @@ func _menu_panel_add(panel: Control, menu: String, pos: Vector2) -> Control:
 	return panel
 
 
-func _free_panel_add(panel: Control, pos: Vector2) -> Control:
+func _free_panel_add(panel: Control, pos: Vector2, companion: bool = false) -> Control:
 	panel.call("setup", _game)
 	panel.position = pos
 	panel.visible = false
 	root.add_child(panel)
-	windows.add(panel, func() -> void: panel.visible = false)
+	windows.add(panel, func() -> void: panel.visible = false, false, companion)
 	return panel
 
 
@@ -279,7 +283,10 @@ func _build_corner() -> void:
 
 ## Retour : annule le choix d'un endroit, sinon ferme la fenêtre du dessus, sinon quitte le mode en cours.
 func back() -> void:
-	if categories != null and categories.is_open():
+	if group_select != null and (group_select.on or group_select.active()):
+		group_select.set_mode(false)
+		group_select.clear()
+	elif categories != null and categories.is_open():
 		categories.close()
 	elif windows != null and windows.picking():
 		windows.cancel_pick()

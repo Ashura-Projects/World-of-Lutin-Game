@@ -116,7 +116,8 @@
     "rest_food_per_day": 1,
     "camp_radius": 4,
     "skill_max_level": 20,
-    "levels_per_squad": 5
+    "levels_per_squad": 5,
+    "combat_xp_per_level": 50
   },
   "bandits": {
     "_doc": "Bandits gris des grandes forêts (1.4) : un camp pour area_per_camp cases de carte, pillage tous les raid_every_days jours.",

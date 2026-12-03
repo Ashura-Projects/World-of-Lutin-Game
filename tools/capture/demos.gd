@@ -22,6 +22,9 @@ static func run(game: Node, action: String) -> void:
 	if action.begins_with("galerie:"):
 		load("res://tools/capture/demos_gallery.gd").run(game, action)
 		return
+	if action.begins_with("v16"):
+		load("res://tools/capture/demos_v16.gd").run(game, action)
+		return
 	if action.begins_with("v15"):
 		load("res://tools/capture/demos_v15.gd").run(game, action)
 		return

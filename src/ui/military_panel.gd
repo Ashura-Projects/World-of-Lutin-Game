@@ -51,8 +51,14 @@ func setup(g: Node) -> void:
 		row.add_child(btn)
 	_state = Label.new()
 	v.add_child(_state)
+	var scroll := ScrollContainer.new()  # 1.6 : liste défilante en tableau (ne déborde plus sur la barre du bas)
+	scroll.custom_minimum_size = Vector2(1000, 340)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
 	_list = VBoxContainer.new()
-	v.add_child(_list)
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation", 2)
+	scroll.add_child(_list)
 	show_tab("alert")
 
 
@@ -87,8 +93,12 @@ func refresh() -> void:
 	)
 	for ch in _list.get_children():
 		ch.queue_free()
+	UiTable.header(
+		_list,
+		[["Lutin", 170], ["Métier", 160], ["PV", 70], ["Arme", 160], ["Prises", 80], ["XP combat", 110], ["Unité", 180]]
+	)
+	var i := 0
 	for l: Lutin in game.colony.lutins:
-		var lab := Label.new()
 		var k := 0
 		for n: int in l.kills.values():
 			k += n
@@ -96,8 +106,17 @@ func refresh() -> void:
 		if l.weapon != "":
 			weapon = str(Combat.weapon_def(l.weapon).get("name", l.weapon))
 		var unit: String = str(game.sim.units.unit_of(l).get("name", "—"))
-		lab.text = (
-			"%s · %s · PV %d · arme : %s · prises : %d · XP combat %d · unité : %s"
-			% [l.name, LutinSheet.job_name(l.job), int(l.hp), weapon, k, int(l.combat_xp), unit]
+		UiTable.row(
+			_list,
+			[
+				[l.name, 170],
+				[LutinSheet.job_name(l.job), 160],
+				[str(int(l.hp)), 70],
+				[weapon, 160],
+				[str(k), 80],
+				[str(int(l.combat_xp)), 110],
+				[unit, 180]
+			],
+			i
 		)
-		_list.add_child(lab)
+		i += 1

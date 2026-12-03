@@ -108,6 +108,7 @@ func _init(w: VoxelWorld) -> void:
 	ports = Ports.new(self)
 	structures.changed.connect(settlements.sync)
 	structures.changed.connect(gates.sync_with_structures)
+	structures.changed.connect(func() -> void: Ladders.sync(w, structures))
 
 
 ## Nouvelle partie sur un monde généré.

@@ -71,7 +71,7 @@ func arrived(l: Lutin, t: Dictionary) -> void:
 			board.colony.stock.take(id, int(cost[id]))
 		l.carrying = {"build": t["id"]}
 		t["phase"] = "go"
-		if not board.colony.send(l, t["cell"], true, _reach()):
+		if not board.colony.send(l, t["cell"], true, _reach(t)):
 			_refund(l, t)
 			t["blocked"] = GameClock.tick_index + 30 * GameClock.ticks_per_second()
 			board.release(l)
@@ -87,11 +87,13 @@ func resume(l: Lutin) -> bool:
 	t["reserved"] = l.id
 	l.task_id = t["id"]
 	t["phase"] = "go"
-	return board.colony.send(l, t["cell"], true, _reach())
+	return board.colony.send(l, t["cell"], true, _reach(t))
 
 
-func _reach() -> int:
-	return int(DataRegistry.get_table("jobs").get("work", {}).get("build_reach_up", 3))
+## Hauteur que le bâtisseur atteint depuis le sol ; les décors de toit (1.6, « reach_up ») se posent de plus bas.
+func _reach(t: Dictionary = {}) -> int:
+	var base := int(DataRegistry.get_table("jobs").get("work", {}).get("build_reach_up", 3))
+	return maxi(base, int(Structures.def(str(t.get("struct_kind", ""))).get("reach_up", 0)))
 
 
 func _refund(l: Lutin, t: Dictionary) -> void:

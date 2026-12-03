@@ -19,7 +19,7 @@ static func cast(
 	var normal := Vector3i.ZERO
 	var t := 0.0
 	while t <= max_dist:
-		if cell.y < max_y and world.is_solid(cell):
+		if cell.y < max_y and (world.is_solid(cell) or world.types.climb[world.get_block(cell)] == 1):
 			return {"hit": true, "pos": cell, "normal": normal, "t": t}
 		if t_max.x < t_max.y and t_max.x < t_max.z:
 			cell.x += step.x

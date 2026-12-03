@@ -5,6 +5,7 @@ extends PanelContainer
 
 var game: Node
 var _list: VBoxContainer
+var _open: Dictionary = {}  # ateliers dépliés
 
 
 func setup(g: Node) -> void:
@@ -45,72 +46,109 @@ func setup(g: Node) -> void:
 
 
 func refresh() -> void:
+	reset_size.call_deferred()
 	for c in _list.get_children():
 		c.queue_free()
 	var prod: Production = game.production
 	var stations := prod.stations()
 	if stations.is_empty():
-		var l := Label.new()
-		l.text = "Aucun atelier construit (Construire → établi, moulin, four, puits…)."
-		_list.add_child(l)
+		UiTable.note(_list, "Aucun atelier construit (Construire › Ateliers : établi, moulin, four, puits…).")
 	for s: Dictionary in stations:
-		var d := Structures.def(s["kind"])
-		var box := VBoxContainer.new()
-		_list.add_child(box)
-		var head := HBoxContainer.new()
-		box.add_child(head)
-		var staff: Array = prod.staff.get(s["id"], [])
-		var t := UiStyle.title_label(
-			"%s  (%d/%d postes)" % [d.get("name", s["kind"]), staff.size(), int(d.get("staff", 1))], 22
+		_station(prod, s)
+
+
+## Un atelier = une section repliable : postes et mode auto, ouvriers (✕ pour retirer, menu pour ajouter),
+## commandes (une ligne par recette, quantité à garder en menu déroulant).
+func _station(prod: Production, s: Dictionary) -> void:
+	var d := Structures.def(s["kind"])
+	var sid: int = s["id"]
+	var staff: Array = prod.staff.get(sid, [])
+	var title := "%s — %d/%d poste(s)" % [d.get("name", s["kind"]), staff.size(), int(d.get("staff", 1))]
+	var box := UiTable.section(_list, title, -1, _open, refresh, false)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	box.add_child(top)
+	var autos := [[false, "Affectation : manuelle"], [true, "Affectation : automatique"]]
+	top.add_child(
+		UiTable.dropdown(autos, bool(prod.auto.get(sid, false)), func(v: Variant) -> void: _set_auto(sid, v), 300)
+	)
+	var others := [[-1, "Ajouter un lutin…"]]
+	for l: Lutin in game.colony.lutins:
+		if not staff.has(l.id) and l.can_work():
+			others.append([l.id, "%s (%s)" % [l.name, LutinSheet.job_name(l.job)]])
+	top.add_child(UiTable.dropdown(others, -1, func(v: Variant) -> void: _add_staff(sid, int(v)), 320))
+	top.add_child(UiTable.button("Voir", func() -> void: game.camera.focus(Vector3(s["cell"])), 90))
+	for i in staff.size():
+		var l: Lutin = game.colony.find_lutin(int(staff[i]))
+		if l == null:
+			continue
+		var lid := l.id
+		UiTable.row(
+			box,
+			[
+				[l.name, 220],
+				["%s niv. %d" % [LutinSheet.job_name(l.job), l.job_level()], 300],
+				[UiTable.button("✕ Retirer", func() -> void: _remove_staff(sid, lid), 130), 130]
+			],
+			i
 		)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		head.add_child(t)
-		var auto := Button.new()
-		auto.text = "Auto : %s" % ("oui" if prod.auto.get(s["id"], false) else "non")
-		auto.custom_minimum_size = Vector2(130, 46)
-		var sid: int = s["id"]
-		auto.pressed.connect(_toggle_auto.bind(sid))
-		head.add_child(auto)
-		var people := HFlowContainer.new()
-		box.add_child(people)
-		for l: Lutin in game.colony.lutins:
-			var b := Button.new()
-			var on := staff.has(l.id)
-			b.text = "%s%s" % [l.name, " ✓" if on else ""]
-			b.add_theme_font_size_override("font_size", 16)
-			if on:
-				b.add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD, UiStyle.GOLD))
-			b.pressed.connect(_toggle_staff.bind(sid, l, on))
-			people.add_child(b)
-		var recs := HFlowContainer.new()
-		box.add_child(recs)
-		for r: Dictionary in Production.recipes_for(d.get("station", "")):
-			var cur := _order_of(prod, sid, r["id"])
-			var rb := Button.new()
-			var state := "—"
-			if not cur.is_empty():
-				state = "garder %d" % int(cur["n"])
-			rb.text = "%s : %s" % [str(r.get("name", r["id"])), state]
-			rb.add_theme_font_size_override("font_size", 16)
-			rb.pressed.connect(_on_recipe.bind(sid, str(r["id"])))
-			recs.add_child(rb)
+	var recs := Production.recipes_for(d.get("station", ""))
+	if recs.is_empty():
+		return
+	UiTable.header(box, [["Recette", 330], ["Il faut", 360], ["Commande", 220]])
+	var steps := [[0, "—"], [5, "Garder 5"], [10, "Garder 10"], [20, "Garder 20"], [50, "Garder 50"]]
+	for i in recs.size():
+		var r: Dictionary = recs[i]
+		var rid := str(r["id"])
+		var cur := _order_of(prod, sid, rid)
+		var need := []
+		for k: String in r.get("in", {}):
+			need.append("%d %s" % [int(r["in"][k]), str(Stockpile._resource(k).get("name", k)).to_lower()])
+		UiTable.row(
+			box,
+			[
+				[str(r.get("name", rid)), 330],
+				[", ".join(need) if not need.is_empty() else "—", 360],
+				[
+					UiTable.dropdown(
+						steps, int(cur.get("n", 0)), func(v: Variant) -> void: _set_order(sid, rid, int(v)), 220
+					),
+					220
+				]
+			],
+			i
+		)
 
 
-func _toggle_auto(sid: int) -> void:
-	game.production.auto[sid] = not game.production.auto.get(sid, false)
+func _set_auto(sid: int, v: Variant) -> void:
+	game.production.auto[sid] = bool(v)
 	refresh()
 
 
-func _toggle_staff(sid: int, l: Lutin, on: bool) -> void:
-	if on:
-		game.production.staff[sid].erase(l.id)
+func _add_staff(sid: int, lid: int) -> void:
+	var l: Lutin = game.colony.find_lutin(lid)
+	if l != null and not game.production.assign_staff(sid, l):
+		EventBus.alert.emit("alerte", "%s ne peut pas prendre ce poste (outil ou formation manquant)." % l.name)
+	refresh()
+
+
+func _remove_staff(sid: int, lid: int) -> void:
+	game.production.staff.get(sid, []).erase(lid)
+	refresh()
+
+
+## Quantité à garder en stock (0 = pas de commande).
+func _set_order(sid: int, rid: String, n: int) -> void:
+	var prod: Production = game.production
+	var o := _order_of(prod, sid, rid)
+	if n <= 0:
+		if not o.is_empty():
+			prod.orders[sid].erase(o)
+	elif o.is_empty():
+		prod.add_order(sid, rid, "keep", n)
 	else:
-		game.production.assign_staff(sid, l)
-	refresh()
-
-
-func _on_recipe(sid: int, rid: String) -> void:
-	_bump(game.production, sid, rid)
+		o["mode"] = "keep"
+		o["n"] = n
 	refresh()
 
 
@@ -119,17 +157,3 @@ static func _order_of(prod: Production, sid: int, rid: String) -> Dictionary:
 		if o["recipe"] == rid:
 			return o
 	return {}
-
-
-## Chaque tap : garder 5 → 10 → 20 → 50 en stock → arrêt.
-func _bump(prod: Production, sid: int, rid: String) -> void:
-	var o := _order_of(prod, sid, rid)
-	var steps := [5, 10, 20, 50]
-	if o.is_empty():
-		prod.add_order(sid, rid, "keep", 5)
-		return
-	var i := steps.find(int(o["n"]))
-	if i < 0 or i >= steps.size() - 1:
-		prod.orders[sid].erase(o)
-	else:
-		o["n"] = steps[i + 1]

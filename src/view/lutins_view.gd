@@ -8,6 +8,8 @@ var _jobs: Dictionary = {}
 var _time: float = 0.0
 var _frame: int = 0
 var _marker: MeshInstance3D
+var group_ids: Dictionary = {}  # lutins choisis en groupe (1.6) : anneau bleu
+var _rings: Dictionary = {}
 var _zzz: Dictionary = {}  # id lutin -> Label3D « zZz » au-dessus des dormeurs
 var selected_id: int = -1
 
@@ -106,6 +108,7 @@ func _process(delta: float) -> void:
 			m.pose_weapon("march" if walking else "ready", delta)  # marche : à l'épaule ; arrêt : en joue / pique
 		_sleep_label(l, m)
 		_scout_tent(l)
+		_group_ring(l, m)
 		if l.id == selected_id:
 			_marker.visible = true
 			_marker.position = m.position + Vector3(0, 0.05, 0)
@@ -174,3 +177,23 @@ func _scout_tent(l: Lutin) -> void:
 		t.position = Vector3(l.order["camp"]) + Vector3(1.2, 0.4, 0.5)
 		add_child(t)
 		_tents[l.id] = t
+
+
+## Anneau bleu sous un lutin choisi en groupe (cadre de sélection).
+func _group_ring(l: Lutin, m: Node3D) -> void:
+	var r: MeshInstance3D = _rings.get(l.id)
+	if not group_ids.has(l.id):
+		if r != null:
+			r.visible = false
+		return
+	if r == null:
+		r = MeshInstance3D.new()
+		var t := TorusMesh.new()
+		t.inner_radius = 0.34
+		t.outer_radius = 0.42
+		r.mesh = t
+		r.material_override = LutinModel.mat("5a9aff", 0.4, 0.0, 1.5)
+		add_child(r)
+		_rings[l.id] = r
+	r.visible = m.visible
+	r.position = m.position + Vector3(0, 0.05, 0)

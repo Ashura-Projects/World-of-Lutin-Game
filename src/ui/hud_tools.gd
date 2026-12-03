@@ -77,14 +77,14 @@ func _build_floor() -> void:
 	_floor_btn = Button.new()
 	_floor_btn.text = "▤"
 	_floor_btn.tooltip_text = "Étage"
-	_floor_btn.position = Vector2(1472, 6)
+	_floor_btn.position = Vector2(1440, 6)  # 1.6 : espacé de la roue des paramètres
 	_floor_btn.custom_minimum_size = Vector2(56, 50)
 	_floor_btn.pressed.connect(func() -> void: _floor_panel.visible = not _floor_panel.visible)
 	_floor_btn.set_meta("silent", true)
 	root.add_child(_floor_btn)
 	_floor_panel = PanelContainer.new()
 	_floor_panel.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.IRON, UiStyle.GOLD, 2, 8))
-	_floor_panel.position = Vector2(1318, 66)
+	_floor_panel.position = Vector2(1290, 66)
 	_floor_panel.visible = false
 	root.add_child(_floor_panel)
 	var v := VBoxContainer.new()
@@ -142,7 +142,7 @@ func _apply_floor(v: float) -> void:
 func _build_camera_buttons() -> void:
 	var col := VBoxContainer.new()
 	col.position = Vector2(1536, 66)
-	col.add_theme_constant_override("separation", 8)
+	col.add_theme_constant_override("separation", 5)
 	root.add_child(col)
 	for b: Array in [
 		["⟲", "Pivoter à gauche", _rotate.bind(-1)],
@@ -150,14 +150,20 @@ func _build_camera_buttons() -> void:
 		["+", "Zoomer", _zoom.bind(0.8)],
 		["−", "Dézoomer", _zoom.bind(1.25)],
 		["⤒", "Vue plus à plat", _tilt.bind(-1)],
-		["⤓", "Vue plus du dessus", _tilt.bind(1)]
+		["⤓", "Vue plus du dessus", _tilt.bind(1)],
+		["⬚", "Sélection : glisser pour entourer plusieurs lutins", Callable()]
 	]:
 		var btn := Button.new()
 		btn.text = b[0]
 		btn.tooltip_text = b[1]
-		btn.custom_minimum_size = Vector2(56, 56)
+		btn.custom_minimum_size = Vector2(56, 52)
 		btn.add_theme_stylebox_override("normal", UiStyle.box(Color(0.08, 0.06, 0.06, 0.75), UiStyle.GOLD_D, 2, 28))
-		btn.pressed.connect(b[2])
+		if b[2].is_valid():
+			btn.pressed.connect(b[2])
+		else:  # 1.6 : sélection de plusieurs lutins
+			btn.toggle_mode = true
+			btn.toggled.connect(func(v: bool) -> void: hud.group_select.set_mode(v))
+			hud.group_select.toggle = btn
 		btn.set_meta("silent", true)
 		col.add_child(btn)
 	var joy := CameraJoystick.new()

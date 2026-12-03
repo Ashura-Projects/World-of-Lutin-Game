@@ -2322,6 +2322,498 @@
         "dock",
         "harbor"
       ]
+    },
+    {
+      "id": "ladder",
+      "name": "Échelle",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "plank": 2,
+        "beam": 1
+      },
+      "build_time": 6,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "ladder",
+        "facade"
+      ],
+      "on_wall": true,
+      "max_height": 16,
+      "_note": "1.6 : contre un mur ; s'allonge seule jusqu'au sol en bas et au-dessus du mur en haut (puits, fosses, étages) ; les lutins y montent et descendent"
+    },
+    {
+      "id": "shield_round",
+      "name": "Bouclier rond",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "plank": 2,
+        "iron_ingot": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "decor",
+        "wall_decor"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "shield_heater",
+      "name": "Écu aux armes",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "plank": 2,
+        "cloth": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "decor",
+        "wall_decor"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "shield_crossed",
+      "name": "Écu et épées croisées",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "plank": 2,
+        "iron_ingot": 2
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "decor",
+        "wall_decor"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "painting_landscape",
+      "name": "Tableau : paysage",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cloth": 1,
+        "plank": 1,
+        "gold": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "decor",
+        "wall_decor"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "painting_portrait",
+      "name": "Tableau : portrait",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cloth": 1,
+        "plank": 1,
+        "gold": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "decor",
+        "wall_decor"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "painting_ship",
+      "name": "Tableau : navire",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cloth": 1,
+        "plank": 1,
+        "gold": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "decor",
+        "wall_decor"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "painting_castle",
+      "name": "Tableau : château",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cloth": 1,
+        "plank": 1,
+        "gold": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "decor",
+        "wall_decor"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "painting_still_life",
+      "name": "Tableau : nature morte",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cloth": 1,
+        "plank": 1,
+        "gold": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "decor",
+        "wall_decor"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "cornice",
+      "name": "Corniche en pierre",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cut_stone": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "facade"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "molding",
+      "name": "Moulure en bois",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "plank": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "facade"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "ledge",
+      "name": "Bandeau de pierre",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cut_stone": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "facade"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "beam_trim",
+      "name": "Poutre apparente",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "beam": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "facade"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "corbel",
+      "name": "Console en pierre",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cut_stone": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "facade"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "pilaster",
+      "name": "Pilastre",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cut_stone": 2
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "facade"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "window_sill",
+      "name": "Appui de fenêtre",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cut_stone": 1
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "facade"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "shutters",
+      "name": "Volets",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "plank": 2
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "facade"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "crow_steps",
+      "name": "Redents (pignon)",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "cut_stone": 2
+      },
+      "build_time": 4,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "facade"
+      ],
+      "on_wall": true
+    },
+    {
+      "id": "roof_finial",
+      "name": "Épi de faîtage",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "iron_ingot": 1
+      },
+      "build_time": 6,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "roof_decor"
+      ],
+      "reach_up": 14,
+      "_note": "1.6 : décor de toit, posé sur le faîte ou une pente"
+    },
+    {
+      "id": "weathervane",
+      "name": "Girouette (coq)",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "iron_ingot": 1,
+        "beam": 1
+      },
+      "build_time": 6,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "roof_decor"
+      ],
+      "reach_up": 14,
+      "_note": "1.6 : décor de toit, posé sur le faîte ou une pente"
+    },
+    {
+      "id": "stork_nest",
+      "name": "Nid de cigogne",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "straw": 2,
+        "log": 1
+      },
+      "build_time": 6,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "roof_decor"
+      ],
+      "reach_up": 14,
+      "_note": "1.6 : décor de toit, posé sur le faîte ou une pente"
+    },
+    {
+      "id": "roof_flag",
+      "name": "Fanion de toit",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "banner_item": 1,
+        "beam": 1
+      },
+      "build_time": 6,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "roof_decor"
+      ],
+      "reach_up": 14,
+      "_note": "1.6 : décor de toit, posé sur le faîte ou une pente"
+    },
+    {
+      "id": "dovecote",
+      "name": "Pigeonnier",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "plank": 3,
+        "beam": 1
+      },
+      "build_time": 6,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "roof_decor"
+      ],
+      "reach_up": 14,
+      "_note": "1.6 : décor de toit, posé sur le faîte ou une pente"
+    },
+    {
+      "id": "roof_lantern",
+      "name": "Lanterne de faîtage",
+      "size": [
+        1,
+        1,
+        1
+      ],
+      "cost": {
+        "iron_ingot": 1,
+        "glass": 1
+      },
+      "build_time": 6,
+      "available_from_start": true,
+      "object": true,
+      "tags": [
+        "roof_decor"
+      ],
+      "reach_up": 14,
+      "_note": "1.6 : décor de toit, posé sur le faîte ou une pente"
     }
   ]
 }

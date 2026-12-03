@@ -9,6 +9,8 @@ signal collapsed(label: String)
 var tool: BuildTool
 var board: TaskBoard
 var category: String = "blocks"
+var block_group: String = "wood"  # famille de blocs montrée (1.6)
+var clad_mode: bool = false  # Toiture : poser en revêtement plutôt qu'en bloc
 var selection_label: String = ""
 var _tabs: Dictionary = {}
 var _choices: HFlowContainer
@@ -17,7 +19,7 @@ var _mode_buttons: Dictionary = {}
 var _height_label: Label
 var _move_btn: Button
 var window_type: int = ShapeMesh.Shape.WINDOW_GLASS
-var _shape_btn: Button
+var _shape_btn: OptionButton
 var _rot_btn: Button
 var _gate_row: HBoxContainer
 var _gate_label: Label
@@ -39,8 +41,8 @@ func setup(t: BuildTool, b: TaskBoard) -> void:
 	for c: Array in BuildCatalog.CATEGORIES:
 		var tb := Button.new()
 		tb.text = c[1]
-		tb.custom_minimum_size = Vector2(168, 46)
-		tb.add_theme_font_size_override("font_size", 16)
+		tb.custom_minimum_size = Vector2(112, 42)  # 1.6 : 18 catégories sur deux rangées
+		tb.add_theme_font_size_override("font_size", 13)
 		tb.pressed.connect(show_category.bind(str(c[0])))
 		tabs.add_child(tb)
 		_tabs[c[0]] = tb
@@ -97,10 +99,8 @@ func setup(t: BuildTool, b: TaskBoard) -> void:
 	var srow := HBoxContainer.new()
 	srow.add_theme_constant_override("separation", 6)
 	v.add_child(srow)
-	_shape_btn = Button.new()
-	_shape_btn.custom_minimum_size = Vector2(420, 50)
-	_shape_btn.add_theme_font_size_override("font_size", 18)
-	_shape_btn.pressed.connect(func() -> void: _set_shape(tool.shape_code / 4 + 1, tool.shape_code % 4))
+	_shape_btn = shape_menu(Vector2(420, 50))  # forme : menu déroulant (1.6), plus de tours complets
+	_shape_btn.item_selected.connect(func(i: int) -> void: _pick_shape(i))
 	srow.add_child(_shape_btn)
 	_rot_btn = Button.new()
 	_rot_btn.custom_minimum_size = Vector2(170, 50)
@@ -149,6 +149,8 @@ func show_category(cat: String) -> void:
 	_choice_buttons.clear()
 	match cat:
 		"blocks", "ground":
+			if cat == "blocks":
+				_block_groups()
 			for b: Dictionary in DataRegistry.get_table("blocks").get("blocks", []):
 				if (
 					not b.has("cost")
@@ -160,6 +162,8 @@ func show_category(cat: String) -> void:
 					continue
 				if (cat == "ground") != (BuildCatalog.GROUND.has(b["id"]) or b.get("surface", false)):
 					continue
+				if cat == "blocks" and str(b.get("group", "earth")) != block_group:
+					continue  # 1.6 : blocs rangés par familles (bois, charpente, maçonnerie, toiture…)
 				_add_block_choice(b)
 		"windows":
 			for wt: Array in [
@@ -198,6 +202,42 @@ func show_category(cat: String) -> void:
 	_refresh_locks()
 
 
+## Familles de blocs (1.6) : une rangée de boutons au-dessus des blocs, la famille choisie en rouge.
+func _block_groups() -> void:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size = Vector2(1180, 0)
+	row.add_theme_constant_override("separation", 6)
+	_choices.add_child(row)
+	for g: Array in BuildCatalog.BLOCK_GROUPS:
+		var b := Button.new()
+		b.text = g[1]
+		b.custom_minimum_size = Vector2(186, 44)
+		b.add_theme_font_size_override("font_size", 16)
+		var id: String = g[0]
+		b.add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD if id == block_group else UiStyle.IRON_L))
+		b.pressed.connect(_set_group.bind(id))
+		row.add_child(b)
+	if block_group == "roof":  # 1.6 : revêtement de toit (couche sur la face du dessus)
+		var c := Button.new()
+		c.text = "Revêtement : %s" % ("OUI" if clad_mode else "non")
+		c.tooltip_text = "Poser une couche (tuiles, ardoises…) sur le dessus d'un toit déjà construit"
+		c.custom_minimum_size = Vector2(0, 44)
+		c.add_theme_font_size_override("font_size", 16)
+		if clad_mode:
+			c.add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD, UiStyle.GOLD))
+		c.pressed.connect(
+			func() -> void:
+				clad_mode = not clad_mode
+				show_category("blocks")
+		)
+		row.add_child(c)
+
+
+func _set_group(id: String) -> void:
+	block_group = id
+	show_category("blocks")
+
+
 func _add_block_choice(b: Dictionary) -> void:
 	var n := int(b["num"])
 	var btn := Button.new()
@@ -208,7 +248,8 @@ func _add_block_choice(b: Dictionary) -> void:
 	at.atlas = load(WorldView.ATLAS_PATH)
 	var cols := tool.world.types.atlas_cols
 	var tile := tool.world.types.tile_top[n] if b.get("surface", false) else tool.world.types.tile_side[n]
-	at.region = Rect2((tile % cols) * 32, (tile / cols) * 32, 32, 32)
+	var px := int(DataRegistry.get_table("atlas").get("tile", 32))
+	at.region = Rect2((tile % cols) * px, (tile / cols) * px, px, px)
 	btn.icon = at
 	btn.expand_icon = false
 	btn.add_theme_constant_override("icon_max_width", 40)
@@ -252,6 +293,7 @@ func open_stained_glass() -> void:
 
 
 func _choose_block(n: int, label: String, surface: bool) -> void:
+	tool.clad = clad_mode and category == "blocks" and block_group == "roof"
 	tool.material_id = n
 	if category == "windows":
 		# fenêtre : le cadre dans ce matériau ; « Ligne » / « Remplir » sur un mur = fenêtre de la taille voulue
@@ -264,10 +306,13 @@ func _choose_block(n: int, label: String, surface: bool) -> void:
 		_select_mode(BuildTool.Mode.ROAD)
 	elif tool.mode in [BuildTool.Mode.ROAD, BuildTool.Mode.OBJECT, BuildTool.Mode.ERASE]:
 		_select_mode(BuildTool.Mode.BLOCK)
+	if tool.clad:
+		label = "Revêtement : %s" % label
 	_selected(label)
 
 
 func _choose_object(kind: String, label: String) -> void:
+	tool.clad = false
 	tool.object_kind = kind
 	_gate(0, 0)
 	_select_mode(BuildTool.Mode.OBJECT)
@@ -293,12 +338,32 @@ func _select_mode(m: int) -> void:
 		selection_label = "Gomme"
 
 
-## Forme des blocs posés (ShapeMesh) : un toucher passe à la forme suivante ; « Sens » tourne d'un quart de tour.
+## Menu déroulant de toutes les formes (cube, demi-blocs, escalier, pentes, arrondis, fenêtres).
+static func shape_menu(sz: Vector2) -> OptionButton:
+	var ob := OptionButton.new()
+	ob.fit_to_longest_item = false
+	ob.custom_minimum_size = sz
+	ob.add_theme_font_size_override("font_size", 18)
+	for i in ShapeMesh.NAMES.size():
+		ob.add_item("Forme : %s" % ShapeMesh.NAMES[i], i)
+	return ob
+
+
+## Forme choisie dans le menu : une fenêtre se pose dans le mur, face à la caméra.
+func _pick_shape(i: int) -> void:
+	if i >= ShapeMesh.Shape.WINDOW_OPEN:
+		window_type = i
+		_set_shape(i, posmod(roundi(-tool.camera.yaw / (PI / 2.0)), 2))
+	else:
+		_set_shape(i, tool.shape_code % 4)
+
+
+## Forme des blocs posés (ShapeMesh) ; « Sens » tourne d'un quart de tour.
 func _set_shape(shape: int, rot: int) -> void:
 	shape = shape % ShapeMesh.NAMES.size()  # toutes les formes, fenêtres comprises (ouverte, vitrée, vitrail)
 	rot = rot % 4
 	tool.shape_code = shape * 4 + rot if shape > 0 else 0
-	_shape_btn.text = "Forme : %s" % ShapeMesh.NAMES[shape]
+	_shape_btn.select(shape)
 	_rot_btn.text = "⟳ Sens %d" % (rot + 1)
 	_rot_btn.disabled = shape in [0, 1, 2]
 

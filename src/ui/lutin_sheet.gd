@@ -9,6 +9,8 @@ var _family: Label
 var _info: Label
 var _bars: Dictionary = {}
 var _jobs_box: VBoxContainer
+var _job_slot: HBoxContainer
+var _job_for: String = ""  # lutin + métier montrés dans le menu (refait seulement s'ils changent)
 
 
 func setup(g: Node) -> void:
@@ -43,6 +45,12 @@ func _ready() -> void:
 	v.add_child(UiStyle.title_label("Besoins", 24))
 	for k: Array in [["hunger", "Faim"], ["sleep", "Sommeil"], ["warmth", "Chaleur"], ["mood", "Moral"]]:
 		_bars[k[0]] = _bar_row(v, k[1])
+	var jrow := HBoxContainer.new()  # métier : menu déroulant (1.6)
+	jrow.add_theme_constant_override("separation", 10)
+	v.add_child(jrow)
+	jrow.add_child(UiStyle.title_label("Métier", 24))
+	_job_slot = HBoxContainer.new()
+	jrow.add_child(_job_slot)
 	v.add_child(UiStyle.title_label("Métiers connus", 24))
 	_jobs_box = VBoxContainer.new()
 	v.add_child(_jobs_box)
@@ -98,6 +106,12 @@ func refresh() -> void:
 		_family.text = "Famille — " + Kinship.summary(game.colony, lutin)
 	for k: String in _bars:
 		_bars[k].value = float(lutin.needs.get(k, 0))
+	var key := "%d:%s:%d" % [lutin.id, lutin.job, lutin.jobs_known.size()]
+	if game != null and key != _job_for:
+		_job_for = key
+		for c in _job_slot.get_children():
+			c.queue_free()
+		_job_slot.add_child(JobPicker.make(game, lutin))
 	for c in _jobs_box.get_children():
 		c.queue_free()
 	for j: String in lutin.jobs_known:

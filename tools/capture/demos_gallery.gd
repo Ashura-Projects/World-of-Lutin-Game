@@ -7,6 +7,12 @@ const PER_PAGE := 8
 
 static func run(game: Node, action: String) -> void:
 	var arg := action.substr(8)
+	if arg == "blocs":
+		_blocks(game)
+		return
+	if arg == "mur":
+		_wall(game)
+		return
 	var ids := []
 	var solo := arg.begins_with("solo:")
 	if solo:
@@ -61,3 +67,58 @@ static func _name(id: String) -> String:
 		if b["id"] == id:
 			return str(b["name"])
 	return id
+
+
+## Murets de chaque bloc de construction (2 de haut, 2 de large), pour juger les textures de près.
+static func _blocks(game: Node) -> void:
+	var w: VoxelWorld = game.world
+	var c: Vector3i = game.colony.stock.pos + Vector3i(-12, 0, -10)
+	var list := []
+	for b: Dictionary in DataRegistry.get_table("blocks").get("blocks", []):
+		if b.has("cost") and not b.get("surface", false) and b.has("group"):
+			list.append(int(b["num"]))
+	for dict: Dictionary in [game.flora.trees, game.flora.bushes, game.flora.herbs]:
+		for p: Vector3i in dict.keys():
+			if absi(p.x - c.x - 12) < 26 and absi(p.z - c.z) < 14:
+				dict.erase(p)
+	game.flora.changed.emit("tree")
+	for x in range(-2, 28):
+		for z in range(-6, 8):
+			for y in range(0, 8):
+				w.set_block(c + Vector3i(x, y, z), 0)
+			w.set_block(c + Vector3i(x, -1, z), w.types.num("grass"))
+	for i in list.size():
+		var base := c + Vector3i((i % 13) * 2, 0, (i / 13) * 3)
+		for dx in 2:
+			for dy in 2:
+				w.set_block(base + Vector3i(dx, dy, 0), list[i])
+	game.camera.distance = 18.0
+	game.camera.pitch = deg_to_rad(28.0)
+	game.camera.yaw = PI
+	game.camera.focus(Vector3(c) + Vector3(13, 1, 3))
+
+
+## Mur de briques blanches avec tous les décors muraux, détails de façade et une échelle, vus de face.
+static func _wall(game: Node) -> void:
+	_blocks(game)
+	var w: VoxelWorld = game.world
+	var c: Vector3i = game.colony.stock.pos + Vector3i(-12, 0, -10)
+	for x in range(-2, 28):
+		for z in range(-6, 8):
+			for y in range(0, 8):
+				w.set_block(c + Vector3i(x, y, z), 0)
+	var wb := w.types.num("white_brick_block")
+	for x in range(0, 26):
+		for y in range(0, 5):
+			w.set_block(c + Vector3i(x, y, 1), wb)
+	var kinds := []
+	for b: Dictionary in DataRegistry.get_table("buildings").get("buildings", []):
+		var t: Array = b.get("tags", [])
+		if t.has("wall_decor") or t.has("facade"):
+			kinds.append(str(b["id"]))
+	for i in kinds.size():
+		game.sim.structures.add(kinds[i], c + Vector3i(1 + (i % 13) * 2, 1 + (i / 13) * 2, 0), true)
+	game.camera.distance = 17.0
+	game.camera.pitch = deg_to_rad(12.0)
+	game.camera.yaw = PI
+	game.camera.focus(Vector3(c) + Vector3(13, 2.2, 0))

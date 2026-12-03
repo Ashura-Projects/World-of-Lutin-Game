@@ -72,7 +72,7 @@ func add_cut(cell: Vector3i) -> int:
 
 func add_dig(cell: Vector3i) -> int:
 	var b := DataRegistry.block(world.get_block(cell))
-	if b.is_empty() or not b.get("solid", false) or b.get("diggable", true) == false:
+	if b.is_empty() or not (b.get("solid", false) or b.get("climb", false)) or b.get("diggable", true) == false:
 		return -1
 	if GameRules.active != null and GameRules.active.free_dig:
 		world.set_block(cell, 0)  # débug : creuser instantané

@@ -17,7 +17,19 @@ const CATEGORIES := [
 	["farm", "Ferme"],
 	["windows", "Fenêtres"],
 	["religion", "Religion"],
-	["naval", "Port et chantier naval"],
+	["naval", "Port"],
+	["walldecor", "Décor mural"],
+	["facade", "Façade"],
+	["roofdecor", "Déco de toit"],
+]
+## Familles de blocs (1.6, champ « group » de data/blocks.json).
+const BLOCK_GROUPS := [
+	["wood", "Bois"],
+	["frame", "Charpente"],
+	["masonry", "Maçonnerie"],
+	["roof", "Toiture"],
+	["floor", "Sols intérieurs"],
+	["earth", "Terre et divers"]
 ]
 # gdformat: off
 const FURNITURE := [
@@ -74,6 +86,13 @@ const RELIGION := ["pew", "lectern", "small_altar", "altar", "church_bell"]
 
 
 static func category_of(b: Dictionary) -> String:
+	var tags: Array = b.get("tags", [])
+	if tags.has("facade"):
+		return "facade"  # 1.6 : détails de façade et échelles
+	if tags.has("roof_decor"):
+		return "roofdecor"  # 1.6 : épi de faîtage, girouette, nid de cigogne…
+	if tags.has("wall_decor"):
+		return "walldecor"  # 1.6 : boucliers, tableaux
 	if NAVAL.has(b["id"]):
 		return "naval"
 	if RELIGION.has(b["id"]):
@@ -95,3 +114,11 @@ static func category_of(b: Dictionary) -> String:
 	if b.has("station"):
 		return "workshops"
 	return "buildings"
+
+
+## Nom affiché d'une catégorie du menu Construire.
+static func category_name(id: String) -> String:
+	for c: Array in CATEGORIES:
+		if c[0] == id:
+			return str(c[1])
+	return id

@@ -61,6 +61,8 @@ func refresh() -> void:
 		var gone: bool = not _st.items.has(id) or _nodes[id][1] != _st.items[id]["built"]
 		if not gone and _st.items[id]["kind"] == "fence":
 			gone = int(_nodes[id][2]) != fence_mask(_st.items[id]["cell"], fences)
+		elif not gone and _st.items[id]["kind"] == "ladder":
+			gone = int(_nodes[id][2]) != hash(str(_st.items[id].get("lad", [])))
 		elif not gone and _st.items[id]["kind"] == "weapon_rack":
 			gone = int(_nodes[id][2]) != hash(str(_st.items[id].get("rack", "all")))
 		if gone:
@@ -83,6 +85,11 @@ func refresh() -> void:
 			for c in holder.get_children():
 				c.queue_free()
 			CraftModels.weapon_rack(holder, str(s.get("rack", "all")))
+		elif s["kind"] == "ladder":  # hauteur selon le mur (Ladders)
+			mask = hash(str(s.get("lad", [])))
+			for c in n.get_children():
+				c.queue_free()
+			StructureModels.ladder(n, s.get("lad", [0, 1]))
 		if Structures.def(s["kind"]).get("on_wall", false):
 			n.rotation.y = _facing(s["cell"])
 		if not s["built"]:
@@ -182,7 +189,14 @@ static func model(kind: String) -> Node3D:
 		return bm
 	if Structures.def(kind).get("tags", []).has("door"):
 		return DecorModels.door_frame(kind)  # le battant animé est dessiné par GatesView
-	var builders := [WorkshopModels.build, CraftModels.build, FarmModels.build, DecorModels.build, HarborModels.build]
+	var builders := [
+		WorkshopModels.build,
+		CraftModels.build,
+		FarmModels.build,
+		DecorModels.build,
+		HarborModels.build,
+		StructureModels.build
+	]
 	for builder: Callable in builders:
 		var m: Node3D = builder.call(kind)
 		if m != null:

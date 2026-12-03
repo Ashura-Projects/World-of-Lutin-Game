@@ -15,47 +15,39 @@ var tab: String = "fields"
 var filter_panel: StoreFilterPanel
 var _first := Vector3i(-1, -1, -1)
 var _info: Label
-var _tabs: Dictionary = {}
 var _choice_buttons: Dictionary = {}
-var _choices: HFlowContainer
+var _choices: VBoxContainer
+var _pending: Array = []  # choix de l'onglet, montrés en menu déroulant
 var _rect_btn: Button
 var preview: Array[Vector3i] = []  # cases de champ en aperçu (posées seulement après « Valider »)
 var _preview_mmi: MultiMeshInstance3D
-var _validate_row: HBoxContainer
+var _validate_row: VBoxContainer
 
 
 func setup(g: Node) -> void:
 	game = g
 	add_theme_stylebox_override("panel", UiStyle.box(Color(0.08, 0.06, 0.06, 0.92), UiStyle.GOLD, 2, 8))
-	custom_minimum_size = Vector2(1000, 0)
-	var v := VBoxContainer.new()
+	var v := VBoxContainer.new()  # 1.6 : menu rapide sur le côté (onglet et choix en menus déroulants)
 	v.add_theme_constant_override("separation", 6)
+	v.custom_minimum_size = Vector2(320, 0)
 	add_child(v)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 6)
-	v.add_child(head)
-	var t := UiStyle.title_label("Zones", 26)
-	t.custom_minimum_size = Vector2(130, 0)
-	head.add_child(t)
+	var t := UiStyle.title_label("Zones", 22)
+	t.custom_minimum_size = Vector2(240, 0)
+	v.add_child(t)
+	var tabs := []
 	for e: Array in TABS:
-		var b := Button.new()
-		b.text = e[1]
-		b.custom_minimum_size = Vector2(170, 50)
-		b.pressed.connect(show_tab.bind(str(e[0])))
-		head.add_child(b)
-		_tabs[e[0]] = b
-	_choices = HFlowContainer.new()
-	_choices.add_theme_constant_override("h_separation", 6)
-	_choices.add_theme_constant_override("v_separation", 6)
-	_choices.custom_minimum_size = Vector2(980, 0)
+		tabs.append([e[0], e[1]])
+	v.add_child(UiTable.dropdown(tabs, tab, func(id: Variant) -> void: show_tab(str(id)), 320))
+	_choices = VBoxContainer.new()
+	_choices.add_theme_constant_override("separation", 6)
 	v.add_child(_choices)
-	var row2 := HBoxContainer.new()
+	var row2 := VBoxContainer.new()
 	row2.add_theme_constant_override("separation", 6)
 	v.add_child(row2)
 	_rect_btn = Button.new()
 	_rect_btn.text = "Rectangle"
 	_rect_btn.toggle_mode = true
-	_rect_btn.custom_minimum_size = Vector2(150, 50)
+	_rect_btn.custom_minimum_size = Vector2(320, 48)
 	_rect_btn.toggled.connect(
 		func(on: bool) -> void:
 			rect_mode = on
@@ -65,20 +57,21 @@ func setup(g: Node) -> void:
 	_info = Label.new()
 	_info.add_theme_color_override("font_color", UiStyle.TXT_D)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.custom_minimum_size = Vector2(800, 0)
+	_info.custom_minimum_size = Vector2(320, 0)
+	_info.add_theme_font_size_override("font_size", 15)
 	row2.add_child(_info)
-	_validate_row = HBoxContainer.new()
+	_validate_row = VBoxContainer.new()
 	_validate_row.add_theme_constant_override("separation", 8)
 	v.add_child(_validate_row)
 	var ok := Button.new()
 	ok.text = "✔ Valider les champs"
-	ok.custom_minimum_size = Vector2(300, 52)
+	ok.custom_minimum_size = Vector2(320, 50)
 	UiStyle.make_primary(ok)
 	ok.pressed.connect(_validate_fields)
 	_validate_row.add_child(ok)
 	var clr := Button.new()
 	clr.text = "Effacer l'aperçu"
-	clr.custom_minimum_size = Vector2(240, 52)
+	clr.custom_minimum_size = Vector2(320, 46)
 	clr.pressed.connect(func() -> void: _set_preview([]))
 	_validate_row.add_child(clr)
 	_preview_mmi = MultiMeshInstance3D.new()
@@ -104,11 +97,11 @@ func setup(g: Node) -> void:
 func show_tab(t: String) -> void:
 	tab = t
 	_first = Vector3i(-1, -1, -1)
-	for k: String in _tabs:
-		_tabs[k].add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD if k == t else UiStyle.IRON_L))
 	for c in _choices.get_children():
+		_choices.remove_child(c)
 		c.queue_free()
 	_choice_buttons.clear()
+	_pending = []
 	_rect_btn.visible = t != "cart"
 	if _validate_row != null:
 		_validate_row.visible = t == "fields"
@@ -133,21 +126,19 @@ func show_tab(t: String) -> void:
 		"cart":
 			var b := Button.new()
 			b.text = "Déplacer la charrette…"
-			b.custom_minimum_size = Vector2(320, 54)
+			b.custom_minimum_size = Vector2(320, 52)
 			UiStyle.make_primary(b)
 			b.pressed.connect(_move_cart)
 			_choices.add_child(b)
 			zone_mode = "none"
 			_info.text = "La charrette est la réserve principale : un lutin libre va la tirer jusqu'à l'endroit touché."
+	if not _pending.is_empty():
+		var cur: String = crop_id if zone_mode == "crop" else zone_mode
+		_choices.add_child(UiTable.dropdown(_pending, cur, func(id: Variant) -> void: _select(str(id)), 320))
 
 
 func _choice(id: String, label: String) -> void:
-	var b := Button.new()
-	b.text = label
-	b.custom_minimum_size = Vector2(150, 52)
-	b.pressed.connect(_select.bind(id))
-	_choices.add_child(b)
-	_choice_buttons[id] = b
+	_pending.append([id, label])
 
 
 func _select(id: String) -> void:

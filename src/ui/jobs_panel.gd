@@ -51,7 +51,6 @@ static func base_jobs() -> Array:
 func refresh() -> void:
 	for c in _list.get_children():
 		c.queue_free()
-	var jobs := base_jobs()
 	for l: Lutin in game.colony.lutins:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
@@ -60,25 +59,8 @@ func refresh() -> void:
 		name.text = l.name
 		name.custom_minimum_size = Vector2(170, 0)
 		row.add_child(name)
-		var b := Button.new()
-		b.text = "%s · niv. %d" % [LutinSheet.job_name(l.job), l.job_level()]
-		b.custom_minimum_size = Vector2(320, 50)
-		b.add_theme_font_size_override("font_size", 19)
-		var lut := l
-		b.pressed.connect(func() -> void: _next_job(lut, jobs))
-		row.add_child(b)
+		row.add_child(JobPicker.make(game, l, refresh.call_deferred))  # métier en menu déroulant (1.6)
 		var known := Label.new()
 		known.text = "%d métier(s) connu(s)" % l.jobs_known.size()
 		known.add_theme_color_override("font_color", UiStyle.TXT_D)
 		row.add_child(known)
-
-
-## Passe au métier suivant dont l'outil est en réserve.
-func _next_job(l: Lutin, jobs: Array) -> void:
-	var i := jobs.find(l.job)
-	for k in range(1, jobs.size() + 1):
-		var j: String = jobs[(i + k) % jobs.size()]
-		if game.colony.change_job(l, j):
-			_msg.text = "%s devient %s (niveau %d)." % [l.name, LutinSheet.job_name(j), l.job_level()]
-			break
-	refresh()

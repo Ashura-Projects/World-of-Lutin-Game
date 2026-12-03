@@ -15,6 +15,7 @@ var _bar: PanelContainer
 var _name: Label
 var _hint: Label
 var _btns: Dictionary = {}
+var _mode_menu: OptionButton
 
 
 func setup(h: Hud, g: Node) -> void:
@@ -22,46 +23,48 @@ func setup(h: Hud, g: Node) -> void:
 	game = g
 	_bar = PanelContainer.new()
 	_bar.add_theme_stylebox_override("panel", UiStyle.box(Color(0.08, 0.06, 0.06, 0.92), UiStyle.GOLD, 2, 24))
-	_bar.position = Vector2(636, 66)  # à droite de la fiche du lutin, sans dépasser l.écran
+	_bar.position = Vector2(12, 140)  # 1.6 : menu rapide sur le côté gauche (la fiche s'ouvre à sa droite)
 	_bar.visible = false
 	h.root.add_child(_bar)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
+	v.add_theme_constant_override("separation", 6)
+	v.custom_minimum_size = Vector2(300, 0)
 	_bar.add_child(v)
-	var head := HBoxContainer.new()  # 1re ligne : nom, fiche, croix (tout tient dans l'écran)
+	var head := HBoxContainer.new()  # nom, fiche, croix
 	head.add_theme_constant_override("separation", 6)
 	v.add_child(head)
-	_name = UiStyle.title_label("", 22)
+	_name = UiStyle.title_label("", 20)
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name.clip_text = true
+	_name.custom_minimum_size = Vector2(130, 0)
 	head.add_child(_name)
 	var sheet_btn := Button.new()
 	sheet_btn.text = "Fiche"
-	sheet_btn.custom_minimum_size = Vector2(100, 48)
+	sheet_btn.custom_minimum_size = Vector2(90, 46)
 	sheet_btn.pressed.connect(func() -> void: hud.sheet.visible = not hud.sheet.visible)
 	head.add_child(sheet_btn)
 	head.add_child(UiStyle.close_button(func() -> void: hud.show_lutin(null)))
-	var row := HBoxContainer.new()  # 2e ligne : modes d'ordre puis ordres directs
-	row.add_theme_constant_override("separation", 5)
-	v.add_child(row)
+	var modes := []
 	for m: Array in MODES:
-		var b := Button.new()
-		b.text = m[1]
-		b.custom_minimum_size = Vector2(112, 50)
-		b.add_theme_font_size_override("font_size", 18)
-		b.pressed.connect(set_mode.bind(str(m[0])))
-		row.add_child(b)
-		_btns[m[0]] = b
+		modes.append([m[0], "Toucher la carte : " + str(m[1]).to_lower()])
+	_mode_menu = UiTable.dropdown(modes, mode, func(id: Variant) -> void: set_mode(str(id)), 300)
+	v.add_child(_mode_menu)
+	var grid := GridContainer.new()  # ordres directs en deux colonnes
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	v.add_child(grid)
 	for e: Array in [["Explorer", _explore], ["Base", _go_home], ["Cheval", _horse]]:
 		var eb := Button.new()
 		eb.text = e[0]
-		eb.custom_minimum_size = Vector2(100, 50)
-		eb.add_theme_font_size_override("font_size", 18)
+		eb.custom_minimum_size = Vector2(147, 48)
+		eb.add_theme_font_size_override("font_size", 16)
 		eb.pressed.connect(e[1])
-		row.add_child(eb)
+		grid.add_child(eb)
 	_hint = Label.new()
-	_hint.add_theme_font_size_override("font_size", 17)
+	_hint.add_theme_font_size_override("font_size", 15)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.custom_minimum_size = Vector2(700, 0)
+	_hint.custom_minimum_size = Vector2(300, 0)
 	_hint.add_theme_color_override("font_color", UiStyle.TXT_D)
 	v.add_child(_hint)
 
@@ -112,6 +115,10 @@ func _go_home() -> void:
 
 func set_mode(m: String) -> void:
 	mode = m
+	if _mode_menu != null:
+		for i in MODES.size():
+			if MODES[i][0] == m:
+				_mode_menu.select(i)
 	for k: String in _btns:
 		_btns[k].add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD if k == m else UiStyle.IRON_L))
 	if lutin != null:

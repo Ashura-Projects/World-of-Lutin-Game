@@ -42,18 +42,7 @@ static func _toggle(panel: BuildPanel, id: String) -> void:
 
 ## Ce qu'il faut (tags et nombres) : [[tag, nombre], …] dans l'ordre des règles.
 static func needs(r: Dictionary) -> Array:
-	var out := []
-	for t: String in r.get("requires", []):
-		var n := 1
-		if t == "bed":
-			n = maxi(1, int(r.get("min_beds", 1)))
-		out.append([t, n])
-	if r.has("requires_any_tag"):
-		out.append([str(r["requires_any_tag"]), 1])
-	var counts: Dictionary = r.get("min_counts", {})
-	for t: String in counts:
-		out.append([t, int(counts[t])])
-	return out
+	return RoomReport.needs(r)
 
 
 ## Objets proposés pour une pièce : ceux qui portent un des tags demandés, puis les « extra » (portes).

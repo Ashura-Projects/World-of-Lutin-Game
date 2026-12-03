@@ -242,7 +242,11 @@ func _place(cells: Array, block_id: int, erase: bool) -> int:
 		cells = cells.filter(func(c: Vector3i) -> bool: return not _erase_object(c))  # portes, objets, herses d'abord
 		if cells.is_empty():
 			return 1
+	if build_tool.clad and not erase and build_tool.mode != BuildTool.Mode.OBJECT:
+		return Cladding.apply(world, colony.stock, cells, block_id, sim.rules.free_build)  # 1.6 : revêtement
 	var shape: int = build_tool.shape_code if build_tool.mode != BuildTool.Mode.ROAD else 0
+	if world.types.default_shape[block_id] > 0:
+		shape = 0  # échafaudage, créneau : leur forme est fixe
 	if sim.rules.free_build or (erase and sim.rules.free_dig):
 		var window: bool = not erase and shape / 4 >= ShapeMesh.Shape.WINDOW_OPEN  # fenêtre : dans le mur
 		var into_air: bool = not erase and build_tool.mode != BuildTool.Mode.ROAD and not window
@@ -346,6 +350,8 @@ func _on_tap(screen: Vector2) -> void:
 		return
 	if build_tool.active:
 		return
+	if hud.group_select.active() and hud.group_select.on_tap(screen):
+		return  # groupe de lutins choisi : tous vont où l'on touche
 	if hud.unit_bar.active():
 		var other := lutins_view.pick(camera.cam, screen)
 		if other != null and other.unit_id != hud.unit_bar.unit_id:
@@ -353,18 +359,10 @@ func _on_tap(screen: Vector2) -> void:
 			return
 		if hud.unit_bar.on_tap(screen):
 			return
-	if hud.zones_panel != null and hud.zones_panel.visible:
-		hud.zones_panel.on_tap(screen)
-		return
-	if hud.harvest_panel != null and hud.harvest_panel.visible:
-		hud.harvest_panel.on_tap(screen)
-		return
-	if hud.terraform_panel != null and hud.terraform_panel.visible:
-		hud.terraform_panel.on_tap(screen)
-		return
-	if hud.battle_panel != null and hud.battle_panel.visible:
-		hud.battle_panel.on_tap(screen)  # mode Bataille : poser des combattants
-		return
+	for p: Control in [hud.zones_panel, hud.harvest_panel, hud.terraform_panel, hud.battle_panel]:
+		if p != null and p.visible:  # panneau ouvert qui vise la carte (zones, récolte, terrain, bataille)
+			p.call("on_tap", screen)
+			return
 	if hud.orders.active() and hud.orders.on_tap(screen):
 		return  # mode ordres : chaque toucher donne un ordre au lutin choisi
 	var l := lutins_view.pick(camera.cam, screen)

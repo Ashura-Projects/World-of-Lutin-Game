@@ -1,5 +1,36 @@
 # Journal des versions
 
+## 1.6.0 — Menus rangés, textures réalistes, échelles, échafaudages, toits revêtus (2026-12-03)
+- **Menus déroulants** : métier d'un lutin (fiche, Habitants, Lutins), forme des blocs (escalier, pentes,
+  fenêtres…), vitesse, catégories ; plus de tours complets à force d'appuyer.
+- **Un seul menu à la fois** : en ouvrir un ferme celui qui était ouvert ; aucun menu ne déborde sur les barres,
+  la colonne de la caméra ou le joystick (contrôle automatique de toutes les fenêtres) ; Carte, Couches et
+  Paramètres espacés.
+- **Menus rapides sur le côté** (comme Construire) : Terrain, Récolter, Zones et ordres d'un lutin, avec leurs
+  choix en menus déroulants ; la fiche du lutin s'ouvre à côté.
+- **Villages** réorganisés : onglets Village, Pièces, Habitants, Ateliers ; sections repliables, tableaux en
+  colonnes. **Pièces détaillées** : chaque pièce sur sa ligne (taille, lits, occupants, moral), dépliable :
+  objets, ce qu'elle demande (✓ / ✗), bonus, décoration, et ce qu'elle pourrait devenir.
+- **Gestion › Ateliers** : un atelier par section, ouvriers (ajouter / retirer), affectation et commandes en
+  menus déroulants. **Militaire** : tableau défilant.
+- **Unités** : menu aéré en sections (en-tête, équipement, entraînement, rôles, soldats) ; ajouter ou retirer
+  des lutins, niveau et XP de combat, qualités, PV, barre d'XP du Commandement, dissoudre l'unité.
+- **Sélection de groupe** (⬚ dans la colonne de droite) : glisser le doigt pour entourer des lutins, puis les
+  envoyer ensemble, les faire rentrer, explorer ou former une unité.
+- **Échelles** (Construire › Façade) : contre un mur, elles s'allongent seules jusqu'au sol et au-dessus du
+  mur ; les lutins y montent et descendent (puits, fosses, étages).
+- **Échafaudages** (Blocs › Charpente) : on y grimpe et on marche dessus ; démontés en un instant.
+- **Textures réalistes** (64 px, comme un pack de textures) pour tous les blocs, et **19 nouveaux blocs** :
+  planches sombres et claires, rondins sombres, colombages, torchis, enduit, moellons, briques blanches et
+  sombres, grès, marbre, pierre moussue, tuiles, ardoises, bardeaux, dalles, parquet, tomettes. Blocs rangés par
+  familles : Bois, Charpente, Maçonnerie, Toiture, Sols intérieurs, Terre.
+- **Revêtements de toit** (Toiture › Revêtement : OUI) : une couche de tuiles, d'ardoises, de bardeaux ou de
+  chaume sur le dessus (ou la pente) d'un toit déjà construit ; les autres faces gardent leur matériau.
+- **Décor mural** : 3 boucliers, 5 tableaux peints. **Façade** : corniche, moulure, bandeau, poutre apparente,
+  console, pilastre, appui de fenêtre, volets, redents. **Déco de toit** : épi de faîtage, girouette, nid de
+  cigogne, fanion, pigeonnier, lanterne.
+- Aucun objet n'est un bloc gris (vérifié par un test sur toute la liste). Anciennes sauvegardes compatibles.
+
 ## 1.5.1 — Port modélisé, zone portuaire, pièce Capitainerie (2026-11-28)
 - **Plus de blocs gris** : chantier naval (cale, coque en membrures, portique et palan), voilerie (auvent, table de
   coupe, voile pendue, rouleaux de toile), corderie (rouet à crochets, chevalets, torons tendus, chariot lesté),

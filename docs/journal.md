@@ -84,6 +84,19 @@ Settings, GameSetup), GUT 9.7.1 headless, export Android arm64 (`com.ashura.worl
 - Les enfants ne travaillent pas : école le jour, jeux près de la maison ; les métiers spécialisés exigent une formation.
 - Interface : Gestion → Recherche (technologies, cours de l'école, inscriptions).
 
+## v1.6.0 (demandes d'Ashura)
+- Fait : voir CHANGELOG 1.6.0.
+- Preuves : `tests/test_v160.gd` (échelles mur et puits, échafaudage, revêtement + sauvegarde, détail des pièces,
+  menu des métiers, aucun bloc gris) ; 248 tests verts ; gdlint propre ; contrôle automatique des menus
+  (`v16_overlap` : 0 chevauchement) ; captures des menus, des textures, du mur décoré, du toit.
+- Choix faits sans Ashura :
+  - textures générées en code (tools/style/atlas_hd.py, 64 px) ; tableaux peints par tools/style/paintings.py ;
+  - revêtement : coût = moitié du bloc, posé tout de suite (pas de bâtisseur) ; il ne change que la face du dessus ;
+  - échafaudage : bloc traversable ; on le démonte avec la gomme (rend sa planche) ;
+  - sélection de groupe : les lutins vont en carré autour de l'endroit touché ;
+  - fenêtres compagnes (restent ouvertes par-dessus) : filtre de réserve, menu Unité (depuis Militaire).
+- Non testé : sur téléphone.
+
 ## v1.5.1 (demandes d'Ashura)
 - Fait : voir CHANGELOG 1.5.1.
 - Preuves : `tests/test_v151.gd` (modèles, règles de la zone, bâtiments dans la zone, pièce Capitainerie, sauvegarde) ;

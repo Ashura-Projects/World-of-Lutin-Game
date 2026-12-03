@@ -17,7 +17,8 @@ enum Shape {
 	DOME,
 	WINDOW_OPEN,
 	WINDOW_GLASS,
-	WINDOW_STAINED
+	WINDOW_STAINED,
+	SCAFFOLD  # 1.6 : échafaudage (forme par défaut du bloc, pas dans le menu des formes)
 }
 
 const NAMES := [
@@ -115,6 +116,15 @@ static func triangles(shape: int) -> Array:
 			_box(t, Vector3(0, 1 - f, 0), Vector3(1, 1, 1))  # linteau
 			_box(t, Vector3(0, f, 0), Vector3(f, 1 - f, 1))
 			_box(t, Vector3(1 - f, f, 0), Vector3(1, 1 - f, 1))
+		Shape.SCAFFOLD:  # montants aux coins, lisses à mi-hauteur, plancher de planches en haut
+			var w := 0.08
+			for c: Vector2 in [Vector2(0, 0), Vector2(1 - w, 0), Vector2(0, 1 - w), Vector2(1 - w, 1 - w)]:
+				_box(t, Vector3(c.x, 0, c.y), Vector3(c.x + w, 1, c.y + w))
+			_box(t, Vector3(0, 0.46, 0), Vector3(1, 0.52, 0.05))
+			_box(t, Vector3(0, 0.46, 0.95), Vector3(1, 0.52, 1))
+			_box(t, Vector3(0, 0.46, 0), Vector3(0.05, 0.52, 1))
+			_box(t, Vector3(0.95, 0.46, 0), Vector3(1, 0.52, 1))
+			_box(t, Vector3(0, 0.9, 0), Vector3(1, 0.97, 1))
 	_cache[shape] = t
 	return t
 

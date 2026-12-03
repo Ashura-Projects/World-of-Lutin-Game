@@ -7,11 +7,13 @@ signal block_changed(pos: Vector3i, old_id: int, new_id: int)
 var size: Vector3i  # x, y (hauteur), z
 var chunks: Dictionary = {}  # Vector3i -> Chunk
 var types: BlockTypes
+var cladding: Dictionary = {}  # 1.6 : Vector3i -> bloc de revêtement (tuiles, ardoises…) sur la face du dessus
 var shapes: Dictionary = {}  # Vector3i -> forme × 4 + sens (escalier, demi-bloc, pente…) ; absent = cube
 ## Campagne Impériale : ne sauvegarder que certains chunks (zones modifiées). Vide = tout.
 var keep_chunk: Callable
 var edit_version: int = 0  # +1 à chaque bloc écrit (caches : gravité des lutins…)
 var bulk_version: int = 0  # +1 quand des chunks entiers changent (chargement, zones générées)
+var ladders: Dictionary = {}  # cases d'échelle (1.6, Ladders) : marchables, reliées vers le haut et le bas
 var nav_cache: Dictionary = {}  # poches de marche fermées (NavPocket), vidé à chaque bloc modifié
 
 
@@ -64,6 +66,7 @@ func set_block(p: Vector3i, id: int) -> bool:
 		return false
 	set_raw(p, id)
 	shapes.erase(p)  # un nouveau bloc repart en cube (la forme est posée ensuite)
+	cladding.erase(p)  # et sans revêtement
 	block_changed.emit(p, old, id)
 	return true
 
@@ -80,6 +83,26 @@ func set_shape(p: Vector3i, code: int) -> void:
 		shapes[p] = code
 	var id := get_block(p)
 	block_changed.emit(p, id, id)
+
+
+## Revêtement (1.6) : la face du dessus (et les pentes) du bloc prend la texture du bloc `id` ; 0 = l'enlever.
+func set_cladding(p: Vector3i, id: int) -> void:
+	if id <= 0 or not is_solid(p):
+		cladding.erase(p)
+	else:
+		cladding[p] = id
+	var b := get_block(p)
+	block_changed.emit(p, b, b)
+
+
+## Revêtements autour d'un chunk (copie pour le maillage sur un thread).
+func clad_near(origin: Vector3i) -> Dictionary:
+	var out := {}
+	for p: Vector3i in cladding:
+		var d := p - origin
+		if d.x >= 0 and d.y >= 0 and d.z >= 0 and d.x < 16 and d.y < 16 and d.z < 16:
+			out[p] = cladding[p]
+	return out
 
 
 ## Formes autour d'un chunk (chunk + bordure d'un bloc), copiées pour le maillage sur un thread.
@@ -129,7 +152,10 @@ func to_dict() -> Dictionary:
 	var sh := []
 	for p: Vector3i in shapes:
 		sh.append([p.x, p.y, p.z, shapes[p]])
-	return {"size": [size.x, size.y, size.z], "chunks": cs, "shapes": sh}
+	var cl := []
+	for p: Vector3i in cladding:
+		cl.append([p.x, p.y, p.z, cladding[p]])
+	return {"size": [size.x, size.y, size.z], "chunks": cs, "shapes": sh, "clad": cl}
 
 
 func from_dict(d: Dictionary) -> void:
@@ -149,3 +175,6 @@ func from_dict(d: Dictionary) -> void:
 	shapes.clear()
 	for e: Array in d.get("shapes", []):
 		shapes[Vector3i(int(e[0]), int(e[1]), int(e[2]))] = int(e[3])
+	cladding.clear()
+	for e: Array in d.get("clad", []):
+		cladding[Vector3i(int(e[0]), int(e[1]), int(e[2]))] = int(e[3])

@@ -32,7 +32,11 @@ func setup(r: Control, g: Node) -> void:
 
 
 ## Inscrit une fenêtre. on_close = ce que fait la croix ; own_close = la fenêtre a déjà sa croix.
-func add(panel: Control, on_close: Callable, own_close: bool = false) -> void:
+## companion : fenêtre ouverte par-dessus une autre (filtre d'une réserve, unité depuis Militaire) qui ne ferme pas
+## celle d'en dessous. Les autres sont exclusives : en ouvrir une ferme celle qui était ouverte (1.6).
+func add(panel: Control, on_close: Callable, own_close: bool = false, companion: bool = false) -> void:
+	if companion:
+		panel.set_meta("companion", true)
 	var x: Button = null
 	if not own_close:
 		x = UiStyle.close_button(on_close)
@@ -49,17 +53,36 @@ func _process(_d: float) -> void:
 		if not is_instance_valid(p):
 			continue
 		var shown := p.visible and p.is_visible_in_tree()
+		if shown and not it[2] and not p.has_meta("companion"):
+			_close_others(p)  # un seul menu ouvert à la fois
 		if shown and not it[2] and p.get_parent() == root:
 			root.move_child(p, -1)  # la fenêtre qui s'ouvre passe devant les autres (avec sa croix)
 			if x != null:
 				root.move_child(x, -1)
 		it[2] = shown
 		if shown:
+			var mn := p.get_combined_minimum_size()
+			if p.size.x > mn.x + 4.0 or p.size.y > mn.y + 4.0:
+				p.reset_size()  # 1.6 : la fenêtre rétrécit avec son contenu (onglet plus petit)
 			_clamp(p)
 		if x != null:
 			x.visible = shown
 			if shown:
 				x.position = p.position + Vector2(p.size.x - 40, -12)
+
+
+## Ferme les autres fenêtres ouvertes (sauf les fenêtres « compagnes » ouvertes par-dessus).
+func _close_others(keep: Control) -> void:
+	for it: Array in _items:
+		var p: Control = it[0]
+		if p == keep or not is_instance_valid(p) or not p.is_visible_in_tree():
+			continue
+		it[2] = false
+		var cb: Callable = it[3]
+		if cb.is_valid():
+			cb.call()
+		if is_instance_valid(p) and p.visible:
+			p.visible = false
 
 
 ## Garde la fenêtre dans la zone libre (aucun menu ne déborde sur la barre du bas).

@@ -79,6 +79,27 @@ func _leave(l: Lutin) -> void:
 		u["captain"] = u["members"][0]
 
 
+## Ajoute un lutin adulte à l'unité (il quitte son ancienne unité). false si l'unité est pleine ou s'il ne peut pas.
+func add_member(id: int, l: Lutin) -> bool:
+	var u: Dictionary = units.get(id, {})
+	if u.is_empty() or l == null or not l.can_work() or l.jailed.y >= 0 or u["members"].has(l.id):
+		return false
+	if u["members"].size() >= int(_cfg.get("max_members", 12)):
+		return false
+	_leave(l)
+	if not units.has(id):
+		return false
+	u["members"].append(l.id)
+	l.unit_id = id
+	UnitSetup.apply(self, u)
+	return true
+
+
+## Retire un lutin de l'unité (il reprend sa vie au village).
+func remove_member(l: Lutin) -> void:
+	_leave(l)
+
+
 func disband(id: int) -> void:
 	if not units.has(id):
 		return

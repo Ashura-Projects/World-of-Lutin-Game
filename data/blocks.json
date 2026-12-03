@@ -1,5 +1,5 @@
 {
-  "_doc": "Types de blocs. id numérique stable (stocké dans les chunks, 0 = air). drop = ressource obtenue en creusant. cost = ressource pour poser. hardness = secondes de travail à expérience normale. speed_mult = vitesse de marche des lutins sur ce bloc (routes). tiles = tuiles de l'atlas (assets/textures/blocks_atlas.png) pour le dessus, les côtés, le dessous.",
+  "_doc": "Types de blocs. id numérique stable (stocké dans les chunks, 0 = air). drop = ressource obtenue en creusant. cost = ressource pour poser. hardness = secondes de travail à expérience normale. speed_mult = vitesse de marche des lutins sur ce bloc (routes). tiles = tuiles de l'atlas (assets/textures/blocks_atlas.png) pour le dessus, les côtés, le dessous. group (1.6) : rangement dans Construire › Blocs (wood bois, frame charpente, masonry maçonnerie, roof toiture, floor sols intérieurs, earth terre).",
   "blocks": [
     {
       "num": 0,
@@ -236,7 +236,8 @@
         "top": "wood_top",
         "side": "wood_side",
         "bottom": "wood_top"
-      }
+      },
+      "group": "wood"
     },
     {
       "num": 21,
@@ -251,7 +252,8 @@
         "top": "plank",
         "side": "plank",
         "bottom": "plank"
-      }
+      },
+      "group": "wood"
     },
     {
       "num": 22,
@@ -266,7 +268,8 @@
         "top": "cobble",
         "side": "cobble",
         "bottom": "cobble"
-      }
+      },
+      "group": "masonry"
     },
     {
       "num": 23,
@@ -281,7 +284,8 @@
         "top": "cut_stone",
         "side": "cut_stone",
         "bottom": "cut_stone"
-      }
+      },
+      "group": "masonry"
     },
     {
       "num": 24,
@@ -296,7 +300,8 @@
         "top": "brick",
         "side": "brick",
         "bottom": "brick"
-      }
+      },
+      "group": "masonry"
     },
     {
       "num": 25,
@@ -311,7 +316,8 @@
         "top": "thatch_top",
         "side": "thatch_side",
         "bottom": "thatch_top"
-      }
+      },
+      "group": "roof"
     },
     {
       "num": 26,
@@ -326,7 +332,8 @@
         "top": "dirt_packed",
         "side": "dirt_packed",
         "bottom": "dirt_packed"
-      }
+      },
+      "group": "earth"
     },
     {
       "num": 27,
@@ -341,7 +348,8 @@
         "top": "beam",
         "side": "beam",
         "bottom": "beam"
-      }
+      },
+      "group": "frame"
     },
     {
       "num": 28,
@@ -476,7 +484,8 @@
         "bottom": "brick"
       },
       "_note": "une fumée sort du conduit le plus haut",
-      "num": 35
+      "num": 35,
+      "group": "masonry"
     },
     {
       "id": "pillar",
@@ -491,7 +500,8 @@
         "side": "pillar",
         "bottom": "cut_stone"
       },
-      "num": 36
+      "num": 36,
+      "group": "masonry"
     },
     {
       "id": "bridge_deck",
@@ -507,7 +517,8 @@
         "bottom": "beam"
       },
       "_note": "se pose dans le vide à côté d'un bloc ; à mettre en demi-bloc pour un pont fin",
-      "num": 37
+      "num": 37,
+      "group": "frame"
     },
     {
       "id": "straw_floor",
@@ -554,6 +565,340 @@
       },
       "default_shape": 2,
       "_note": "1.5 : se pose à la surface de l'eau (demi-dalle haute) ; quais, ports, chantier naval"
+    },
+    {
+      "id": "plank_dark_block",
+      "num": 41,
+      "name": "Planches sombres (chêne)",
+      "tiles": {
+        "top": "plank_dark",
+        "side": "plank_dark",
+        "bottom": "plank_dark"
+      },
+      "cost": {
+        "plank": 2
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "wood"
+    },
+    {
+      "id": "plank_light_block",
+      "num": 42,
+      "name": "Planches claires (bouleau)",
+      "tiles": {
+        "top": "plank_light",
+        "side": "plank_light",
+        "bottom": "plank_light"
+      },
+      "cost": {
+        "plank": 2
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "wood"
+    },
+    {
+      "id": "log_dark_block",
+      "num": 43,
+      "name": "Rondins sombres",
+      "tiles": {
+        "top": "wood_top",
+        "side": "log_dark_side",
+        "bottom": "wood_top"
+      },
+      "cost": {
+        "log": 1
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "wood"
+    },
+    {
+      "id": "half_timber_block",
+      "num": 44,
+      "name": "Colombage",
+      "tiles": {
+        "top": "half_timber",
+        "side": "half_timber",
+        "bottom": "half_timber"
+      },
+      "cost": {
+        "beam": 1,
+        "clay": 1
+      },
+      "solid": true,
+      "build_time": 3,
+      "group": "frame"
+    },
+    {
+      "id": "half_timber_x_block",
+      "num": 45,
+      "name": "Colombage en croix",
+      "tiles": {
+        "top": "half_timber_x",
+        "side": "half_timber_x",
+        "bottom": "half_timber_x"
+      },
+      "cost": {
+        "beam": 1,
+        "clay": 1
+      },
+      "solid": true,
+      "build_time": 3,
+      "group": "frame"
+    },
+    {
+      "id": "wattle_block",
+      "num": 46,
+      "name": "Torchis",
+      "tiles": {
+        "top": "wattle",
+        "side": "wattle",
+        "bottom": "wattle"
+      },
+      "cost": {
+        "plank": 1,
+        "clay": 1
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "frame"
+    },
+    {
+      "id": "plaster_block",
+      "num": 47,
+      "name": "Enduit blanc",
+      "tiles": {
+        "top": "plaster",
+        "side": "plaster",
+        "bottom": "plaster"
+      },
+      "cost": {
+        "clay": 1,
+        "sand": 1
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "masonry"
+    },
+    {
+      "id": "stone_brick_block",
+      "num": 48,
+      "name": "Moellons",
+      "tiles": {
+        "top": "stone_brick",
+        "side": "stone_brick",
+        "bottom": "stone_brick"
+      },
+      "cost": {
+        "cut_stone": 1
+      },
+      "solid": true,
+      "build_time": 3,
+      "group": "masonry"
+    },
+    {
+      "id": "white_brick_block",
+      "num": 49,
+      "name": "Briques blanches",
+      "tiles": {
+        "top": "white_brick",
+        "side": "white_brick",
+        "bottom": "white_brick"
+      },
+      "cost": {
+        "brick": 2,
+        "sand": 1
+      },
+      "solid": true,
+      "build_time": 3,
+      "group": "masonry"
+    },
+    {
+      "id": "dark_brick_block",
+      "num": 50,
+      "name": "Briques sombres",
+      "tiles": {
+        "top": "dark_brick",
+        "side": "dark_brick",
+        "bottom": "dark_brick"
+      },
+      "cost": {
+        "brick": 2,
+        "coal": 1
+      },
+      "solid": true,
+      "build_time": 3,
+      "group": "masonry"
+    },
+    {
+      "id": "sandstone_block",
+      "num": 51,
+      "name": "Grès",
+      "tiles": {
+        "top": "sandstone",
+        "side": "sandstone",
+        "bottom": "sandstone"
+      },
+      "cost": {
+        "stone": 1,
+        "sand": 1
+      },
+      "solid": true,
+      "build_time": 3,
+      "group": "masonry"
+    },
+    {
+      "id": "marble_block",
+      "num": 52,
+      "name": "Marbre",
+      "tiles": {
+        "top": "marble",
+        "side": "marble",
+        "bottom": "marble"
+      },
+      "cost": {
+        "cut_stone": 2
+      },
+      "solid": true,
+      "build_time": 4,
+      "group": "masonry"
+    },
+    {
+      "id": "mossy_stone_block",
+      "num": 53,
+      "name": "Pierre moussue",
+      "tiles": {
+        "top": "mossy_stone",
+        "side": "mossy_stone",
+        "bottom": "mossy_stone"
+      },
+      "cost": {
+        "stone": 1
+      },
+      "solid": true,
+      "build_time": 3,
+      "group": "masonry"
+    },
+    {
+      "id": "roof_tile_block",
+      "num": 54,
+      "name": "Tuiles de toit",
+      "tiles": {
+        "top": "roof_tile",
+        "side": "roof_tile",
+        "bottom": "roof_tile"
+      },
+      "cost": {
+        "roof_tile": 2
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "roof"
+    },
+    {
+      "id": "slate_block",
+      "num": 55,
+      "name": "Ardoises",
+      "tiles": {
+        "top": "slate",
+        "side": "slate",
+        "bottom": "slate"
+      },
+      "cost": {
+        "stone": 1
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "roof"
+    },
+    {
+      "id": "shingle_block",
+      "num": 56,
+      "name": "Bardeaux de bois",
+      "tiles": {
+        "top": "shingle",
+        "side": "shingle",
+        "bottom": "shingle"
+      },
+      "cost": {
+        "plank": 1
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "roof"
+    },
+    {
+      "id": "flagstone_block",
+      "num": 57,
+      "name": "Dalles de pierre",
+      "tiles": {
+        "top": "flagstone",
+        "side": "cut_stone",
+        "bottom": "cut_stone"
+      },
+      "cost": {
+        "stone": 1
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "floor"
+    },
+    {
+      "id": "parquet_block",
+      "num": 58,
+      "name": "Parquet",
+      "tiles": {
+        "top": "parquet",
+        "side": "plank",
+        "bottom": "plank"
+      },
+      "cost": {
+        "plank": 2
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "floor"
+    },
+    {
+      "id": "terracotta_block",
+      "num": 59,
+      "name": "Tomettes",
+      "tiles": {
+        "top": "terracotta",
+        "side": "brick",
+        "bottom": "brick"
+      },
+      "cost": {
+        "clay": 1
+      },
+      "solid": true,
+      "build_time": 2,
+      "group": "floor"
+    },
+    {
+      "id": "scaffold",
+      "num": 60,
+      "name": "Échafaudage",
+      "tiles": {
+        "top": "plank",
+        "side": "beam",
+        "bottom": "beam"
+      },
+      "cost": {
+        "plank": 1
+      },
+      "solid": false,
+      "climb": true,
+      "default_shape": 13,
+      "build_time": 1,
+      "hardness": 1,
+      "drop": {
+        "plank": 1
+      },
+      "group": "frame",
+      "_note": "1.6 : on y grimpe et on marche dessus ; se démonte en un instant (gomme) et rend sa planche"
     }
   ]
 }

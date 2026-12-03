@@ -12,9 +12,7 @@ var _last_ids: Array = []
 var _info: Label
 var _dims_label: Label
 var _preview: MeshInstance3D
-var _mode_buttons: Dictionary = {}
 var _assign_box: VBoxContainer
-var _modes_row: HBoxContainer
 var _radius_ctrls: Array = []
 var _dim_ctrls: Array = []
 
@@ -27,63 +25,61 @@ func setup(g: Node) -> void:
 	var dd: Array = dig.get("default", [2, 2, 1])
 	dims = Vector3i(int(dd[0]), int(dd[1]), int(dd[2]))
 	add_theme_stylebox_override("panel", UiStyle.box(Color(0.08, 0.06, 0.06, 0.92), UiStyle.GOLD, 2, 8))
-	var v := VBoxContainer.new()
+	var v := VBoxContainer.new()  # 1.6 : menu rapide sur le côté (choix en menu déroulant)
 	v.add_theme_constant_override("separation", 6)
+	v.custom_minimum_size = Vector2(300, 0)
 	add_child(v)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	v.add_child(row)
-	_modes_row = row
-	for m: Array in [
-		["cut", "Couper"],
-		["dig", "Creuser"],
-		["well", "Puits"],
+	var title := UiStyle.title_label("Récolter", 22)
+	title.custom_minimum_size = Vector2(240, 0)
+	v.add_child(title)
+	var modes := [
+		["cut", "Couper les arbres"],
+		["dig", "Creuser (trou, mine)"],
+		["well", "Creuser un puits"],
 		["gather", "Cueillir"],
-		["uproot", "Enlever"],
+		["uproot", "Enlever les plantes"],
 		["hunt", "Chasser"],
 		["fish", "Pêcher"],
-		["cancel", "✕ Annuler"]
-	]:
-		var b := Button.new()
-		b.text = m[1]
-		b.custom_minimum_size = Vector2(112, 56)
-		b.add_theme_font_size_override("font_size", 19)
-		var id: String = m[0]
-		b.pressed.connect(func() -> void: _set_mode(id))
-		row.add_child(b)
-		_mode_buttons[id] = b
-	var row2 := HBoxContainer.new()
-	row2.add_theme_constant_override("separation", 6)
-	v.add_child(row2)
-	var modes_btn := _btn("Modes ▴", func() -> void: _modes_row.visible = not _modes_row.visible, 130)
-	row2.add_child(modes_btn)
-	var rm := _btn("−", func() -> void: _adjust(-1))
-	row2.add_child(rm)
+		["cancel", "✕ Annuler des ordres"]
+	]
+	v.add_child(UiTable.dropdown(modes, mode, func(id: Variant) -> void: _set_mode(str(id)), 300))
+	var rr := HBoxContainer.new()
+	rr.add_theme_constant_override("separation", 6)
+	v.add_child(rr)
+	rr.add_child(_btn("−", func() -> void: _adjust(-1)))
 	_dims_label = Label.new()
-	_dims_label.custom_minimum_size = Vector2(300, 0)
+	_dims_label.custom_minimum_size = Vector2(170, 0)
 	_dims_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	row2.add_child(_dims_label)
-	var rp := _btn("+", func() -> void: _adjust(1))
-	row2.add_child(rp)
-	_radius_ctrls = [rm, rp]
-	for axis: Array in [["Larg", 0], ["Long", 1], ["Prof", 2]]:
+	_dims_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rr.add_child(_dims_label)
+	rr.add_child(_btn("+", func() -> void: _adjust(1)))
+	_radius_ctrls = [rr]
+	for axis: Array in [["Largeur", 0], ["Longueur", 1], ["Profondeur", 2]]:
 		var a: int = axis[1]
-		var b1 := _btn(axis[0] + "−", func() -> void: _dim(a, -1), 84)
-		var b2 := _btn(axis[0] + "+", func() -> void: _dim(a, 1), 84)
-		row2.add_child(b1)
-		row2.add_child(b2)
-		_dim_ctrls.append_array([b1, b2])
-	var row3 := HBoxContainer.new()
-	row3.add_theme_constant_override("separation", 8)
-	v.add_child(row3)
-	var ok := _btn("Valider", _validate, 150)
+		var dr := HBoxContainer.new()
+		dr.add_theme_constant_override("separation", 6)
+		var lab := Label.new()
+		lab.text = axis[0]
+		lab.custom_minimum_size = Vector2(170, 0)
+		dr.add_child(lab)
+		dr.add_child(_btn("−", func() -> void: _dim(a, -1)))
+		dr.add_child(_btn("+", func() -> void: _dim(a, 1)))
+		v.add_child(dr)
+		_dim_ctrls.append(dr)
+	var ok := _btn("Valider", _validate, 300)
 	UiStyle.make_primary(ok)
-	row3.add_child(ok)
-	row3.add_child(_btn("Assigner…", _toggle_assign, 150))
-	row3.add_child(_btn("↶ Dernier ordre", _undo_last, 190))
+	v.add_child(ok)
+	var row3 := HBoxContainer.new()
+	row3.add_theme_constant_override("separation", 6)
+	v.add_child(row3)
+	row3.add_child(_btn("Assigner…", _toggle_assign, 147))
+	row3.add_child(_btn("↶ Annuler", _undo_last, 147))
 	_info = Label.new()
 	_info.add_theme_color_override("font_color", UiStyle.TXT_D)
-	row3.add_child(_info)
+	_info.add_theme_font_size_override("font_size", 15)
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.custom_minimum_size = Vector2(300, 0)
+	v.add_child(_info)
 	_assign_box = VBoxContainer.new()
 	_assign_box.visible = false
 	v.add_child(_assign_box)
@@ -91,8 +87,6 @@ func setup(g: Node) -> void:
 	_preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	game.add_child(_preview)
 	_set_mode("cut")
-	_modes_row.visible = true
-	visibility_changed.connect(func() -> void: _modes_row.visible = visible)
 
 
 func _btn(t: String, cb: Callable, w: int = 56) -> Button:
@@ -106,13 +100,10 @@ func _btn(t: String, cb: Callable, w: int = 56) -> Button:
 
 func _set_mode(m: String) -> void:
 	mode = m
-	_modes_row.visible = false  # le menu se réduit : on garde seulement les réglages utiles
 	for c: Control in _radius_ctrls:
 		c.visible = m not in ["dig", "well", "fish"]
 	for c: Control in _dim_ctrls:
 		c.visible = m == "dig"
-	for k: String in _mode_buttons:
-		_mode_buttons[k].add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD if k == m else UiStyle.IRON_L))
 	_refresh_labels()
 	_show_preview()
 
@@ -235,9 +226,14 @@ func _toggle_assign() -> void:
 		c.queue_free()
 	if not _assign_box.visible:
 		return
-	_assign_box.add_child(UiStyle.title_label("Assigner le dernier ordre à :", 20))
-	var row := HFlowContainer.new()
-	_assign_box.add_child(row)
+	_assign_box.add_child(UiStyle.title_label("Assigner le dernier ordre à :", 18))
+	var sc := ScrollContainer.new()  # liste défilante : le menu reste petit sur le côté
+	sc.custom_minimum_size = Vector2(300, 200)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_assign_box.add_child(sc)
+	var row := VBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(row)
 	for l: Lutin in game.colony.lutins:
 		var b := Button.new()
 		b.text = "%s (%s %d)" % [l.name, LutinSheet.job_name(l.job), l.job_level()]

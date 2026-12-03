@@ -1,20 +1,25 @@
 class_name SettlementsPanel
 extends PanelContainer
-## Villages et villes (1.4). Onglet Villages : chaque établissement avec ses foyers (qui habite où), ses maisons,
-## ses ateliers (qui travaille où, ce qu'ils produisent), ses soldats et unités, ses bâtiments et les règles pour
-## devenir une ville. Onglet Habitants : tous les lutins, filtrés par village / ville, métier, soldats et âge.
+## Villages et villes (1.4, réorganisé en 1.6). En haut : le village choisi (menu déroulant) et quatre onglets.
+## Village : nom, règles de ville (✓ / ✗), foyers, soldats et unités, bâtiments par catégorie — en sections
+## repliables et en tableaux. Pièces : chaque pièce sur sa ligne (type, taille, lits, occupants), dépliable pour
+## le détail (objets, ce qui manque, bonus, ce qu'elle pourrait devenir). Habitants : filtres en menus déroulants
+## et tableau (métier modifiable). Ateliers : qui y travaille, ce qui est commandé.
 
-const AGES := [["", "Tous âges"], ["baby", "Bébés"], ["child", "Enfants"], ["adult", "Adultes"], ["elder", "Anciens"]]
+const TABS := [["village", "Village"], ["rooms", "Pièces"], ["people", "Habitants"], ["shops", "Ateliers"]]
 
 var game: Node
-var tab: String = "villages"
+var tab: String = "village"
 var selected: int = -1
+var open: Dictionary = {}  # sections repliées / dépliées (titre -> bool)
 var f_place: int = -1
 var f_job: String = ""
 var f_age: String = ""
 var f_soldiers: bool = false
+var f_room: String = ""
 var _body: VBoxContainer
 var _tabs: Dictionary = {}
+var _pick: HBoxContainer
 
 
 func setup(g: Node) -> void:
@@ -22,27 +27,30 @@ func setup(g: Node) -> void:
 	add_theme_stylebox_override("panel", UiStyle.box(UiStyle.IRON, UiStyle.GOLD, 3, 10))
 	custom_minimum_size = Vector2(1100, 0)
 	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
 	add_child(v)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 6)
 	v.add_child(head)
-	var t := UiStyle.title_label("Villages et villes", 28)
-	t.custom_minimum_size = Vector2(300, 0)
+	var t := UiStyle.title_label("Villages", 28)
+	t.custom_minimum_size = Vector2(150, 0)
 	head.add_child(t)
-	for e: Array in [["villages", "Villages"], ["people", "Habitants"]]:
+	_pick = HBoxContainer.new()
+	head.add_child(_pick)
+	for e: Array in TABS:
 		var b := Button.new()
 		b.text = e[1]
-		b.custom_minimum_size = Vector2(170, 48)
+		b.custom_minimum_size = Vector2(150, 48)
 		b.pressed.connect(show_tab.bind(str(e[0])))
 		head.add_child(b)
 		_tabs[e[0]] = b
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(1080, 460)
+	scroll.custom_minimum_size = Vector2(1080, 450)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
 	_body = VBoxContainer.new()
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_theme_constant_override("separation", 5)
+	_body.add_theme_constant_override("separation", 4)
 	scroll.add_child(_body)
 
 
@@ -57,219 +65,156 @@ func open_people() -> void:
 
 
 func show_tab(t: String) -> void:
-	tab = t
+	tab = "village" if t == "villages" else t
 	for k: String in _tabs:
-		_tabs[k].add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD if k == t else UiStyle.IRON_L))
+		_tabs[k].add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD if k == tab else UiStyle.IRON_L))
 	for c in _body.get_children():
+		_body.remove_child(c)  # retiré tout de suite : la fenêtre reprend la taille du nouvel onglet
 		c.queue_free()
-	if t == "villages":
-		_villages()
-	else:
-		_people()
+	_village_picker()
+	var e := current()
+	match tab:
+		"village":
+			if not e.is_empty():
+				_village(e)
+		"rooms":
+			SettlementRooms.fill(self, _body, e)
+		"people":
+			SettlementPeople.fill(self, _body)
+		"shops":
+			if not e.is_empty():
+				_shops(e)
+	reset_size.call_deferred()  # la fenêtre reprend la taille du nouvel onglet
 
 
-func _st() -> Settlements:
+func st() -> Settlements:
 	return game.sim.settlements
 
 
-func _label(text: String, size: int = 17, c: Color = UiStyle.TXT) -> void:
-	var l := Label.new()
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(1060, 0)
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", c)
-	_body.add_child(l)
-
-
-func _row() -> HFlowContainer:
-	var h := HFlowContainer.new()
-	h.add_theme_constant_override("h_separation", 6)
-	_body.add_child(h)
-	return h
-
-
-func _btn(row: Control, t: String, cb: Callable, w: int = 180, on: bool = false) -> Button:
-	var b := Button.new()
-	b.text = t
-	b.custom_minimum_size = Vector2(w, 44)
-	b.add_theme_font_size_override("font_size", 16)
-	b.pressed.connect(cb)
-	if on:
-		b.add_theme_stylebox_override("normal", UiStyle.box(UiStyle.BLOOD, UiStyle.GOLD))
-	row.add_child(b)
-	return b
-
-
-# --- villages ------------------------------------------------------------------------------------
-func _villages() -> void:
-	var st := _st()
-	var row := _row()
-	for e: Dictionary in st.items:
-		var id: int = e["id"]
-		var kind := "Ville" if e["kind"] == "city" else "Village"
-		_btn(
-			row,
-			"%s : %s (%d)" % [kind, e["name"], st.residents(e).size()],
-			func() -> void:
-				selected = id
-				refresh(),
-			300,
-			id == selected
-		)
-	_label("Fondez un autre village avec une « Balise de village » (Construire › Défense).", 15, UiStyle.TXT_D)
-	var e: Dictionary = st.find(selected)
-	if e.is_empty() and not st.items.is_empty():
-		e = st.items[0]
+## Village choisi (le premier par défaut).
+func current() -> Dictionary:
+	var e: Dictionary = st().find(selected)
+	if e.is_empty() and not st().items.is_empty():
+		e = st().items[0]
 		selected = e["id"]
-	if not e.is_empty():
-		_detail(e)
+	return e
 
 
-func _detail(e: Dictionary) -> void:
-	var st := _st()
+func _village_picker() -> void:
+	for c in _pick.get_children():
+		c.queue_free()
+	var items := []
+	for e: Dictionary in st().items:
+		items.append(
+			[
+				e["id"],
+				"%s %s (%d)" % ["Ville" if e["kind"] == "city" else "Village", e["name"], st().residents(e).size()]
+			]
+		)
+	if items.is_empty():
+		return
+	_pick.add_child(UiTable.dropdown(items, selected, func(id: Variant) -> void: _select(int(id)), 300))
+
+
+func _select(id: int) -> void:
+	selected = id
+	refresh()
+
+
+# --- onglet Village --------------------------------------------------------------------------------
+func _village(e: Dictionary) -> void:
 	var col: Colony = game.colony
+	var r0 := HBoxContainer.new()
+	r0.add_theme_constant_override("separation", 8)
+	_body.add_child(r0)
 	var name := LineEdit.new()
 	name.text = e["name"]
 	name.custom_minimum_size = Vector2(380, 44)
 	name.text_submitted.connect(func(t: String) -> void: e["name"] = t)
-	var r0 := _row()
 	r0.add_child(name)
-	_btn(r0, "Voir", func() -> void: game.camera.focus(Vector3(e["cell"])), 120)
-	var check: Array = st.city_check(e)
-	_label("%s — %s" % ["Ville" if e["kind"] == "city" else "Village", "  ".join(check[1])], 16, UiStyle.GOLD)
-	_label("Foyers", 20, UiStyle.GOLD)
-	for h: Array in st.households(e):
-		var names := h.map(func(l: Lutin) -> String: return l.name)
-		var home := _home_text(h[0])
-		_label("• %s — %s" % [", ".join(names), home], 16)
-	_label("Maisons et pièces", 20, UiStyle.GOLD)
-	for r: Dictionary in st.rooms(e):
-		var rname := str(DataRegistry.find("rooms", "room_types", r["type"]).get("name", r["type"]))
-		var who := []
-		for b: Dictionary in r["beds"]:
-			for l: Lutin in col.lutins:
-				if l.home == b["cell"]:
-					who.append(l.name)
-		_label("• %s%s" % [rname, " — " + ", ".join(who) if not who.is_empty() else ""], 16)
-	_label("Ateliers (qui y travaille, ce qui est commandé)", 20, UiStyle.GOLD)
+	r0.add_child(UiTable.button("Voir", func() -> void: game.camera.focus(Vector3(e["cell"])), 110))
+	UiTable.note(_body, "Fondez un autre village avec une « Balise de village » (Construire › Défense).")
+	var check: Array = st().city_check(e)
+	var rules := UiTable.section(_body, "Devenir une ville", check[1].size(), open, refresh, e["kind"] != "city")
+	for i in check[1].size():
+		UiTable.row(rules, [[str(check[1][i]), 1000]], i)
+	var homes: Array = st().households(e)
+	var hs := UiTable.section(_body, "Foyers", homes.size(), open, refresh)
+	UiTable.header(hs, [["Membres", 520], ["Logement", 460]])
+	for i in homes.size():
+		var h: Array = homes[i]
+		UiTable.row(hs, [[", ".join(h.map(func(l: Lutin) -> String: return l.name)), 520], [home_text(h[0]), 460]], i)
+	var soldiers := st().residents(e).filter(func(l: Lutin) -> bool: return l.job == "soldier" or l.unit_id >= 0)
+	var us := []
+	for u: Dictionary in game.sim.units.units.values():
+		var cap := col.find_lutin(int(u["captain"]))
+		if cap != null and int(st().of_lutin(cap).get("id", -1)) == int(e["id"]):
+			us.append(u)
+	var ss := UiTable.section(_body, "Armée (soldats et unités)", soldiers.size(), open, refresh, false)
+	UiTable.header(ss, [["Unité", 360], ["Type", 260], ["Soldats", 120]])
+	for i in us.size():
+		UiTable.row(
+			ss, [[us[i]["name"], 360], [UnitSetup.type_name(us[i]), 260], [str(us[i]["members"].size()), 120]], i
+		)
+	if not soldiers.is_empty():
+		UiTable.note(ss, "Soldats : " + ", ".join(soldiers.map(func(l: Lutin) -> String: return l.name)))
+	var cats := {}
+	for s: Dictionary in st().structures_in(e):
+		var d := Structures.def(s["kind"])
+		var cat := str(BuildCatalog.category_name(BuildCatalog.category_of(d)))
+		var n := str(d.get("name", s["kind"]))
+		var m: Dictionary = cats.get_or_add(cat, {})
+		m[n] = int(m.get(n, 0)) + 1
+	var bs := UiTable.section(_body, "Bâtiments et objets", cats.size(), open, refresh, false)
+	UiTable.header(bs, [["Catégorie", 220], ["Contenu", 780]])
+	var i := 0
+	for cat: String in cats:
+		var m: Dictionary = cats[cat]
+		var txt := ", ".join(m.keys().map(func(k: String) -> String: return "%s ×%d" % [k, m[k]]))
+		var lab := Label.new()
+		lab.text = txt
+		lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lab.add_theme_font_size_override("font_size", 15)
+		UiTable.row(bs, [[cat, 220], [lab, 780]], i)
+		i += 1
+
+
+# --- onglet Ateliers -------------------------------------------------------------------------------
+func _shops(e: Dictionary) -> void:
+	var col: Colony = game.colony
 	var prod: Production = game.production
-	for s: Dictionary in st.structures_in(e):
-		if not s["built"] or not Structures.def(s["kind"]).has("station"):
-			continue
+	var rows := []
+	for s: Dictionary in st().structures_in(e):
+		if s["built"] and Structures.def(s["kind"]).has("station"):
+			rows.append(s)
+	var box := UiTable.section(_body, "Ateliers", rows.size(), open, refresh)
+	UiTable.header(box, [["Atelier", 260], ["Ouvriers", 330], ["Commandes", 330], ["", 90]])
+	for i in rows.size():
+		var s: Dictionary = rows[i]
 		var workers := Array(prod.staff.get(s["id"], [])).map(
 			func(id: int) -> String: return col.find_lutin(id).name if col.find_lutin(id) != null else "?"
 		)
 		var orders := Array(prod.orders.get(s["id"], [])).map(
 			func(o: Dictionary) -> String: return str(Production.recipe(o["recipe"]).get("name", o["recipe"]))
 		)
-		_label(
-			(
-				"• %s — %s — %s"
-				% [
-					Structures.def(s["kind"]).get("name", s["kind"]),
-					", ".join(workers) if not workers.is_empty() else "personne",
-					", ".join(orders) if not orders.is_empty() else "rien de commandé"
-				]
-			),
-			16
+		var cell: Vector3i = s["cell"]
+		UiTable.row(
+			box,
+			[
+				[Structures.def(s["kind"]).get("name", s["kind"]), 260],
+				[", ".join(workers) if not workers.is_empty() else "personne", 330],
+				[", ".join(orders) if not orders.is_empty() else "rien de commandé", 330],
+				[UiTable.button("Voir", func() -> void: game.camera.focus(Vector3(cell))), 90]
+			],
+			i
 		)
-	_label("Soldats et unités", 20, UiStyle.GOLD)
-	var soldiers := st.residents(e).filter(func(l: Lutin) -> bool: return l.job == "soldier" or l.unit_id >= 0)
-	_label(
-		"%d soldat(s) : %s" % [soldiers.size(), ", ".join(soldiers.map(func(l: Lutin) -> String: return l.name))], 16
-	)
-	for u: Dictionary in game.sim.units.units.values():
-		var cap := col.find_lutin(int(u["captain"]))
-		if cap != null and int(st.of_lutin(cap).get("id", -1)) == int(e["id"]):
-			_label("• %s — %s, %d soldats" % [u["name"], UnitSetup.type_name(u), u["members"].size()], 16)
-	_label("Bâtiments et objets", 20, UiStyle.GOLD)
-	var counts := {}
-	for s: Dictionary in st.structures_in(e):
-		var n := str(Structures.def(s["kind"]).get("name", s["kind"]))
-		counts[n] = int(counts.get(n, 0)) + 1
-	_label(", ".join(counts.keys().map(func(k: String) -> String: return "%s ×%d" % [k, counts[k]])), 16)
+	UiTable.note(_body, "Affecter des lutins et passer commande : Gestion › Ateliers.")
 
 
-func _home_text(l: Lutin) -> String:
+func home_text(l: Lutin) -> String:
 	if l.home.y < 0:
 		return "sans logement"
 	var s: Dictionary = game.structures.at(l.home)
 	var r := RoomDetector.room_at(game.world, game.structures, l.home)
 	var where := str(DataRegistry.find("rooms", "room_types", r["type"]).get("name", "")) if not r.is_empty() else ""
 	return "%s%s" % [Structures.def(s.get("kind", "")).get("name", "lit"), " (%s)" % where if where != "" else ""]
-
-
-# --- habitants -----------------------------------------------------------------------------------
-func _people() -> void:
-	var st := _st()
-	var col: Colony = game.colony
-	var r1 := _row()
-	_btn(r1, "Partout", func() -> void: _filter("place", -1), 140, f_place < 0)
-	for e: Dictionary in st.items:
-		var id: int = e["id"]
-		_btn(r1, e["name"], func() -> void: _filter("place", id), 200, f_place == id)
-	var r2 := _row()
-	for a: Array in AGES:
-		var aid: String = a[0]
-		_btn(r2, a[1], func() -> void: _filter("age", aid), 120, f_age == aid)
-	_btn(r2, "Soldats seulement", func() -> void: _filter("soldiers", not f_soldiers), 200, f_soldiers)
-	var r3 := _row()
-	var jobs := {}
-	for l: Lutin in col.lutins:
-		jobs[l.job] = true
-	_btn(r3, "Tous métiers", func() -> void: _filter("job", ""), 150, f_job == "")
-	for j: String in jobs:
-		_btn(r3, LutinSheet.job_name(j), func() -> void: _filter("job", j), 140, f_job == j)
-	var work := {}
-	for sid: int in game.production.staff:
-		for lid: int in game.production.staff[sid]:
-			work[lid] = Structures.def(game.structures.items.get(sid, {}).get("kind", "")).get("name", "")
-	var n := 0
-	for l: Lutin in col.lutins:
-		var place := st.of_lutin(l)
-		if f_place >= 0 and int(place.get("id", -1)) != f_place:
-			continue
-		if f_age != "" and l.age_stage() != f_age:
-			continue
-		if f_job != "" and l.job != f_job:
-			continue
-		if f_soldiers and not (l.job == "soldier" or l.unit_id >= 0):
-			continue
-		n += 1
-		var b := Button.new()
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.text = (
-			"%s · %d a. · %s · %s · %s%s"
-			% [
-				l.name,
-				l.age_days / 20,
-				LutinSheet.job_name(l.job),
-				place.get("name", "hors village"),
-				_home_text(l),
-				" · travaille : %s" % work[l.id] if work.has(l.id) else ""
-			]
-		)
-		b.add_theme_font_size_override("font_size", 15)
-		b.custom_minimum_size = Vector2(1050, 40)
-		b.pressed.connect(
-			func() -> void:
-				visible = false
-				game.hud.show_lutin(l)
-				game.camera.focus(l.pos)
-		)
-		_body.add_child(b)
-	_label("%d lutin(s)" % n, 16, UiStyle.TXT_D)
-
-
-func _filter(key: String, v: Variant) -> void:
-	match key:
-		"place":
-			f_place = int(v)
-		"age":
-			f_age = str(v)
-		"job":
-			f_job = str(v)
-		"soldiers":
-			f_soldiers = bool(v)
-	refresh()
